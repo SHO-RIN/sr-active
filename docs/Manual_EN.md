@@ -19,16 +19,17 @@ Insert SR-ACTIVE first on a bass DI/line track — before amp simulators or comp
 
 | Knob | Range | What it does |
 |---|---|---|
-| **BASS** | ±12 dB at 50 Hz | Low-end weight. Boosts open up deep and wide; cuts keep the low-mids intact |
-| **TREBLE** | ±13 dB at 6 kHz | Definition and attack for slap and pick playing |
+| **BASS** | ±12 dB at 50 Hz | Low-end weight. Rated at 50 Hz and reaching up to the 100–200 Hz range, so small moves are clearly audible |
+| **TREBLE** | ±13 dB at 6 kHz | Definition and attack for slap and pick playing; starts working around 2–3 kHz |
 | **VOLUME** | -∞ … +12 dB | Output level. 12 o'clock = 0 dB, fully left = mute |
 
-- BASS and TREBLE **interact**: boosting both naturally scoops the area around 500 Hz for the classic vintage-active "smile".
-- 12 o'clock is the neutral position (not a perfectly flat response — there is a subtle mid voicing).
+- A fixed internal cut around 500 Hz (not a user control) gives the vintage-active character; boosting BASS and TREBLE produces the classic "smile".
+- 12 o'clock is the neutral position (not a perfectly flat response — the mid voicing above is always present).
+- The knobs use a centre-weighted curve (e.g. about +7.8 dB at 75 % rotation). The value box shows the effective dB.
 
 **Controls:** double-click a knob to reset · Ctrl/Cmd-drag for fine adjustment · double-click a value box to type (`4.5`, `-3`, `-inf`) · **BYPASS** passes the dry signal, click-free · **CLIP** LEDs: IN = input reached 0 dBFS, OUT = output reached 0 dBFS (lower VOLUME).
 
-**Input level & saturation:** at normal recording levels (peaks -12…-6 dBFS) SR-ACTIVE is essentially transparent. Hot input plus strong boosts gradually adds a natural, asymmetric "9 V preamp working hard" saturation. Lower the input for a cleaner sound.
+**Input level & saturation:** even at normal recording levels (peaks -12…-6 dBFS) SR-ACTIVE adds a little harmonic density. Hot input plus strong BASS boosts adds more of a natural, asymmetric "9 V preamp working hard" saturation. Lower the input for a cleaner sound.
 
 **Presets:** Default, Studio Clean, Vintage Warm, Classic Slap, Modern Slap, Finger Style, Pick Attack, Deep Bass, Low Tuning, Mix Ready. Presets store only VOLUME/BASS/TREBLE. A trailing "*" means the knobs were changed after loading. The disk button saves a user preset.
 

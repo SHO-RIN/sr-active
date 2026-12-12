@@ -131,7 +131,7 @@ struct EditorContent::DevPanel : public Component
     DevPanel (AudioProcessorValueTreeState& s)
     {
         using APVTS = AudioProcessorValueTreeState;
-        cand.addItemList ({ "V1: current", "C1: wider+drive6", "C2: x1.25+drive9", "C3: x1.5+drive12" }, 1);
+        cand.addItemList ({ "V1: v1", "C1: release", "C2: x1.25+drive9", "C3: x1.5+drive12" }, 1);
         candAtt = std::make_unique<APVTS::ComboBoxAttachment> (s, sractive::params::devCand.getParamID(), cand);
         addAndMakeVisible (cand);
         proto.addItemList ({ "Proto A: Basic EQ", "Proto B: Interactive" }, 1);

@@ -1,4 +1,5 @@
 #include "Parameters.h"
+#include "dsp/SRActiveDSP.h"
 
 namespace sractive::params
 {
@@ -18,6 +19,27 @@ juce::NormalisableRange<float> volumeRange()
     };
     auto snap = [] (float, float, float db) { return db <= -99.0f ? volumeMinDb : std::round (db * 10.0f) / 10.0f; };
     return { volumeMinDb, volumeMaxDb, from0to1, to0to1, snap };
+}
+
+juce::NormalisableRange<float> toneRange (float maxDb)
+{
+    // Centre-weighted curve (round 3, C1): value = max * n (1 + c (1 - |n|)), n = 2p - 1.
+    // The parameter value IS the effective dB, so the UI, host automation and typed values are true.
+    static constexpr float c = (float) sractive::kToneKnobCurve;
+    auto from0to1 = [] (float lo, float hi, float p)
+    {
+        const float mx = 0.5f * (hi - lo), n = juce::jlimit (-1.0f, 1.0f, 2.0f * p - 1.0f);
+        return mx * n * (1.0f + c * (1.0f - std::abs (n)));
+    };
+    auto to0to1 = [] (float lo, float hi, float v)
+    {
+        const float mx = 0.5f * (hi - lo), e = juce::jlimit (0.0f, 1.0f, std::abs (v) / mx);
+        // solve c n^2 - (1 + c) n + e = 0 for n in [0, 1]
+        const float n = ((1.0f + c) - std::sqrt (juce::jmax (0.0f, (1.0f + c) * (1.0f + c) - 4.0f * c * e))) / (2.0f * c);
+        return 0.5f + 0.5f * (v < 0 ? -n : n);
+    };
+    auto snap = [] (float lo, float hi, float v) { return juce::jlimit (lo, hi, std::round (v * 10.0f) / 10.0f); };
+    return { -maxDb, maxDb, from0to1, to0to1, snap };
 }
 
 juce::String volumeToText (float db)
@@ -54,8 +76,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
         AudioParameterFloatAttributes().withLabel ("dB")
             .withStringFromValueFunction ([] (float v, int) { return volumeToText (v); })
             .withValueFromStringFunction ([] (const String& s) { return parseDb (s).value_or (0.0f); })));
-    layout.add (std::make_unique<AudioParameterFloat> (bass, "Bass", NormalisableRange<float> (-12.0f, 12.0f, 0.1f), 0.0f, gainAttr));
-    layout.add (std::make_unique<AudioParameterFloat> (treble, "Treble", NormalisableRange<float> (-13.0f, 13.0f, 0.1f), 0.0f, gainAttr));
+    layout.add (std::make_unique<AudioParameterFloat> (bass, "Bass", toneRange (12.0f), 0.0f, gainAttr));
+    layout.add (std::make_unique<AudioParameterFloat> (treble, "Treble", toneRange (13.0f), 0.0f, gainAttr));
     layout.add (std::make_unique<AudioParameterBool> (bypass, "Bypass", false));
 
    #if SR_ACTIVE_DEV
@@ -64,7 +86,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (std::make_unique<AudioParameterFloat> (devMidQ, "DEV Mid Q", NormalisableRange<float> (0.7f, 4.0f, 0.1f), 2.0f));
     layout.add (std::make_unique<AudioParameterBool> (devSat, "DEV Saturation", true));
     layout.add (std::make_unique<AudioParameterChoice> (devCand, "DEV Candidate",
-        StringArray { "V1: current", "C1: wider+drive6", "C2: x1.25+drive9", "C3: x1.5+drive12" }, 0));
+        StringArray { "V1: v1", "C1: release", "C2: x1.25+drive9", "C3: x1.5+drive12" }, 1));
    #endif
     return layout;
 }

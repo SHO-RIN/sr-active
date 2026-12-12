@@ -240,41 +240,52 @@ enum class Prototype : int { A_BasicEQ = 0, B_Interactive = 1 };
     (never changed per preset, never exposed as host parameters). */
 struct Voicing
 {
-    // FINAL VOICING (owner listening tests 2026-12-12, rounds 1+2 on owner's bass DI):
-    // Prototype A, internal 500 Hz cut -9 dB, Q 2.0. Release builds use exactly these values.
+    // FINAL VOICING (owner listening tests 2026-12-12 on owner's bass DI):
+    //   rounds 1+2: Prototype A, internal 500 Hz cut -9 dB, Q 2.0
+    //   round 3   : candidate C1 (wider shelves, centre-weighted knob, drive +6 dB, saturation before treble)
+    // Release builds use exactly these values.
     Prototype proto     = Prototype::A_BasicEQ;
     double midDepthDb   = -9.0;   // internal 500 Hz cut
     double midQ         = 2.0;
     bool   saturation   = true;
 
-    // ---- "strength" voicing (round 3 candidates; defaults = v1 as listened in rounds 1+2) ----
-    double bassF0       = 100.0;  // Prototype A low-shelf corner (Hz); the knob value is still rated at 50 Hz
-    double bassSlope    = 0.8;    // RBJ shelf slope S (lower = wider, gentler transition)
-    double trebleF0     = 4000.0; // Prototype A high-shelf corner (Hz); rated at 6 kHz
-    double trebleSlope  = 0.8;
+    // ---- round-3 "strength" voicing (defaults = C1, the chosen candidate) ----
+    double bassF0       = 160.0;  // Prototype A low-shelf corner (Hz); the BASS value is rated at 50 Hz
+    double bassSlope    = 0.7;    // RBJ shelf slope S (lower = wider, gentler transition)
+    double trebleF0     = 2500.0; // Prototype A high-shelf corner (Hz); the TREBLE value is rated at 6 kHz
+    double trebleSlope  = 0.7;
     double knobScale    = 1.0;    // max boost/cut multiplier (1.0 = ±12 dB @50 Hz / ±13 dB @6 kHz)
-    double knobCenter   = 0.0;    // knob law: 0 = linear dB; c>0 = more effect near the centre
-                                  // eff(n) = n (1 + c (1 - |n|)),  n = knob / max  (monotonic for c < 1)
-    double driveDb      = 0.0;    // extra drive into the saturator (small-signal gain unchanged)
-    bool   satBeforeTreble = false; // true: saturate before the treble shelf, so a treble boost does not push
-                                    // HF into the curve (20-35 dB less aliasing without oversampling / latency)
+    double knobCenter   = 0.0;    // EXTRA knob law on top of the parameter's own curve (DEV/harness only):
+                                  // eff(n) = n (1 + c (1 - |n|)),  n = value / max  (monotonic for c < 1).
+                                  // The release curve lives in the parameter range (kToneKnobCurve), so the
+                                  // value the host/UI shows is the effective dB.
+    double driveDb      = 6.0;    // extra drive into the saturator (small-signal gain unchanged)
+    bool   satBeforeTreble = true; // saturate before the treble shelf, so a treble boost does not push
+                                   // HF into the curve (20-35 dB less aliasing without oversampling / latency)
 };
 
-/** Round-3 candidates ("効きを強く・濃いめに"). Index 0 = v1 (current confirmed sound). */
+/** BASS/TREBLE knob curve (round 3, C1): effective dB = max * n (1 + c (1 - |n|)), n = knob rotation
+    -1..+1. Implemented in the parameter range (Parameters.cpp), so 25 % rotation already shows/does
+    65 % of the maximum. */
+inline constexpr double kToneKnobCurve = 0.6;
+
+/** Round-3 candidates (DEV comparison only). Index 1 (C1) = the release voicing.
+    Knob curve: all candidates now share the parameter curve (kToneKnobCurve); in round-3 listening
+    V1 was linear and C3 used c = 0.8, so V1/C3 at a given knob angle differ slightly from the renders. */
 inline constexpr int kNumCandidates = 4;
 inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
 {
     struct C { double bf, bs, tf, ts, scale, center, drive; };
     static constexpr C table[kNumCandidates] = {
-        { 100.0, 0.8, 4000.0, 0.8, 1.00, 0.0,  0.0 },   // V1: 確定版 v1 (rounds 1+2)
-        { 160.0, 0.7, 2500.0, 0.7, 1.00, 0.6,  6.0 },   // C1: 帯域を広げる + 中央から効く + drive +6
-        { 200.0, 0.6, 2000.0, 0.6, 1.25, 0.6,  9.0 },   // C2: C1 + 最大 ×1.25 (±15 / ±16.3) + drive +9
-        { 250.0, 0.6, 1800.0, 0.6, 1.50, 0.8, 12.0 },   // C3: さらに広く + 最大 ×1.5 (±18 / ±19.5) + drive +12
+        { 100.0, 0.8, 4000.0, 0.8, 1.00, 0.0,  0.0 },   // V1: v1 (rounds 1+2)
+        { 160.0, 0.7, 2500.0, 0.7, 1.00, 0.0,  6.0 },   // C1: RELEASE — 帯域を広げる + drive +6
+        { 200.0, 0.6, 2000.0, 0.6, 1.25, 0.0,  9.0 },   // C2: 最大 ×1.25 (±15 / ±16.3) + drive +9
+        { 250.0, 0.6, 1800.0, 0.6, 1.50, 0.0, 12.0 },   // C3: 最大 ×1.5 (±18 / ±19.5) + drive +12
     };
     const auto& c = table[std::max (0, std::min (index, kNumCandidates - 1))];
     v.bassF0 = c.bf; v.bassSlope = c.bs; v.trebleF0 = c.tf; v.trebleSlope = c.ts;
     v.knobScale = c.scale; v.knobCenter = c.center; v.driveDb = c.drive;
-    v.satBeforeTreble = index > 0;   // V1 keeps its original order (bit-identical to rounds 1+2)
+    v.satBeforeTreble = index > 0;   // V1 keeps its original order
     return v;
 }
 

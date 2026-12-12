@@ -13,7 +13,8 @@ def _find_harness():
 H=_find_harness()
 OUT=sys.argv[1] if len(sys.argv)>1 else 'docs/measurements'; os.makedirs(OUT,exist_ok=True)
 NAMES=['V1 (確定版v1)','C1','C2','C3']
-def knob_db(pct,mx): return (2*pct/100-1)*mx
+def knob_db(pct,mx):  # knob rotation % -> parameter value (effective dB), same curve as Parameters.cpp toneRange (c=0.6)
+    n=2*pct/100-1; return mx*n*(1+0.6*(1-abs(n)))
 def fr(c,b,t,fs=48000):
     r=subprocess.run([H,'fr',str(fs),str(b),str(t),'--cand',str(c)],capture_output=True,text=True).stdout
     a=np.array([[float(x) for x in l.split(',')] for l in r.strip().split('\n')]); return a[:,0],a[:,1]

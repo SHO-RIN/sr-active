@@ -38,7 +38,8 @@ def run_cand(x,cand,b,t,vol=0):
     p=subprocess.run([H,'process',str(fs),str(b),str(t),str(vol),'--cand',str(cand)],input=x.astype(np.float32).tobytes(),capture_output=True)
     return np.frombuffer(p.stdout,dtype=np.float32).astype(float)
 CAND=['V1','C1','C2','C3']
-def knob_db(pct,mx): return (2*pct/100-1)*mx
+def knob_db(pct,mx):  # knob rotation % -> parameter value (effective dB), same curve as Parameters.cpp toneRange (c=0.6)
+    n=2*pct/100-1; return mx*n*(1+0.6*(1-abs(n)))
 def knob_settings(knobs):
     out={}
     for p in knobs:

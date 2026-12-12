@@ -25,6 +25,8 @@ constexpr float volumeMaxDb = 12.0f;
 /** Volume knob law: upper half linear in dB (0..+12), lower half fader-like
     (gain = (2n)^3), so 12 o'clock is exactly 0 dB and fully CCW is a true mute. */
 juce::NormalisableRange<float> volumeRange();
+/** BASS / TREBLE range with the centre-weighted curve; value = effective dB. */
+juce::NormalisableRange<float> toneRange (float maxDb);
 juce::String volumeToText (float db);
 juce::String gainToText (float db);
 std::optional<float> parseDb (const juce::String& text);

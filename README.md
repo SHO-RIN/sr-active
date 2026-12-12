@@ -5,7 +5,7 @@ JUCE 9.0.5（SR-ZONEと同じ固定版）/ C++17。Windows VST3、macOS VST3・A
 ## 状態
 音色確定（開発手順 1〜8 完了）。次は DAW 検証・インストーラー・配布物。
 Prototype A（基本EQ）と Prototype B（Interactive Tone Stack）は開発ビルドで切り替えられます。
-製品版の音色は `Source/dsp/SRActiveDSP.h` の `Voicing` 既定値で固定: **Prototype A / 内部MID -9 dB / Q 2.0 / サチュレーションON**（オーナー試聴で確定）。
+製品版の音色は `Source/dsp/SRActiveDSP.h` の `Voicing` 既定値で固定: **Prototype A / 内部MID -9 dB / Q 2.0 ＋ Round 3「C1」（BASS 160 Hz・TREBLE 2.5 kHz シェルフ、中央から効くノブカーブ、ドライブ +6 dB）**（オーナー試聴で確定）。
 
 ## ドキュメント
 - [DSP設計書](docs/DSP_Design_JA.md) — 方式、相互作用の式、公称値と実特性、レベル基準、サチュレーション、OS判断、MID候補
@@ -19,7 +19,7 @@ Prototype A（基本EQ）と Prototype B（Interactive Tone Stack）は開発ビ
 cmake -B build/release -DCMAKE_BUILD_TYPE=Release
 cmake --build build/release --config Release
 
-# 開発版（版数表示 "v1.0.0" をクリックすると DEV パネル: Prototype A/B、MID深さ/Q、サチュレーション）
+# 開発版（版数表示 "v1.0.0" をクリックすると DEV パネル: Prototype A/B、MID深さ/Q、サチュレーション、Round 3 候補 V1/C1/C2/C3）
 cmake -B build/dev -DCMAKE_BUILD_TYPE=Release -DSR_ACTIVE_DEV=ON
 ```
 JUCE 9.0.5 は自動取得されます（`-DSR_JUCE_PATH=...` で既存のJUCEを指定可）。
