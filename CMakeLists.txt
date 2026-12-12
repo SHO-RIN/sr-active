@@ -47,7 +47,7 @@ juce_add_plugin(SR_ACTIVE
     COMPANY_NAME "SR-AUDIO"
     COMPANY_WEBSITE "https://sr-audio.example"          # TODO: official URL
     BUNDLE_ID "${SR_BUNDLE_ID}"
-    PLUGIN_MANUFACTURER_CODE Srau                        # TODO: must match SR-ZONE / GRIP COMP
+    PLUGIN_MANUFACTURER_CODE Srau                        # SR-AUDIO shared manufacturer code (same as SR-ZONE)
     PLUGIN_CODE ${SR_PLUGIN_CODE}                        # unique to SR-ACTIVE
     PRODUCT_NAME "${SR_PRODUCT_NAME}"
     DESCRIPTION "Vintage Bass Preamp"
