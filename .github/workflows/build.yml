@@ -20,7 +20,7 @@ jobs:
       - name: DSP harness (stress / bypass / CPU)
         shell: bash
         run: |
-          exe=$(find build/release -name 'dsp_harness*' -type f -perm -u+x | head -1)
+          exe=$(find build/release -type f \( -name dsp_harness -o -name dsp_harness.exe \) | head -1)
           "$exe" stress && "$exe" bypass && "$exe" bench
       - name: pluginval
         shell: bash
