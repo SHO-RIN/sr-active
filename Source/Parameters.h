@@ -16,6 +16,7 @@ inline const juce::ParameterID devProto    { "dev_proto",     1 };
 inline const juce::ParameterID devMidDepth { "dev_mid_depth", 1 };
 inline const juce::ParameterID devMidQ     { "dev_mid_q",     1 };
 inline const juce::ParameterID devSat      { "dev_sat",       1 };
+inline const juce::ParameterID devCand     { "dev_cand",      1 };
 #endif
 
 constexpr float volumeMinDb = -100.0f;   // treated as -inf (mute)

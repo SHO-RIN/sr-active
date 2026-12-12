@@ -1,0 +1,54 @@
+fs= 44100 cand=0 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): max 2nd-diff 0.318417 vs sample-accurate 0.270185 -> no clicks
+fs= 44100 cand=1 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): max 2nd-diff 0.138347 vs sample-accurate 0.134806 -> no clicks
+fs= 44100 cand=2 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): max 2nd-diff 0.218934 vs sample-accurate 0.208028 -> no clicks
+fs= 44100 cand=3 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): max 2nd-diff 0.323671 vs sample-accurate 0.300597 -> no clicks
+fs= 48000 cand=0 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): max 2nd-diff 0.247670 vs sample-accurate 0.208687 -> no clicks
+fs= 48000 cand=1 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): max 2nd-diff 0.127851 vs sample-accurate 0.127334 -> no clicks
+fs= 48000 cand=2 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): max 2nd-diff 0.201666 vs sample-accurate 0.196962 -> no clicks
+fs= 48000 cand=3 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): max 2nd-diff 0.292830 vs sample-accurate 0.283504 -> no clicks
+fs= 96000 cand=0 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): max 2nd-diff 0.125048 vs sample-accurate 0.106988 -> no clicks
+fs= 96000 cand=1 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): max 2nd-diff 0.064261 vs sample-accurate 0.063511 -> no clicks
+fs= 96000 cand=2 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): max 2nd-diff 0.102815 vs sample-accurate 0.098678 -> no clicks
+fs= 96000 cand=3 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): max 2nd-diff 0.153413 vs sample-accurate 0.142924 -> no clicks
+blocksize: PASS
+fs= 44100 cand=0 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=0 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=1 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=1 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=2 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=2 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=3 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=3 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=0 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=0 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=1 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=1 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=2 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=2 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=3 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=3 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=0 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=0 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=1 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=1 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=2 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=2 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=3 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=3 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+latency: PASS (reported 0, output starts at sample 0 everywhere)
+fs= 48000 buffer=   32 : average 1.10 % | per-block time as % of its 0.667 ms budget: median 1.04, 99.9th 5.90, max 45.2
+fs= 48000 buffer=   64 : average 1.10 % | per-block time as % of its 1.333 ms budget: median 1.05, 99.9th 3.12, max 21.9
+fs= 48000 buffer=  128 : average 1.10 % | per-block time as % of its 2.667 ms budget: median 1.04, 99.9th 4.05, max 40.4
+fs= 48000 buffer=  256 : average 1.09 % | per-block time as % of its 5.333 ms budget: median 1.04, 99.9th 2.64, max 3.0
+fs= 48000 buffer=  512 : average 1.16 % | per-block time as % of its 10.667 ms budget: median 1.04, 99.9th 8.97, max 16.4
+fs= 48000 buffer= 1024 : average 1.05 % | per-block time as % of its 21.333 ms budget: median 1.03, 99.9th 1.24, max 1.2
+fs= 48000 buffer= 2048 : average 1.01 % | per-block time as % of its 42.667 ms budget: median 0.99, 99.9th 1.14, max 1.2
+fs= 96000 buffer=   32 : average 2.12 % | per-block time as % of its 0.333 ms budget: median 2.07, 99.9th 7.84, max 22.1
+fs= 96000 buffer=   64 : average 2.12 % | per-block time as % of its 0.667 ms budget: median 2.07, 99.9th 5.45, max 13.0
+fs= 96000 buffer=  128 : average 2.32 % | per-block time as % of its 1.333 ms budget: median 2.09, 99.9th 8.90, max 217.4
+fs= 96000 buffer=  256 : average 2.37 % | per-block time as % of its 2.667 ms budget: median 2.08, 99.9th 10.20, max 84.1
+fs= 96000 buffer=  512 : average 2.11 % | per-block time as % of its 5.333 ms budget: median 2.07, 99.9th 2.87, max 3.2
+fs= 96000 buffer= 1024 : average 2.16 % | per-block time as % of its 10.667 ms budget: median 2.07, 99.9th 3.48, max 3.9
+fs= 96000 buffer= 2048 : average 2.20 % | per-block time as % of its 21.333 ms budget: median 2.14, 99.9th 5.06, max 5.3
+stress: PASS (0 failures)
+bypass: bit-exact after fade: YES (0 mismatches); max sample step in fade 0.01159 vs steady 0.01171 -> click-free

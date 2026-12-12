@@ -20,6 +20,7 @@ SRActiveProcessor::SRActiveProcessor()
     devDepthP = apvts.getRawParameterValue (params::devMidDepth.getParamID());
     devQP     = apvts.getRawParameterValue (params::devMidQ.getParamID());
     devSatP   = apvts.getRawParameterValue (params::devSat.getParamID());
+    devCandP  = apvts.getRawParameterValue (params::devCand.getParamID());
    #endif
 }
 
@@ -34,6 +35,7 @@ void SRActiveProcessor::pushParameters() noexcept
 {
     Voicing v;   // release voicing = struct defaults (decided after listening tests)
    #if SR_ACTIVE_DEV
+    v = makeCandidate ((int) std::lround (devCandP->load()), v);   // round-3: band / knob law / drive
     v.proto      = devProtoP->load() < 0.5f ? Prototype::A_BasicEQ : Prototype::B_Interactive;
     v.midDepthDb = devDepthP->load();
     v.midQ       = devQP->load();

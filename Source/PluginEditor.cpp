@@ -131,6 +131,9 @@ struct EditorContent::DevPanel : public Component
     DevPanel (AudioProcessorValueTreeState& s)
     {
         using APVTS = AudioProcessorValueTreeState;
+        cand.addItemList ({ "V1: current", "C1: wider+drive6", "C2: x1.25+drive9", "C3: x1.5+drive12" }, 1);
+        candAtt = std::make_unique<APVTS::ComboBoxAttachment> (s, sractive::params::devCand.getParamID(), cand);
+        addAndMakeVisible (cand);
         proto.addItemList ({ "Proto A: Basic EQ", "Proto B: Interactive" }, 1);
         protoAtt = std::make_unique<APVTS::ComboBoxAttachment> (s, sractive::params::devProto.getParamID(), proto);
         for (auto* sl : { &depth, &q })
@@ -156,14 +159,16 @@ struct EditorContent::DevPanel : public Component
         g.setColour (sc::textDim); g.setFont (srui::Fonts::labelFont (15.0f));
         g.drawText ("MID depth dB", 10, 58, 90, 22, Justification::centredLeft);
         g.drawText ("MID Q", 10, 84, 90, 22, Justification::centredLeft);
+        g.drawText ("Candidate", 10, 110, 90, 26, Justification::centredLeft);
     }
     void resized() override
     {
         proto.setBounds (10, 26, 180, 26); sat.setBounds (196, 26, 110, 26);
         depth.setBounds (100, 58, getWidth() - 110, 22); q.setBounds (100, 84, getWidth() - 110, 22);
+        cand.setBounds (100, 110, getWidth() - 110, 26);
     }
-    ComboBox proto; Slider depth, q; ToggleButton sat;
-    std::unique_ptr<AudioProcessorValueTreeState::ComboBoxAttachment> protoAtt;
+    ComboBox proto, cand; Slider depth, q; ToggleButton sat;
+    std::unique_ptr<AudioProcessorValueTreeState::ComboBoxAttachment> protoAtt, candAtt;
     std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> depthAtt, qAtt;
     std::unique_ptr<AudioProcessorValueTreeState::ButtonAttachment> satAtt;
 };
@@ -264,7 +269,7 @@ void EditorContent::resized()
     inLed.setBounds (68, 533, 14, 14);
     outLed.setBounds (88, 533, 14, 14);
    #if SR_ACTIVE_DEV
-    devPanel->setBounds (150, 254, 320, 112);
+    devPanel->setBounds (150, 254, 320, 142);
    #endif
 }
 

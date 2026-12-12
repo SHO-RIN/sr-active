@@ -54,7 +54,7 @@ private:
     std::atomic<float>* bypassP = nullptr;
     juce::AudioProcessorParameter* bypassParam = nullptr;
    #if SR_ACTIVE_DEV
-    std::atomic<float> *devProtoP = nullptr, *devDepthP = nullptr, *devQP = nullptr, *devSatP = nullptr;
+    std::atomic<float> *devProtoP = nullptr, *devDepthP = nullptr, *devQP = nullptr, *devSatP = nullptr, *devCandP = nullptr;
    #endif
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SRActiveProcessor)

@@ -63,6 +63,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (std::make_unique<AudioParameterFloat> (devMidDepth, "DEV Mid Depth", NormalisableRange<float> (-12.0f, 0.0f, 0.5f), -9.0f));
     layout.add (std::make_unique<AudioParameterFloat> (devMidQ, "DEV Mid Q", NormalisableRange<float> (0.7f, 4.0f, 0.1f), 2.0f));
     layout.add (std::make_unique<AudioParameterBool> (devSat, "DEV Saturation", true));
+    layout.add (std::make_unique<AudioParameterChoice> (devCand, "DEV Candidate",
+        StringArray { "V1: current", "C1: wider+drive6", "C2: x1.25+drive9", "C3: x1.5+drive12" }, 0));
    #endif
     return layout;
 }

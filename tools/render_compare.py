@@ -1,5 +1,8 @@
-"""Render loudness-matched A/B and MID-candidate comparison files.
-usage: python3 tools/render_compare.py [outdir] [--input your_di.wav ...]"""
+"""Render comparison files.
+usage: python3 tools/render_compare.py [outdir] [--round2] [--knobs [25,50,75]] [--no-synth] [--input your_di.wav ...]
+  --knobs : round 3. Candidates V1/C1/C2/C3 at knob positions (default 25,50,75 % of rotation; 50 % = centre).
+            NOT loudness-matched (so the knob's level change is audible); one common gain per input file
+            keeps the loudest render at -1 dBFS peak, so relative levels between all files are preserved."""
 import sys, os, subprocess, numpy as np, soundfile as sf
 from scipy.signal import lfilter, resample_poly
 sys.path.insert(0,os.path.dirname(__file__)); from synth_bass import make_all, fs
@@ -19,6 +22,11 @@ ROUND2='--round2' in args
 args=[a for a in args if a!='--round2']
 NO_SYNTH='--no-synth' in args
 args=[a for a in args if a!='--no-synth']
+KNOBS=None
+if '--knobs' in args:
+    i=args.index('--knobs'); KNOBS=[25,50,75]
+    if i+1<len(args) and args[i+1][0].isdigit(): KNOBS=[float(v) for v in args[i+1].split(',')]; del args[i+1]
+    del args[i]
 if '--input' in args:
     i=args.index('--input'); inputs=args[i+1:]; args=args[:i]
 if args: out=args[0]
@@ -26,6 +34,18 @@ os.makedirs(out,exist_ok=True)
 def run(x,b,t,proto,depth=-3,q=2.0,vol=0):
     p=subprocess.run([H,'process',str(fs),str(b),str(t),str(vol),'--proto',str(proto),'--depth',str(depth),'--q',str(q)],input=x.astype(np.float32).tobytes(),capture_output=True)
     return np.frombuffer(p.stdout,dtype=np.float32).astype(float)
+def run_cand(x,cand,b,t,vol=0):
+    p=subprocess.run([H,'process',str(fs),str(b),str(t),str(vol),'--cand',str(cand)],input=x.astype(np.float32).tobytes(),capture_output=True)
+    return np.frombuffer(p.stdout,dtype=np.float32).astype(float)
+CAND=['V1','C1','C2','C3']
+def knob_db(pct,mx): return (2*pct/100-1)*mx
+def knob_settings(knobs):
+    out={}
+    for p in knobs:
+        if abs(p-50)<1e-9: out['knobs50_center']=(0.0,0.0); continue
+        tag=f'{p:g}'
+        out[f'BASS{tag}']=(knob_db(p,12),0.0); out[f'TREBLE{tag}']=(0.0,knob_db(p,13)); out[f'BOTH{tag}']=(knob_db(p,12),knob_db(p,13))
+    return out
 def lufs(x):  # ITU-R BS.1770 K-weighting (48 kHz coefficients), ungated mean square
     b1=[1.53512485958697,-2.69169618940638,1.19839281085285]; a1=[1,-1.69065929318241,0.73248077421585]
     b2=[1,-2,1]; a2=[1,-1.99004745483398,0.99007225036621]
@@ -38,6 +58,21 @@ for p in inputs:
     sigs['user_'+os.path.splitext(os.path.basename(p))[0]]=x
 settings={'neutral':(0,0),'bass+8':(8,0),'treble+8':(0,8),'smile_B+8_T+6':(8,6),'bass+12_treble-6':(12,-6)}
 log=[]
+if KNOBS is not None:
+    ks=knob_settings(KNOBS)
+    for name,x in sigs.items():
+        d=os.path.join(out,name); os.makedirs(d,exist_ok=True)
+        renders={'00_dry':x}
+        for ci,cn in enumerate(CAND):
+            for sname,(b,t) in ks.items(): renders[f'R3_{cn}_{sname}']=run_cand(x,ci,b,t)
+        g=10**(-1/20)/max(np.max(np.abs(y)) for y in renders.values())
+        for fn,y in renders.items(): sf.write(f'{d}/{fn}.wav',y*g,fs,subtype='PCM_24')
+        log.append(f'{name}: common gain {20*np.log10(g):+.1f} dB; '+', '.join(f'{fn} {lufs(y*g):.1f}' for fn,y in renders.items() if fn.endswith(('center','00_dry')) or 'BOTH75' in fn)+' (LUFS ungated)')
+    open(os.path.join(out,'README_round3.txt'),'w').write('Round 3: candidates V1 (current v1) / C1 / C2 / C3 at knob positions '+','.join(f'{k:g}' for k in KNOBS)+' % of rotation.\n'
+     'BASSxx = only BASS moved, TREBLExx = only TREBLE, BOTHxx = both; knobs50_center = both at centre; VOLUME 0 dB.\n'
+     'Not loudness-matched: one common gain per source keeps the loudest file at -1 dBFS, so level differences are real.\n'
+     'Candidates: see docs/measurements/candidates_table.txt\nSource signals are SYNTHETIC unless prefixed user_.\n\n'+'\n'.join(log)+'\n')
+    print('\n'.join(log)); print('files:',sum(len(f) for _,_,f in os.walk(out))); sys.exit(0)
 for name,x in sigs.items():
     d=os.path.join(out,name); os.makedirs(d,exist_ok=True)
     sf.write(f'{d}/00_dry.wav',x,fs,subtype='PCM_24'); ref=lufs(x)

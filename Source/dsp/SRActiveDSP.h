@@ -195,21 +195,24 @@ struct LevelReference
     low-frequency response (Drop-F safe) and the output has no DC offset. */
 struct Saturator
 {
-    double inScale = 1, outScale = 1;
+    double baseScale = 1, inScale = 1, outScale = 1, driveDb = 0;
     double dcR = 0.9993, dcX1 = 0, dcY1 = 0;   // residual DC blocker (1st order, ~5 Hz)
 
     void prepare (double fs)
     {
-        inScale  = LevelReference::voltsPerFullScale * dbToGain (LevelReference::stageGainDb);
-        outScale = 1.0 / inScale;
+        baseScale = LevelReference::voltsPerFullScale * dbToGain (LevelReference::stageGainDb);
+        setDrive (driveDb);
         dcR = std::exp (-2.0 * kPi * 5.0 / fs);
         reset();
     }
     void reset() noexcept { dcX1 = dcY1 = 0; }
+    /** Drive pushes the signal harder into the curve; the residual is scaled back, so the
+        small-signal gain stays 1 and only the harmonic content grows ("denser", not louder). */
+    void setDrive (double db) noexcept { driveDb = db; inScale = baseScale * dbToGain (db); outScale = 1.0 / inScale; }
 
     static inline double shape (double v) noexcept
     {
-        static_assert (LevelReference::knee == 2.5, "series below assumes p = 2.5");
+        static_assert (LevelReference::knee > 2.499 && LevelReference::knee < 2.501, "series below assumes p = 2.5");
         const double r = v >= 0 ? LevelReference::railPos : LevelReference::railNeg;
         const double u = std::abs (v) / r;
         const double x = u * u * std::sqrt (u);                     // u^2.5
@@ -243,7 +246,44 @@ struct Voicing
     double midDepthDb   = -9.0;   // internal 500 Hz cut
     double midQ         = 2.0;
     bool   saturation   = true;
+
+    // ---- "strength" voicing (round 3 candidates; defaults = v1 as listened in rounds 1+2) ----
+    double bassF0       = 100.0;  // Prototype A low-shelf corner (Hz); the knob value is still rated at 50 Hz
+    double bassSlope    = 0.8;    // RBJ shelf slope S (lower = wider, gentler transition)
+    double trebleF0     = 4000.0; // Prototype A high-shelf corner (Hz); rated at 6 kHz
+    double trebleSlope  = 0.8;
+    double knobScale    = 1.0;    // max boost/cut multiplier (1.0 = ±12 dB @50 Hz / ±13 dB @6 kHz)
+    double knobCenter   = 0.0;    // knob law: 0 = linear dB; c>0 = more effect near the centre
+                                  // eff(n) = n (1 + c (1 - |n|)),  n = knob / max  (monotonic for c < 1)
+    double driveDb      = 0.0;    // extra drive into the saturator (small-signal gain unchanged)
+    bool   satBeforeTreble = false; // true: saturate before the treble shelf, so a treble boost does not push
+                                    // HF into the curve (20-35 dB less aliasing without oversampling / latency)
 };
+
+/** Round-3 candidates ("効きを強く・濃いめに"). Index 0 = v1 (current confirmed sound). */
+inline constexpr int kNumCandidates = 4;
+inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
+{
+    struct C { double bf, bs, tf, ts, scale, center, drive; };
+    static constexpr C table[kNumCandidates] = {
+        { 100.0, 0.8, 4000.0, 0.8, 1.00, 0.0,  0.0 },   // V1: 確定版 v1 (rounds 1+2)
+        { 160.0, 0.7, 2500.0, 0.7, 1.00, 0.6,  6.0 },   // C1: 帯域を広げる + 中央から効く + drive +6
+        { 200.0, 0.6, 2000.0, 0.6, 1.25, 0.6,  9.0 },   // C2: C1 + 最大 ×1.25 (±15 / ±16.3) + drive +9
+        { 250.0, 0.6, 1800.0, 0.6, 1.50, 0.8, 12.0 },   // C3: さらに広く + 最大 ×1.5 (±18 / ±19.5) + drive +12
+    };
+    const auto& c = table[std::max (0, std::min (index, kNumCandidates - 1))];
+    v.bassF0 = c.bf; v.bassSlope = c.bs; v.trebleF0 = c.tf; v.trebleSlope = c.ts;
+    v.knobScale = c.scale; v.knobCenter = c.center; v.driveDb = c.drive;
+    v.satBeforeTreble = index > 0;   // V1 keeps its original order (bit-identical to rounds 1+2)
+    return v;
+}
+
+/** Knob value (dB, as shown on the knob, ±nominal) -> effective section gain (dB). */
+inline double applyKnobLaw (double knobDb, double nominalMax, const Voicing& v) noexcept
+{
+    const double n = std::max (-1.0, std::min (1.0, knobDb / nominalMax));
+    return nominalMax * v.knobScale * n * (1.0 + v.knobCenter * (1.0 - std::abs (n)));
+}
 
 /** Pure function: compute the four tone sections for a given setting.
     Used by the engine (control rate) and by the measurement harness. */
@@ -254,20 +294,22 @@ struct ToneSections
     static ToneSections compute (double fs, double bassDb, double trebleDb, const Voicing& v)
     {
         ToneSections t;
+        bassDb   = applyKnobLaw (bassDb, 12.0, v);
+        trebleDb = applyKnobLaw (trebleDb, 13.0, v);
         t.subsonic = design::highPass2 (fs, 5.0, 0.6);
 
         if (v.proto == Prototype::A_BasicEQ)
         {
             // Prototype A: independent shelves + fixed peaking cut. Shelf gain solved so that the
             // published nominal point (50 Hz / 6 kHz) shows exactly the knob value.
-            t.bass   = design::solveShelf ([&] (double g) { return design::rbjLowShelf (fs, 100.0, 0.8, g); }, fs, 50.0, bassDb);
-            t.treble = design::solveShelf ([&] (double g) { return design::rbjHighShelf (fs, 4000.0, 0.8, g); }, fs, 6000.0, trebleDb);
+            t.bass   = design::solveShelf ([&] (double g) { return design::rbjLowShelf (fs, v.bassF0, v.bassSlope, g); }, fs, 50.0, bassDb);
+            t.treble = design::solveShelf ([&] (double g) { return design::rbjHighShelf (fs, v.trebleF0, v.trebleSlope, g); }, fs, 6000.0, trebleDb);
             t.mid    = design::peaking (fs, 500.0, v.midQ, v.midDepthDb);
             return t;
         }
 
         // Prototype B: interactive tone stack (original SR-ACTIVE voicing).
-        const double b = bassDb / 12.0, tr = trebleDb / 13.0;         // normalised -1..+1
+        const double b = bassDb / (12.0 * v.knobScale), tr = trebleDb / (13.0 * v.knobScale);         // normalised -1..+1
         const double bp = std::max (0.0, b), bn = std::max (0.0, -b);
         const double tp = std::max (0.0, tr), tn = std::max (0.0, -tr);
 
@@ -309,7 +351,8 @@ public:
         bypassS.setRampLength ((int) (0.020 * fs));
         bassS.snap (bassTarget); trebleS.snap (trebleTarget);
         volumeS.snap (volumeGainTarget); bypassS.snap (bypassTarget);
-        for (auto& s : sat) s.prepare (fs);
+        for (auto& s : sat) { s.prepare (fs); s.setDrive (voicing.driveDb); }
+        samplesToNextControl = 0;
         updateCoefficients();
         reset();
     }
@@ -330,8 +373,14 @@ public:
     void setBypassed (bool b) noexcept      { bypassTarget = b ? 1.0 : 0.0; bypassS.setTarget (bypassTarget); }
     void setVoicing (const Voicing& v) noexcept
     {
-        const bool changed = v.proto != voicing.proto || std::abs (v.midDepthDb - voicing.midDepthDb) > 1.0e-9
-                          || std::abs (v.midQ - voicing.midQ) > 1.0e-9 || v.saturation != voicing.saturation;
+        auto ne = [] (double a, double b) { return std::abs (a - b) > 1.0e-9; };
+        const bool changed = v.proto != voicing.proto || ne (v.midDepthDb, voicing.midDepthDb)
+                          || ne (v.midQ, voicing.midQ) || v.saturation != voicing.saturation
+                          || ne (v.bassF0, voicing.bassF0) || ne (v.bassSlope, voicing.bassSlope)
+                          || ne (v.trebleF0, voicing.trebleF0) || ne (v.trebleSlope, voicing.trebleSlope)
+                          || ne (v.knobScale, voicing.knobScale) || ne (v.knobCenter, voicing.knobCenter);
+        if (ne (v.driveDb, voicing.driveDb))
+            for (auto& s : sat) s.setDrive (v.driveDb);
         voicing = v;
         if (changed) coeffDirty = true;
     }
@@ -343,16 +392,24 @@ public:
         numChannels = std::min (numChannels, maxChannels);
         inPeak = outPeak = 0.0f;
 
+        // Control-rate work (coefficient updates while BASS/TREBLE glide, denormal flush) runs on a
+        // fixed grid of controlInterval samples counted continuously across blocks, so the output
+        // does not depend on how the host splits the stream into buffers (1 sample ... any size).
         int pos = 0;
         while (pos < numSamples)
         {
-            const int n = std::min (controlInterval, numSamples - pos);
-
-            if (bassS.isSmoothing() || trebleS.isSmoothing() || coeffDirty)
+            if (samplesToNextControl == 0)
             {
-                bassS.skip (n); trebleS.skip (n);
-                updateCoefficients();
+                if (bassS.isSmoothing() || trebleS.isSmoothing() || coeffDirty)
+                {
+                    bassS.skip (controlInterval); trebleS.skip (controlInterval);
+                    updateCoefficients();
+                }
+                for (int c = 0; c < maxChannels; ++c)
+                    for (auto& f : filt[c]) f.flushDenormals();
+                samplesToNextControl = controlInterval;
             }
+            const int n = std::min (samplesToNextControl, numSamples - pos);
 
             for (int i = 0; i < n; ++i)
             {
@@ -375,8 +432,9 @@ public:
                         y = f[0].process (y);   // subsonic
                         y = f[1].process (y);   // bass
                         y = f[2].process (y);   // mid
+                        if (voicing.saturation && voicing.satBeforeTreble) y = sat[c].process (y);
                         y = f[3].process (y);   // treble
-                        if (voicing.saturation) y = sat[c].process (y);
+                        if (voicing.saturation && ! voicing.satBeforeTreble) y = sat[c].process (y);
                         y = y * vol;
                         if (wet < 1.0) y = wet * y + (1.0 - wet) * x;
                     }
@@ -387,10 +445,8 @@ public:
                 }
             }
             pos += n;
+            samplesToNextControl -= n;
         }
-
-        for (int c = 0; c < numChannels; ++c)
-            for (auto& f : filt[c]) f.flushDenormals();
     }
 
     float getLastInputPeak() const noexcept  { return inPeak; }
@@ -414,6 +470,7 @@ private:
     double fs = 48000.0;
     Voicing voicing;
     bool coeffDirty = true;
+    int samplesToNextControl = 0;
     double bassTarget = 0, trebleTarget = 0, volumeGainTarget = 1, bypassTarget = 0;
     Smoother bassS, trebleS, volumeS, bypassS;
     Biquad filt[maxChannels][4];
