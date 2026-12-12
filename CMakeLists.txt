@@ -32,13 +32,24 @@ if(APPLE)
     list(APPEND SR_FORMATS AU)
 endif()
 
+# The DEV build gets its own plugin ID / name so it can sit next to the release build in a DAW.
+if(SR_ACTIVE_DEV)
+    set(SR_PLUGIN_CODE SrAd)
+    set(SR_PRODUCT_NAME "SR-ACTIVE DEV")
+    set(SR_BUNDLE_ID "com.sr-audio.sr-active.dev")
+else()
+    set(SR_PLUGIN_CODE SrAc)
+    set(SR_PRODUCT_NAME "SR-ACTIVE")
+    set(SR_BUNDLE_ID "com.sr-audio.sr-active")
+endif()
+
 juce_add_plugin(SR_ACTIVE
     COMPANY_NAME "SR-AUDIO"
     COMPANY_WEBSITE "https://sr-audio.example"          # TODO: official URL
-    BUNDLE_ID "com.sr-audio.sr-active"
+    BUNDLE_ID "${SR_BUNDLE_ID}"
     PLUGIN_MANUFACTURER_CODE Srau                        # TODO: must match SR-ZONE / GRIP COMP
-    PLUGIN_CODE SrAc                                     # unique to SR-ACTIVE
-    PRODUCT_NAME "SR-ACTIVE"
+    PLUGIN_CODE ${SR_PLUGIN_CODE}                        # unique to SR-ACTIVE
+    PRODUCT_NAME "${SR_PRODUCT_NAME}"
     DESCRIPTION "Vintage Bass Preamp"
     FORMATS ${SR_FORMATS}
     IS_SYNTH FALSE

@@ -47,10 +47,10 @@ jobs:
         run: |
           curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/${{ matrix.pv }}
           unzip -q pv.zip
-          for b in release dev; do
-            ./${{ matrix.pvbin }} --strictness-level 10 --validate-in-process --skip-gui-tests \
-              "$(find build/$b -name 'SR-ACTIVE.vst3' -type d | head -1)"
-          done
+          ./${{ matrix.pvbin }} --strictness-level 10 --validate-in-process --skip-gui-tests \
+            "$(find build/release -name 'SR-ACTIVE.vst3' -type d | head -1)"
+          ./${{ matrix.pvbin }} --strictness-level 10 --validate-in-process --skip-gui-tests \
+            "$(find build/dev -name 'SR-ACTIVE DEV.vst3' -type d | head -1)"
       - name: auval (macOS)
         if: runner.os == 'macOS'
         run: |
@@ -64,7 +64,7 @@ jobs:
         run: |
           mkdir -p pkg/SR-ACTIVE-Windows-Check/release pkg/SR-ACTIVE-Windows-Check/dev
           cp -R "$(find build/release -name 'SR-ACTIVE.vst3' -type d | head -1)" pkg/SR-ACTIVE-Windows-Check/release/
-          cp -R "$(find build/dev -name 'SR-ACTIVE.vst3' -type d | head -1)" pkg/SR-ACTIVE-Windows-Check/dev/
+          cp -R "$(find build/dev -name 'SR-ACTIVE DEV.vst3' -type d | head -1)" pkg/SR-ACTIVE-Windows-Check/dev/
           cp installer/WINDOWS_CHECK_JA.md docs/Manual_JA.md pkg/SR-ACTIVE-Windows-Check/
           echo "commit ${GITHUB_SHA}" > pkg/SR-ACTIVE-Windows-Check/BUILD_INFO.txt
           objdump -p "$(find pkg/SR-ACTIVE-Windows-Check/release -name '*.vst3' -type f | head -1)" | grep "DLL Name" >> pkg/SR-ACTIVE-Windows-Check/BUILD_INFO.txt || true
