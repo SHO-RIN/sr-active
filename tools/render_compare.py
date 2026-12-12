@@ -14,6 +14,11 @@ def _find_harness():
 H=_find_harness()
 args=sys.argv[1:]; out='renders'
 inputs=[]
+# --round2 : only the follow-up set (Prototype A with internal MID 6/9/12 dB, Q2.0; B at 9 dB for reference)
+ROUND2='--round2' in args
+args=[a for a in args if a!='--round2']
+NO_SYNTH='--no-synth' in args
+args=[a for a in args if a!='--no-synth']
 if '--input' in args:
     i=args.index('--input'); inputs=args[i+1:]; args=args[:i]
 if args: out=args[0]
@@ -26,7 +31,7 @@ def lufs(x):  # ITU-R BS.1770 K-weighting (48 kHz coefficients), ungated mean sq
     b2=[1,-2,1]; a2=[1,-1.99004745483398,0.99007225036621]
     y=lfilter(b2,a2,lfilter(b1,a1,x)); return -0.691+10*np.log10(np.mean(y*y)+1e-20)
 def match(y,ref_l): return y*10**((ref_l-lufs(y))/20)
-sigs=make_all()
+sigs={} if NO_SYNTH else make_all()
 for p in inputs:
     x,sr=sf.read(p,always_2d=True); x=x.mean(axis=1)
     if sr!=fs: x=resample_poly(x,fs,sr)
@@ -36,6 +41,14 @@ log=[]
 for name,x in sigs.items():
     d=os.path.join(out,name); os.makedirs(d,exist_ok=True)
     sf.write(f'{d}/00_dry.wav',x,fs,subtype='PCM_24'); ref=lufs(x)
+    # Round 2: Prototype A + internal MID candidates at every knob setting (B @ -9 dB for reference).
+    # Note: at neutral knobs A and B are identical (both reduce to the same 500 Hz cut); they differ once BASS/TREBLE move.
+    for sname,(b,t) in settings.items():
+        for depth in (-6,-9,-12):
+            y=match(run(x,b,t,0,depth,2.0),ref); sf.write(f'{d}/R2_{sname}_protoA_MID{-depth}dB_Q2.0.wav',y,fs,subtype='PCM_24')
+        y=match(run(x,b,t,1,-9,2.0),ref); sf.write(f'{d}/R2_{sname}_protoB_MID9dB_Q2.0.wav',y,fs,subtype='PCM_24')
+    if ROUND2:
+        log.append(f'{name}: dry {ref:.1f} LUFS(ungated); round-2 renders matched to this'); continue
     for sname,(b,t) in settings.items():
         for proto,pn in ((0,'A'),(1,'B')):
             y=match(run(x,b,t,proto),ref); sf.write(f'{d}/AB_{sname}_proto{pn}.wav',y,fs,subtype='PCM_24')
@@ -45,6 +58,7 @@ for name,x in sigs.items():
         y=match(run(x,0,0,1,-6,q),ref); sf.write(f'{d}/MID_protoB_6dB_Q{q}.wav',y,fs,subtype='PCM_24')
     log.append(f'{name}: dry {ref:.1f} LUFS(ungated); all renders matched to this')
 open(os.path.join(out,'README.txt'),'w').write('Loudness-matched renders (BS.1770 K-weighted, ungated) at 48 kHz/24-bit.\n'
+ 'R2_*: Prototype A with internal MID 6/9/12 dB (Q2.0) at each knob setting, plus B with MID 9 dB for reference.\n'
  'AB_*: Prototype A vs B at the same knob settings, MID -3 dB Q2.0.\nMID_*: Prototype B at neutral knobs with internal MID candidates.\n'
  'Source signals are SYNTHETIC (Karplus-Strong) unless prefixed user_.\n\n'+'\n'.join(log)+'\n')
 print('\n'.join(log)); print('files:',sum(len(f) for _,_,f in os.walk(out)))
