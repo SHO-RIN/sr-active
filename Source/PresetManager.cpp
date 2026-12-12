@@ -5,16 +5,16 @@ namespace sractive
 {
 const std::vector<PresetManager::Preset>& PresetManager::factory()
 {
-    // Volume values are rough loudness compensation (re-check after the voicing is frozen).
+    // VOLUME = loudness compensation vs Default for the final voicing (A, MID -9 dB Q2), BS.1770 on test bass signals.
     static const std::vector<Preset> p {
         { "Default",       0.0f,   0.0f,   0.0f },
-        { "Studio Clean",  0.0f,   1.5f,   1.0f },
-        { "Vintage Warm", -1.0f,   5.0f,  -4.0f },
+        { "Studio Clean",  -0.5f,   1.5f,   1.0f },
+        { "Vintage Warm", 0.0f,   5.0f,  -4.0f },
         { "Classic Slap", -2.0f,   6.0f,   7.0f },
-        { "Modern Slap",  -3.0f,   8.0f,  10.0f },
+        { "Modern Slap",  -3.5f,   8.0f,  10.0f },
         { "Finger Style",  0.0f,   3.0f,  -1.5f },
         { "Pick Attack",  -1.0f,   1.0f,   6.0f },
-        { "Deep Bass",    -3.0f,  10.0f,  -5.0f },
+        { "Deep Bass",    -1.0f,  10.0f,  -5.0f },
         { "Low Tuning",   -1.0f,   2.5f,   4.0f },
         { "Mix Ready",    -1.0f,   3.0f,   3.5f },
     };

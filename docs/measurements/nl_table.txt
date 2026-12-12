@@ -1,48 +1,48 @@
 == E1 ~41Hz neutral
-  -40 dBFS                     {THD_dB: -136.5, THDN_dB: -129.4, H2_dB: -140.3, H3_dB: -139.0, H4_dB: -154.3, H5_dB: -163.5, nonharmonic_dB: -130.3, DC: -0.0}
-  -24 dBFS                     {THD_dB: -96.5, THDN_dB: -96.5, H2_dB: -100.3, H3_dB: -99.0, H4_dB: -114.3, H5_dB: -123.7, nonharmonic_dB: -130.4, DC: 0.0}
-  -18 dBFS                     {THD_dB: -81.5, THDN_dB: -81.5, H2_dB: -85.3, H3_dB: -84.0, H4_dB: -99.3, H5_dB: -108.7, nonharmonic_dB: -130.4, DC: -0.0}
+  -40 dBFS                     {THD_dB: -136.6, THDN_dB: -129.4, H2_dB: -140.4, H3_dB: -139.1, H4_dB: -154.4, H5_dB: -163.5, nonharmonic_dB: -130.3, DC: 0.0}
+  -24 dBFS                     {THD_dB: -96.6, THDN_dB: -96.6, H2_dB: -100.4, H3_dB: -99.1, H4_dB: -114.3, H5_dB: -123.7, nonharmonic_dB: -130.4, DC: -0.0}
+  -18 dBFS                     {THD_dB: -81.6, THDN_dB: -81.6, H2_dB: -85.4, H3_dB: -84.1, H4_dB: -99.3, H5_dB: -108.7, nonharmonic_dB: -130.4, DC: 0.0}
   -12 dBFS                     {THD_dB: -66.6, THDN_dB: -66.6, H2_dB: -70.4, H3_dB: -69.1, H4_dB: -84.4, H5_dB: -93.8, nonharmonic_dB: -130.4, DC: -0.0}
-  -6 dBFS                      {THD_dB: -51.7, THDN_dB: -51.7, H2_dB: -55.5, H3_dB: -54.2, H4_dB: -69.7, H5_dB: -79.3, nonharmonic_dB: -130.4, DC: 0.0}
-  +0 dBFS                      {THD_dB: -37.3, THDN_dB: -37.3, H2_dB: -41.2, H3_dB: -39.6, H4_dB: -56.3, H5_dB: -67.9, nonharmonic_dB: -130.1, DC: 0.0}
-  +3 dBFS                      {THD_dB: -30.7, THDN_dB: -30.7, H2_dB: -34.7, H3_dB: -32.9, H4_dB: -51.5, H5_dB: -69.5, nonharmonic_dB: -130.2, DC: -0.0}
-  +6 dBFS                      {THD_dB: -24.9, THDN_dB: -24.9, H2_dB: -29.3, H3_dB: -26.8, H4_dB: -50.6, H5_dB: -57.7, nonharmonic_dB: -130.1, DC: -0.0}
+  -6 dBFS                      {THD_dB: -51.7, THDN_dB: -51.7, H2_dB: -55.5, H3_dB: -54.2, H4_dB: -69.7, H5_dB: -79.4, nonharmonic_dB: -130.4, DC: -0.0}
+  +0 dBFS                      {THD_dB: -37.3, THDN_dB: -37.3, H2_dB: -41.2, H3_dB: -39.7, H4_dB: -56.3, H5_dB: -68.0, nonharmonic_dB: -130.1, DC: 0.0}
+  +3 dBFS                      {THD_dB: -30.7, THDN_dB: -30.7, H2_dB: -34.8, H3_dB: -32.9, H4_dB: -51.5, H5_dB: -69.4, nonharmonic_dB: -130.2, DC: 0.0}
+  +6 dBFS                      {THD_dB: -24.9, THDN_dB: -24.9, H2_dB: -29.3, H3_dB: -26.8, H4_dB: -50.6, H5_dB: -57.8, nonharmonic_dB: -130.1, DC: 0.0}
 == E1 ~41Hz BASS+12
-  -40 dBFS                     {THD_dB: -105.5, THDN_dB: -105.5, H2_dB: -109.3, H3_dB: -108.0, H4_dB: -123.3, H5_dB: -132.6, nonharmonic_dB: -130.4, DC: 0.0}
-  -24 dBFS                     {THD_dB: -65.6, THDN_dB: -65.6, H2_dB: -69.4, H3_dB: -68.1, H4_dB: -83.4, H5_dB: -92.8, nonharmonic_dB: -130.4, DC: -0.0}
-  -18 dBFS                     {THD_dB: -50.7, THDN_dB: -50.7, H2_dB: -54.5, H3_dB: -53.2, H4_dB: -68.7, H5_dB: -78.4, nonharmonic_dB: -130.4, DC: 0.0}
-  -12 dBFS                     {THD_dB: -36.4, THDN_dB: -36.4, H2_dB: -40.3, H3_dB: -38.7, H4_dB: -55.5, H5_dB: -67.5, nonharmonic_dB: -130.1, DC: 0.0}
-  -6 dBFS                      {THD_dB: -24.2, THDN_dB: -24.2, H2_dB: -28.7, H3_dB: -26.1, H4_dB: -51.2, H5_dB: -54.9, nonharmonic_dB: -130.1, DC: -0.0}
-  +0 dBFS                      {THD_dB: -16.2, THDN_dB: -16.2, H2_dB: -23.3, H3_dB: -17.3, H4_dB: -38.4, H5_dB: -31.6, nonharmonic_dB: -124.5, DC: 0.0}
-  +3 dBFS                      {THD_dB: -13.6, THDN_dB: -13.6, H2_dB: -23.1, H3_dB: -14.6, H4_dB: -32.4, H5_dB: -25.4, nonharmonic_dB: -116.1, DC: -0.0}
-  +6 dBFS                      {THD_dB: -11.8, THDN_dB: -11.8, H2_dB: -24.1, H3_dB: -12.9, H4_dB: -30.1, H5_dB: -21.4, nonharmonic_dB: -106.3, DC: 0.0}
+  -40 dBFS                     {THD_dB: -105.6, THDN_dB: -105.6, H2_dB: -109.4, H3_dB: -108.1, H4_dB: -123.3, H5_dB: -132.7, nonharmonic_dB: -130.4, DC: -0.0}
+  -24 dBFS                     {THD_dB: -65.6, THDN_dB: -65.6, H2_dB: -69.4, H3_dB: -68.1, H4_dB: -83.4, H5_dB: -92.8, nonharmonic_dB: -130.4, DC: 0.0}
+  -18 dBFS                     {THD_dB: -50.7, THDN_dB: -50.7, H2_dB: -54.5, H3_dB: -53.2, H4_dB: -68.7, H5_dB: -78.5, nonharmonic_dB: -130.4, DC: 0.0}
+  -12 dBFS                     {THD_dB: -36.4, THDN_dB: -36.4, H2_dB: -40.3, H3_dB: -38.8, H4_dB: -55.6, H5_dB: -67.6, nonharmonic_dB: -130.1, DC: 0.0}
+  -6 dBFS                      {THD_dB: -24.2, THDN_dB: -24.2, H2_dB: -28.7, H3_dB: -26.1, H4_dB: -51.2, H5_dB: -55.0, nonharmonic_dB: -130.1, DC: 0.0}
+  +0 dBFS                      {THD_dB: -16.2, THDN_dB: -16.2, H2_dB: -23.3, H3_dB: -17.3, H4_dB: -38.5, H5_dB: -31.6, nonharmonic_dB: -124.5, DC: 0.0}
+  +3 dBFS                      {THD_dB: -13.6, THDN_dB: -13.6, H2_dB: -23.1, H3_dB: -14.6, H4_dB: -32.5, H5_dB: -25.5, nonharmonic_dB: -116.1, DC: -0.0}
+  +6 dBFS                      {THD_dB: -11.8, THDN_dB: -11.8, H2_dB: -24.1, H3_dB: -12.9, H4_dB: -30.1, H5_dB: -21.4, nonharmonic_dB: -106.4, DC: 0.0}
 == 1kHz neutral
-  -40 dBFS                     {THD_dB: -137.2, THDN_dB: -129.5, H2_dB: -140.7, H3_dB: -140.2, H4_dB: -154.7, H5_dB: -155.2, nonharmonic_dB: -130.4, DC: -0.0}
-  -24 dBFS                     {THD_dB: -97.1, THDN_dB: -97.1, H2_dB: -100.9, H3_dB: -99.6, H4_dB: -114.9, H5_dB: -124.3, nonharmonic_dB: -130.4, DC: 0.0}
-  -18 dBFS                     {THD_dB: -82.2, THDN_dB: -82.2, H2_dB: -85.9, H3_dB: -84.7, H4_dB: -99.9, H5_dB: -109.3, nonharmonic_dB: -130.4, DC: 0.0}
-  -12 dBFS                     {THD_dB: -67.2, THDN_dB: -67.2, H2_dB: -71.0, H3_dB: -69.7, H4_dB: -85.0, H5_dB: -94.4, nonharmonic_dB: -130.4, DC: 0.0}
-  -6 dBFS                      {THD_dB: -52.3, THDN_dB: -52.3, H2_dB: -56.1, H3_dB: -54.8, H4_dB: -70.2, H5_dB: -79.9, nonharmonic_dB: -130.3, DC: 0.0}
-  +0 dBFS                      {THD_dB: -37.8, THDN_dB: -37.8, H2_dB: -41.7, H3_dB: -40.2, H4_dB: -56.8, H5_dB: -68.2, nonharmonic_dB: -128.6, DC: -0.0}
-  +3 dBFS                      {THD_dB: -31.2, THDN_dB: -31.2, H2_dB: -35.2, H3_dB: -33.4, H4_dB: -51.8, H5_dB: -68.6, nonharmonic_dB: -125.4, DC: 0.0}
-  +6 dBFS                      {THD_dB: -25.3, THDN_dB: -25.3, H2_dB: -29.7, H3_dB: -27.2, H4_dB: -50.4, H5_dB: -59.6, nonharmonic_dB: -118.3, DC: 0.0}
+  -40 dBFS                     {THD_dB: -139.3, THDN_dB: -129.8, H2_dB: -143.0, H3_dB: -142.1, H4_dB: -154.9, H5_dB: -157.9, nonharmonic_dB: -130.4, DC: 0.0}
+  -24 dBFS                     {THD_dB: -98.9, THDN_dB: -98.9, H2_dB: -102.7, H3_dB: -101.4, H4_dB: -116.7, H5_dB: -126.0, nonharmonic_dB: -130.4, DC: 0.0}
+  -18 dBFS                     {THD_dB: -83.9, THDN_dB: -83.9, H2_dB: -87.7, H3_dB: -86.4, H4_dB: -101.7, H5_dB: -111.1, nonharmonic_dB: -130.4, DC: -0.0}
+  -12 dBFS                     {THD_dB: -68.9, THDN_dB: -68.9, H2_dB: -72.7, H3_dB: -71.4, H4_dB: -86.7, H5_dB: -96.1, nonharmonic_dB: -130.4, DC: -0.0}
+  -6 dBFS                      {THD_dB: -54.0, THDN_dB: -54.0, H2_dB: -57.8, H3_dB: -56.5, H4_dB: -72.0, H5_dB: -81.6, nonharmonic_dB: -130.4, DC: 0.0}
+  +0 dBFS                      {THD_dB: -39.5, THDN_dB: -39.5, H2_dB: -43.4, H3_dB: -41.9, H4_dB: -58.2, H5_dB: -69.2, nonharmonic_dB: -130.4, DC: 0.0}
+  +3 dBFS                      {THD_dB: -32.7, THDN_dB: -32.7, H2_dB: -36.7, H3_dB: -35.0, H4_dB: -52.8, H5_dB: -67.3, nonharmonic_dB: -130.3, DC: -0.0}
+  +6 dBFS                      {THD_dB: -26.6, THDN_dB: -26.6, H2_dB: -30.9, H3_dB: -28.6, H4_dB: -50.2, H5_dB: -66.9, nonharmonic_dB: -129.6, DC: -0.0}
 == 1kHz B+12 T+13
-  -40 dBFS                     {THD_dB: -131.7, THDN_dB: -127.8, H2_dB: -135.4, H3_dB: -134.8, H4_dB: -147.9, H5_dB: -151.6, nonharmonic_dB: -130.4, DC: -0.0}
-  -24 dBFS                     {THD_dB: -91.9, THDN_dB: -91.9, H2_dB: -95.7, H3_dB: -94.4, H4_dB: -109.7, H5_dB: -119.1, nonharmonic_dB: -130.4, DC: -0.0}
-  -18 dBFS                     {THD_dB: -76.9, THDN_dB: -76.9, H2_dB: -80.7, H3_dB: -79.4, H4_dB: -94.7, H5_dB: -104.0, nonharmonic_dB: -130.4, DC: -0.0}
-  -12 dBFS                     {THD_dB: -61.9, THDN_dB: -61.9, H2_dB: -65.7, H3_dB: -64.4, H4_dB: -79.7, H5_dB: -89.2, nonharmonic_dB: -130.4, DC: -0.0}
-  -6 dBFS                      {THD_dB: -47.1, THDN_dB: -47.1, H2_dB: -50.9, H3_dB: -49.6, H4_dB: -65.3, H5_dB: -75.2, nonharmonic_dB: -130.2, DC: -0.0}
-  +0 dBFS                      {THD_dB: -33.1, THDN_dB: -33.1, H2_dB: -37.1, H3_dB: -35.4, H4_dB: -53.0, H5_dB: -67.2, nonharmonic_dB: -126.5, DC: -0.0}
-  +3 dBFS                      {THD_dB: -26.9, THDN_dB: -26.9, H2_dB: -31.2, H3_dB: -29.0, H4_dB: -50.2, H5_dB: -69.6, nonharmonic_dB: -120.9, DC: -0.0}
-  +6 dBFS                      {THD_dB: -21.8, THDN_dB: -21.8, H2_dB: -26.7, H3_dB: -23.5, H4_dB: -57.3, H5_dB: -46.9, nonharmonic_dB: -112.6, DC: 0.0}
+  -40 dBFS                     {THD_dB: -134.8, THDN_dB: -128.8, H2_dB: -139.2, H3_dB: -137.7, H4_dB: -152.1, H5_dB: -149.7, nonharmonic_dB: -130.4, DC: 0.0}
+  -24 dBFS                     {THD_dB: -95.5, THDN_dB: -95.5, H2_dB: -99.3, H3_dB: -98.0, H4_dB: -113.2, H5_dB: -122.7, nonharmonic_dB: -130.4, DC: -0.0}
+  -18 dBFS                     {THD_dB: -80.5, THDN_dB: -80.5, H2_dB: -84.3, H3_dB: -83.0, H4_dB: -98.3, H5_dB: -107.7, nonharmonic_dB: -130.4, DC: 0.0}
+  -12 dBFS                     {THD_dB: -65.5, THDN_dB: -65.5, H2_dB: -69.3, H3_dB: -68.0, H4_dB: -83.3, H5_dB: -92.7, nonharmonic_dB: -130.4, DC: 0.0}
+  -6 dBFS                      {THD_dB: -50.6, THDN_dB: -50.6, H2_dB: -54.4, H3_dB: -53.1, H4_dB: -68.7, H5_dB: -78.4, nonharmonic_dB: -130.3, DC: 0.0}
+  +0 dBFS                      {THD_dB: -36.3, THDN_dB: -36.3, H2_dB: -40.2, H3_dB: -38.7, H4_dB: -55.5, H5_dB: -67.5, nonharmonic_dB: -128.4, DC: 0.0}
+  +3 dBFS                      {THD_dB: -29.8, THDN_dB: -29.8, H2_dB: -33.9, H3_dB: -32.0, H4_dB: -51.0, H5_dB: -71.9, nonharmonic_dB: -122.9, DC: -0.0}
+  +6 dBFS                      {THD_dB: -24.1, THDN_dB: -24.1, H2_dB: -28.6, H3_dB: -26.0, H4_dB: -51.2, H5_dB: -54.8, nonharmonic_dB: -115.6, DC: 0.0}
 == aliasing 4987Hz -6dBFS T+13
-  native (0 latency)           {THD_dB: -23.8, THDN_dB: -23.8, H2_dB: -28.4, H3_dB: -25.7, H4_dB: -51.5, H5_dB: -393.7, nonharmonic_dB: -51.4, DC: 0.0}
-  4x oversampled (reference)   {THD_dB: -23.9, THDN_dB: -23.9, H2_dB: -28.4, H3_dB: -25.7, H4_dB: -51.5, H5_dB: -393.7, nonharmonic_dB: -64.4, DC: 8e-07}
+  native (0 latency)           {THD_dB: -23.9, THDN_dB: -23.9, H2_dB: -28.5, H3_dB: -25.8, H4_dB: -51.4, H5_dB: -393.7, nonharmonic_dB: -51.5, DC: -0.0}
+  4x oversampled (reference)   {THD_dB: -23.9, THDN_dB: -23.9, H2_dB: -28.5, H3_dB: -25.8, H4_dB: -51.4, H5_dB: -393.7, nonharmonic_dB: -64.5, DC: 9e-07}
 == aliasing 4987Hz +0dBFS T+13
-  native (0 latency)           {THD_dB: -16.0, THDN_dB: -15.9, H2_dB: -23.1, H3_dB: -17.0, H4_dB: -37.9, H5_dB: -397.0, nonharmonic_dB: -30.9, DC: 0.0}
-  4x oversampled (reference)   {THD_dB: -16.0, THDN_dB: -16.0, H2_dB: -23.1, H3_dB: -17.0, H4_dB: -37.9, H5_dB: -397.0, nonharmonic_dB: -41.7, DC: 1.1e-06}
+  native (0 latency)           {THD_dB: -16.0, THDN_dB: -15.9, H2_dB: -23.1, H3_dB: -17.0, H4_dB: -37.9, H5_dB: -397.0, nonharmonic_dB: -31.0, DC: 0.0}
+  4x oversampled (reference)   {THD_dB: -16.0, THDN_dB: -16.0, H2_dB: -23.1, H3_dB: -17.0, H4_dB: -37.9, H5_dB: -397.0, nonharmonic_dB: -41.7, DC: 1e-06}
 == aliasing 4987Hz +0dBFS T+0
-  native (0 latency)           {THD_dB: -37.2, THDN_dB: -37.2, H2_dB: -41.1, H3_dB: -39.5, H4_dB: -56.2, H5_dB: -388.2, nonharmonic_dB: -66.8, DC: -0.0}
-  4x oversampled (reference)   {THD_dB: -37.2, THDN_dB: -37.2, H2_dB: -41.1, H3_dB: -39.5, H4_dB: -56.2, H5_dB: -388.2, nonharmonic_dB: -78.4, DC: 1e-07}
+  native (0 latency)           {THD_dB: -37.2, THDN_dB: -37.2, H2_dB: -41.1, H3_dB: -39.6, H4_dB: -56.2, H5_dB: -388.2, nonharmonic_dB: -66.9, DC: -0.0}
+  4x oversampled (reference)   {THD_dB: -37.2, THDN_dB: -37.2, H2_dB: -41.1, H3_dB: -39.6, H4_dB: -56.2, H5_dB: -388.2, nonharmonic_dB: -78.5, DC: 1e-07}
 == aliasing 4987Hz +6dBFS T+13
-  native (0 latency)           {THD_dB: -12.0, THDN_dB: -11.4, H2_dB: -23.8, H3_dB: -12.4, H4_dB: -29.6, H5_dB: -398.4, nonharmonic_dB: -19.9, DC: 0.0}
-  4x oversampled (reference)   {THD_dB: -12.0, THDN_dB: -12.0, H2_dB: -23.8, H3_dB: -12.4, H4_dB: -29.6, H5_dB: -398.4, nonharmonic_dB: -31.4, DC: 1e-06}
+  native (0 latency)           {THD_dB: -12.0, THDN_dB: -11.4, H2_dB: -23.8, H3_dB: -12.4, H4_dB: -29.7, H5_dB: -398.4, nonharmonic_dB: -19.9, DC: 0.0}
+  4x oversampled (reference)   {THD_dB: -12.0, THDN_dB: -12.0, H2_dB: -23.8, H3_dB: -12.4, H4_dB: -29.7, H5_dB: -398.4, nonharmonic_dB: -31.4, DC: 8e-07}

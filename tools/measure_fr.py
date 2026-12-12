@@ -11,7 +11,7 @@ def _find_harness():
     raise SystemExit('dsp_harness not found: build it (cmake --build build/release --target dsp_harness) or set SR_DSP_HARNESS')
 H=_find_harness()
 OUT=sys.argv[1] if len(sys.argv)>1 else 'docs/measurements'; os.makedirs(OUT,exist_ok=True)
-def fr(fs,b,t,proto,depth=-3,q=2.0):
+def fr(fs,b,t,proto,depth=-9,q=2.0):
     r=subprocess.run([H,'fr',str(fs),str(b),str(t),'--proto',str(proto),'--depth',str(depth),'--q',str(q)],capture_output=True,text=True).stdout
     a=np.array([[float(x) for x in l.split(',')] for l in r.strip().split('\n')]); return a[:,0],a[:,1],a[:,2]
 def at(f,m,x): return float(np.interp(np.log(x),np.log(f),m))
@@ -25,7 +25,7 @@ for proto,name in ((0,'A'),(1,'B')):
             rows.append(dict(bass=b,treble=t,**{f'{x:g}Hz':round(at(f,m,x),2) for x in pts}))
             mid=(f>200)&(f<1500); rows[-1]['mid_min_Hz']=round(float(f[mid][np.argmin(m[mid])]),1); rows[-1]['mid_min_dB']=round(float(m[mid].min()),2)
     for a,l in ((ax[0],'Magnitude dB'),(ax[1],'Phase deg')): a.set_xlim(10,24000); a.grid(True,which='both',alpha=.3); a.set_ylabel(l); a.set_xlabel('Hz')
-    ax[0].set_ylim(-20,20); ax[0].legend(fontsize=7,ncol=3); fig.suptitle(f'Prototype {name}: BASS/TREBLE min/center/max (MID -3 dB, Q 2.0, 48 kHz)')
+    ax[0].set_ylim(-20,20); ax[0].legend(fontsize=7,ncol=3); fig.suptitle(f'Prototype {name}: BASS/TREBLE min/center/max (MID -9 dB, Q 2.0, 48 kHz)')
     for x in (50,500,6000): ax[0].axvline(x,color='k',lw=.5,ls=':')
     fig.savefig(f'{OUT}/fr_proto{name}_9combos.png',dpi=110); plt.close(fig)
     res[name]=rows

@@ -237,8 +237,10 @@ enum class Prototype : int { A_BasicEQ = 0, B_Interactive = 1 };
     (never changed per preset, never exposed as host parameters). */
 struct Voicing
 {
-    Prototype proto     = Prototype::B_Interactive;
-    double midDepthDb   = -3.0;   // internal 500 Hz cut at neutral
+    // FINAL VOICING (owner listening tests 2026-12-12, rounds 1+2 on owner's bass DI):
+    // Prototype A, internal 500 Hz cut -9 dB, Q 2.0. Release builds use exactly these values.
+    Prototype proto     = Prototype::A_BasicEQ;
+    double midDepthDb   = -9.0;   // internal 500 Hz cut
     double midQ         = 2.0;
     bool   saturation   = true;
 };

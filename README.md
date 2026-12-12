@@ -3,9 +3,9 @@
 JUCE 9.0.5（SR-ZONEと同じ固定版）/ C++17。Windows VST3、macOS VST3・AU（Universal）、モノラル/ステレオ、0レイテンシー。
 
 ## 状態
-試作段階（開発手順 1〜6 完了、7「試聴評価」待ち）。
+音色確定（開発手順 1〜8 完了）。次は DAW 検証・インストーラー・配布物。
 Prototype A（基本EQ）と Prototype B（Interactive Tone Stack）は開発ビルドで切り替えられます。
-リリース時の音色は `Source/dsp/SRActiveDSP.h` の `Voicing` の既定値で固定します（現在の暫定値: B / MID -3 dB / Q 2.0 / サチュレーションON）。
+製品版の音色は `Source/dsp/SRActiveDSP.h` の `Voicing` 既定値で固定: **Prototype A / 内部MID -9 dB / Q 2.0 / サチュレーションON**（オーナー試聴で確定）。
 
 ## ドキュメント
 - [DSP設計書](docs/DSP_Design_JA.md) — 方式、相互作用の式、公称値と実特性、レベル基準、サチュレーション、OS判断、MID候補
