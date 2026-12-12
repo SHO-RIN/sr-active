@@ -1,9 +1,11 @@
 # SR-ACTIVE — Vintage Bass Preamp (SR-AUDIO 第0弾・無料)
 
-JUCE 9.0.5（SR-ZONEと同じ固定版）/ C++17。Windows VST3、macOS VST3・AU（Universal）、モノラル/ステレオ、0レイテンシー。
+[English below](#sr-active--vintage-bass-preamp-english)
+
+JUCE 9.0.5（固定版）/ C++17。Windows VST3、macOS VST3・AU（Universal）、モノラル/ステレオ、0レイテンシー。
 
 ## 状態
-音色確定（開発手順 1〜8 完了）。次は DAW 検証・インストーラー・配布物。
+音色確定（開発手順 1〜8 完了）。次は DAW 検証・インストーラー・配布物。バージョンは `VERSION` ファイル（現在 1.0.0）。
 Prototype A（基本EQ）と Prototype B（Interactive Tone Stack）は開発ビルドで切り替えられます。
 製品版の音色は `Source/dsp/SRActiveDSP.h` の `Voicing` 既定値で固定: **Prototype A / 内部MID -9 dB / Q 2.0 ＋ Round 3「C1」（BASS 160 Hz・TREBLE 2.5 kHz シェルフ、中央から効くノブカーブ、ドライブ +6 dB）**（オーナー試聴で確定）。
 
@@ -27,11 +29,12 @@ JUCE 9.0.5 は自動取得されます（`-DSR_JUCE_PATH=...` で既存のJUCE�
 ## 計測・試聴用ツール（JUCE不要）
 ```bash
 g++ -O2 -std=c++17 -I Source tests/dsp_harness.cpp -o build/dsp_harness
-./build/dsp_harness stress | bypass | bench
+./build/dsp_harness stress | bypass | blocksize | latency | cpu | bench
 pip install numpy scipy matplotlib soundfile
 python3 tools/measure_fr.py docs/measurements     # 周波数特性
 python3 tools/measure_nl.py docs/measurements     # THD・倍音・エイリアシング
-python3 tools/render_compare.py renders --input my_di.wav   # A/B・MID候補のラウドネス一致比較音源
+python3 tools/render_compare.py renders --knobs 25,50,75 --input my_di.wav   # 候補 × ノブ位置の比較音源
+python3 tools/preset_loudness.py                  # プリセットの VOLUME（ラウドネス補正）
 ```
 
 ## 構成
@@ -42,7 +45,9 @@ Source/PresetManager.*     ファクトリー/ユーザープリセット（3パ
 Source/ui/SRLookAndFeel.*  SR-AUDIO共通化を想定したUIキット
 Source/PluginProcessor.* / PluginEditor.*
 installer/                 Windows(Inno Setup) / macOS(pkg + 署名 + 公証) スクリプト
-.github/workflows/         Windows/macOS CI（pluginval・auval）— 未実行
+ci/leak_guard.sh           公開リポジトリ用の流出チェック（ファイル名だけを表示）
+.github/workflows/         build.yml（push ごと: 流出チェック → Windows/macOS ビルド・テスト・pluginval・auval）
+                           release.yml（v タグ: 流出チェック → ビルド・テスト → Releases に「下書き」。公開はオーナー）
 ```
 
 ## 識別子
@@ -50,6 +55,49 @@ installer/                 Windows(Inno Setup) / macOS(pkg + 署名 + 公証) �
 - Plugin code `SrAc`（製品版）/ `SrAd`（DEV 版）— SR-ZONE の `Srz1` と重複なし、AU 用に大文字を含む
 - Bundle ID `com.sr-audio.sr-active` / `com.sr-audio.sr-active.dev`
 
-## License
+## リリース手順（オーナーの承認後のみ）
+1. `VERSION` を更新して main に push（CI 通過を確認）
+2. `git tag vX.Y.Z && git push origin vX.Y.Z` → release.yml が Releases に**下書き**を作る（タグと VERSION が違うと失敗）
+3. Mac 実機で署名・公証した pkg を下書きに追加し、UNSIGNED zip と差し替える
+4. オーナーが内容を確認して「Publish」を押す
 
-All rights reserved / 無断転用禁止. See [LICENSE.md](LICENSE.md).
+ビルドとテストだけを試すときは、Actions → release → Run workflow（下書きは作りません）。
+
+## 不具合報告・コントリビューション
+- 不具合は Issues の「不具合報告」フォームからお願いします（個人情報・ライセンスキーは書かないでください）。
+- 外部からのプルリクエストは、現在は受け付けていません（[CONTRIBUTING.md](CONTRIBUTING.md)）。
+
+## ライセンス
+All rights reserved / 無断転用禁止。[LICENSE.md](LICENSE.md) を参照してください。
+
+---
+
+# SR-ACTIVE — Vintage Bass Preamp (English)
+
+Free bass preamp plug-in by SR-AUDIO (first release). Free forever: no license key, no account, no internet connection, no telemetry; commercial use is fine.
+Windows VST3, macOS VST3 / AU (Universal), mono / stereo, zero latency. JUCE 9.0.5 (pinned) / C++17.
+
+- **Controls:** VOLUME (-inf … +12 dB), BASS (±12 dB at 50 Hz), TREBLE (±13 dB at 6 kHz), BYPASS, IN/OUT clip LEDs, presets. A fixed internal cut around 500 Hz gives the vintage-active character.
+- **Status:** sound finalised by the owner's listening tests. DAW testing, installers and distribution are in progress. Version: `VERSION` file.
+- **Not a clone:** an original design that uses published nominal figures of vintage onboard bass preamps as targets. It does not claim to reproduce any commercial product, and contains no third-party code, names or artwork.
+
+## Documents
+- [Manual (English)](docs/Manual_EN.md) / [マニュアル（日本語）](docs/Manual_JA.md)
+- DSP design and test report (Japanese): [docs/DSP_Design_JA.md](docs/DSP_Design_JA.md), [docs/Test_Report_JA.md](docs/Test_Report_JA.md); measurements in `docs/measurements/`
+
+## Build
+```bash
+cmake -B build/release -DCMAKE_BUILD_TYPE=Release           # release (VOLUME / BASS / TREBLE / BYPASS only)
+cmake --build build/release --config Release
+cmake -B build/dev -DCMAKE_BUILD_TYPE=Release -DSR_ACTIVE_DEV=ON   # developer build (click "v1.0.0" for the DEV panel)
+g++ -O2 -std=c++17 -I Source tests/dsp_harness.cpp -o build/dsp_harness   # DSP tests without JUCE
+./build/dsp_harness latency | blocksize | stress | bypass | cpu
+```
+JUCE is fetched automatically (`-DSR_JUCE_PATH=...` to use a local copy).
+
+## Bug reports / contributions
+- Please use the "Bug report" issue form. Do not post personal information or license keys.
+- External pull requests are not accepted at the moment (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+## License
+All rights reserved. See [LICENSE.md](LICENSE.md). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

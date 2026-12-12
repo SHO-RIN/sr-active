@@ -1,0 +1,139 @@
+# SR-ACTIVE release (free product, public repo). Based on SHO-RIN/sr-audio-ci templates/release-public.yml.
+# A tag "vX.Y.Z" (must equal the VERSION file) builds and tests Windows + macOS and creates a DRAFT
+# GitHub Release. Nothing is published automatically: the owner reviews the draft and presses "Publish".
+# macOS assets are UNSIGNED zips; replace them with the signed + notarized pkg (made on a Mac) before publishing.
+# workflow_dispatch = dry run: same build/test/packaging, artifacts only, no release is created.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  PRODUCT: SR-ACTIVE
+  AU_SUBTYPE: SrAc
+  AU_MFR: Srau
+  ISS_FILE: installer/windows/SR-ACTIVE.iss
+jobs:
+  leak-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Leak guard (secrets / private product code / personal data; file names only)
+        run: bash ci/leak_guard.sh --history
+      - name: Version check (tag == v + VERSION)
+        id: v
+        run: |
+          ver=$(head -n1 VERSION | tr -d '[:space:]')
+          [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad VERSION: $ver"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            [ "$GITHUB_REF_NAME" = "v$ver" ] || { echo "tag $GITHUB_REF_NAME does not match VERSION $ver"; exit 1; }
+          fi
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+  windows:
+    needs: leak-guard
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      VER: ${{ needs.leak-guard.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: .fc, key: "fc-win-${{ hashFiles('CMakeLists.txt', 'cmake/**') }}" }
+      - name: Build (release build, SR_ACTIVE_DEV=OFF)
+        shell: bash
+        run: |
+          cmake -B build/release -G "Visual Studio 17 2022" -A x64 -DSR_ACTIVE_DEV=OFF -DFETCHCONTENT_BASE_DIR="$PWD/.fc"
+          cmake --build build/release --config Release --parallel
+          cmake --build build/release --config Release --target dsp_harness
+      - name: DSP tests (latency 0 / buffer sizes / stress / bypass)
+        shell: bash
+        run: |
+          exe=$(find build/release -type f -name dsp_harness.exe | head -1)
+          "$exe" latency && "$exe" blocksize && "$exe" stress && "$exe" bypass
+      - name: pluginval
+        shell: bash
+        run: |
+          curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip && 7z x -y pv.zip > /dev/null
+          ./pluginval.exe --strictness-level 10 --skip-gui-tests --validate "$(find build/release -path '*Release*' -name "$PRODUCT.vst3" -type d -print -quit)"
+      - name: Package (installer + VST3 zip)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v$env:VER"
+          New-Item -ItemType Directory -Force out | Out-Null
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE) { throw "choco failed" } }
+          & $iscc "/DVersion=$env:VER" $env:ISS_FILE; if ($LASTEXITCODE) { throw "ISCC failed" }
+          Copy-Item installer\windows\Output\*.exe out\
+          $v = Get-ChildItem build\release -Recurse -Directory -Filter "$env:PRODUCT.vst3" | Where-Object FullName -like '*Release*' | Select-Object -First 1
+          Compress-Archive -Path $v.FullName, LICENSE*, THIRD_PARTY_NOTICES*, docs\Manual_JA.md, docs\Manual_EN.md -DestinationPath "out\$env:PRODUCT-$tag-Windows-VST3.zip"
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: out/, retention-days: 3, if-no-files-found: error }
+  macos:
+    needs: leak-guard
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      VER: ${{ needs.leak-guard.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: .fc, key: "fc-mac-${{ hashFiles('CMakeLists.txt', 'cmake/**') }}" }
+      - name: Build (universal, release build)
+        run: |
+          cmake -B build/release -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DSR_ACTIVE_DEV=OFF -DFETCHCONTENT_BASE_DIR="$PWD/.fc"
+          cmake --build build/release --config Release --parallel -- -quiet
+      - name: pluginval + auval
+        run: |
+          curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip && unzip -q pv.zip
+          ./pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --skip-gui-tests --validate "$(find build/release -path '*Release*' -name "$PRODUCT.vst3" -type d -print -quit)"
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "$(find build/release -path '*Release*' -name "$PRODUCT.component" -type d -print -quit)" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aufx "$AU_SUBTYPE" "$AU_MFR"
+      - name: "Package (UNSIGNED; replace with the signed/notarized pkg before publishing)"
+        run: |
+          tag="v$VER"
+          mkdir -p out stage
+          cp -R "$(find build/release -path '*Release*' -name "$PRODUCT.vst3" -type d -print -quit)" "$(find build/release -path '*Release*' -name "$PRODUCT.component" -type d -print -quit)" stage/
+          cp LICENSE* THIRD_PARTY_NOTICES* docs/Manual_JA.md docs/Manual_EN.md stage/ 2>/dev/null || true
+          ditto -c -k stage "out/$PRODUCT-$tag-macOS-UNSIGNED.zip"
+      - uses: actions/upload-artifact@v4
+        with: { name: macos, path: out/, retention-days: 3, if-no-files-found: error }
+  draft-release:
+    if: github.ref_type == 'tag'          # dry runs (workflow_dispatch) stop before this
+    needs: [leak-guard, windows, macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: windows, path: out/windows }
+      - uses: actions/download-artifact@v4
+        with: { name: macos, path: out/macos }
+      - name: Create DRAFT release (the owner reviews and publishes)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          tag="$GITHUB_REF_NAME"; [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad tag"; exit 1; }
+          shopt -s nullglob; files=(out/windows/* out/macos/*)
+          ls out/windows/*Windows-VST3.zip out/windows/*Setup.exe out/macos/*macOS-UNSIGNED.zip > /dev/null || { echo "missing assets"; exit 1; }
+          if gh release view "$tag" --repo "$REPO" --json isDraft -q .isDraft 2>/dev/null | grep -q true; then
+            gh release upload "$tag" "${files[@]}" --repo "$REPO" --clobber      # resume an interrupted draft
+          elif gh release view "$tag" --repo "$REPO" > /dev/null 2>&1; then
+            echo "release $tag is already published; not touching it"; exit 1
+          else
+            gh release create "$tag" "${files[@]}" --repo "$REPO" --draft --verify-tag \
+              --title "$PRODUCT $tag" --notes "Draft. Windows: unsigned installer + VST3 zip. Mac: replace the UNSIGNED zip with the signed/notarized pkg before publishing."
+          fi

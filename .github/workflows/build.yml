@@ -3,6 +3,7 @@
 name: build
 on:
   push:
+    branches: ["**"]        # tags are handled by release.yml
     paths-ignore: ["**/*.md", "docs/**", "LICENSE*", ".gitignore"]   # docs-only changes: no build
   workflow_dispatch:
     inputs:
@@ -18,7 +19,16 @@ permissions:
   contents: read    # build/test only. No release publishing: the repo is public, and unsigned/DEV builds
                     # must not be distributed until the owner approves an official download page.
 jobs:
+  leak-guard:               # public repo: no secrets / private product code / personal data, in files or history
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Leak guard (file names only are printed, never contents)
+        run: bash ci/leak_guard.sh --history
   build:
+    needs: leak-guard
     strategy:
       fail-fast: false
       matrix:

@@ -19,7 +19,7 @@ if(SR_JUCE_PATH)
     add_subdirectory(${SR_JUCE_PATH} JUCE)
 else()
     include(FetchContent)
-    # Same pinned JUCE 9.0.5 source as SR-ZONE (tag 9.0.5 = d60b7a7)
+    # Pinned JUCE 9.0.5 (tag 9.0.5 = d60b7a7). Independent of other SR-AUDIO products (SR-ZONE uses JUCE 8.0.17).
     FetchContent_Declare(JUCE
         URL https://codeload.github.com/juce-framework/JUCE/tar.gz/d60b7a78030661574a615b586d9325ba7a7fa7dd
         URL_HASH SHA256=8237b2976871982eb9107fd67b576d95bf02355d99540a0127c4e7c001ecd9f5)

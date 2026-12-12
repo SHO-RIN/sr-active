@@ -1,0 +1,29 @@
+name: 不具合報告 / Bug report
+description: 不具合を報告する / Report a problem
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "メールアドレス・氏名・ライセンスキー・ほかの製品のシリアルなどの個人情報は書かないでください。録音を添付する場合は、公開してよいものだけにしてください。/ Please do not post personal information (e-mail, name, license keys, serial numbers of other products). Attach audio only if you are fine with it being public."
+  - type: input
+    id: version
+    attributes: { label: "バージョン / Version", placeholder: "v1.0.0 (プラグイン画面の下に表示 / shown at the bottom of the plugin window)" }
+    validations: { required: true }
+  - type: dropdown
+    id: os
+    attributes: { label: "OS", options: ["Windows 10", "Windows 11", "macOS (Apple Silicon)", "macOS (Intel)"] }
+    validations: { required: true }
+  - type: input
+    id: daw
+    attributes: { label: "DAW とバージョン / DAW and version", placeholder: "Studio One 7, Cubase 14, Logic Pro 11 ..." }
+    validations: { required: true }
+  - type: dropdown
+    id: format
+    attributes: { label: "形式 / Format", options: [VST3, AU] }
+  - type: textarea
+    id: what
+    attributes: { label: "何が起きたか / What happened", description: "再現手順も / Steps to reproduce" }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: "期待した動作 / Expected behavior" }

@@ -1,0 +1,22 @@
+# External pull requests are not accepted yet (no CLA). Closes PRs from anyone who is not the owner,
+# a member or a collaborator, with a short bilingual comment. It never checks out or runs PR code.
+name: close-external-prs
+on:
+  pull_request_target:
+    types: [opened, reopened]
+permissions:
+  pull-requests: write
+jobs:
+  close:
+    if: ${{ !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Comment and close
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh pr comment "$PR" --repo "$REPO" --body "ありがとうございます。現在、外部からのプルリクエストは受け付けていません（CONTRIBUTING.md）。不具合は Issues のフォームからお願いします。 / Thank you. External pull requests are not accepted at the moment (see CONTRIBUTING.md). Please report bugs with the issue form."
+          gh pr close "$PR" --repo "$REPO"
