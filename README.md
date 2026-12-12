@@ -49,3 +49,7 @@ installer/                 Windows(Inno Setup) / macOS(pkg + 署名 + 公証) �
 - Manufacturer code `Srau`（SR-AUDIO 共通。SR-ZONE と同じ — Windows 連携セッションの情報で確定）
 - Plugin code `SrAc`（製品版）/ `SrAd`（DEV 版）— SR-ZONE の `Srz1` と重複なし、AU 用に大文字を含む
 - Bundle ID `com.sr-audio.sr-active` / `com.sr-audio.sr-active.dev`
+
+## License
+
+All rights reserved / 無断転用禁止. See [LICENSE.md](LICENSE.md).
