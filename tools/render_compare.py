@@ -3,7 +3,15 @@ usage: python3 tools/render_compare.py [outdir] [--input your_di.wav ...]"""
 import sys, os, subprocess, numpy as np, soundfile as sf
 from scipy.signal import lfilter, resample_poly
 sys.path.insert(0,os.path.dirname(__file__)); from synth_bass import make_all, fs
-H=os.path.join(os.path.dirname(__file__),'..','build','dsp_harness')
+def _find_harness():
+    # SR_DSP_HARNESS env var, else build/dsp_harness, else any dsp_harness(.exe) under build/ (MSVC: build/release/Release/)
+    import glob
+    if os.environ.get('SR_DSP_HARNESS'): return os.environ['SR_DSP_HARNESS']
+    root=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','build')
+    for c in [os.path.join(root,'dsp_harness'),os.path.join(root,'dsp_harness.exe')]+sorted(glob.glob(os.path.join(root,'**','dsp_harness*'),recursive=True)):
+        if os.path.isfile(c) and not c.endswith(('.pdb','.ilk','.obj','.d')): return c
+    raise SystemExit('dsp_harness not found: build it (cmake --build build/release --target dsp_harness) or set SR_DSP_HARNESS')
+H=_find_harness()
 args=sys.argv[1:]; out='renders'
 inputs=[]
 if '--input' in args:

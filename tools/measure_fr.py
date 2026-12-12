@@ -1,7 +1,15 @@
 """Frequency-response measurements for Prototype A / B (analytic, from the real coefficient code)."""
 import subprocess, numpy as np, sys, os, json
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-H=os.path.join(os.path.dirname(__file__),'..','build','dsp_harness')
+def _find_harness():
+    # SR_DSP_HARNESS env var, else build/dsp_harness, else any dsp_harness(.exe) under build/ (MSVC: build/release/Release/)
+    import glob
+    if os.environ.get('SR_DSP_HARNESS'): return os.environ['SR_DSP_HARNESS']
+    root=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','build')
+    for c in [os.path.join(root,'dsp_harness'),os.path.join(root,'dsp_harness.exe')]+sorted(glob.glob(os.path.join(root,'**','dsp_harness*'),recursive=True)):
+        if os.path.isfile(c) and not c.endswith(('.pdb','.ilk','.obj','.d')): return c
+    raise SystemExit('dsp_harness not found: build it (cmake --build build/release --target dsp_harness) or set SR_DSP_HARNESS')
+H=_find_harness()
 OUT=sys.argv[1] if len(sys.argv)>1 else 'docs/measurements'; os.makedirs(OUT,exist_ok=True)
 def fr(fs,b,t,proto,depth=-3,q=2.0):
     r=subprocess.run([H,'fr',str(fs),str(b),str(t),'--proto',str(proto),'--depth',str(depth),'--q',str(q)],capture_output=True,text=True).stdout

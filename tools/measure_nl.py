@@ -1,7 +1,15 @@
 """Nonlinear measurements: THD, THD+N, H2/H3 balance, DC, aliasing, oversampling comparison."""
 import subprocess, numpy as np, json, os, sys
 from scipy.signal import resample_poly
-H=os.path.join(os.path.dirname(__file__),'..','build','dsp_harness')
+def _find_harness():
+    # SR_DSP_HARNESS env var, else build/dsp_harness, else any dsp_harness(.exe) under build/ (MSVC: build/release/Release/)
+    import glob
+    if os.environ.get('SR_DSP_HARNESS'): return os.environ['SR_DSP_HARNESS']
+    root=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','build')
+    for c in [os.path.join(root,'dsp_harness'),os.path.join(root,'dsp_harness.exe')]+sorted(glob.glob(os.path.join(root,'**','dsp_harness*'),recursive=True)):
+        if os.path.isfile(c) and not c.endswith(('.pdb','.ilk','.obj','.d')): return c
+    raise SystemExit('dsp_harness not found: build it (cmake --build build/release --target dsp_harness) or set SR_DSP_HARNESS')
+H=_find_harness()
 OUT=sys.argv[1] if len(sys.argv)>1 else 'docs/measurements'
 def run(x,fs,b=0,t=0,vol=0,proto=1,sat=1):
     p=subprocess.run([H,'process',str(fs),str(b),str(t),str(vol),'--proto',str(proto),'--sat',str(sat)],input=x.astype(np.float32).tobytes(),capture_output=True)
