@@ -1,0 +1,6 @@
+stress: PASS (0 failures)
+bypass: bit-exact after fade: YES (0 mismatches); max sample step in fade 0.01116 vs steady 0.01128 -> click-free
+proto=A automation=0 : 0.330 % of one core (stereo 48 kHz), 34.3 ns/sample/ch
+proto=B automation=0 : 0.330 % of one core (stereo 48 kHz), 34.4 ns/sample/ch
+proto=A automation=1 : 1.345 % of one core (stereo 48 kHz), 140.2 ns/sample/ch
+proto=B automation=1 : 1.213 % of one core (stereo 48 kHz), 126.3 ns/sample/ch

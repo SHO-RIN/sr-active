@@ -1,0 +1,87 @@
+cmake_minimum_required(VERSION 3.22)
+
+# Read the version from a single source of truth
+file(STRINGS VERSION SR_ACTIVE_VERSION LIMIT_COUNT 1)
+project(SR_ACTIVE VERSION ${SR_ACTIVE_VERSION} LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version")
+# Universal binary (Apple Silicon + Intel). Override with -DCMAKE_OSX_ARCHITECTURES=arm64 if Intel is dropped.
+if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
+    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "" FORCE)
+endif()
+
+option(SR_ACTIVE_DEV "Developer build: exposes internal voicing (prototype A/B, MID depth/Q, saturation)" OFF)
+set(SR_JUCE_PATH "" CACHE PATH "Path to a JUCE 8 checkout (leave empty to download JUCE 8.0.4)")
+
+if(SR_JUCE_PATH)
+    add_subdirectory(${SR_JUCE_PATH} JUCE)
+else()
+    include(FetchContent)
+    FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 8.0.4 GIT_SHALLOW ON)
+    FetchContent_MakeAvailable(JUCE)
+endif()
+
+# Formats: Windows VST3 / macOS VST3 + AU / Linux VST3 (internal testing only) + Standalone (dev)
+set(SR_FORMATS VST3 Standalone)
+if(APPLE)
+    list(APPEND SR_FORMATS AU)
+endif()
+
+juce_add_plugin(SR_ACTIVE
+    COMPANY_NAME "SR-AUDIO"
+    COMPANY_WEBSITE "https://sr-audio.example"          # TODO: official URL
+    BUNDLE_ID "com.sr-audio.sr-active"
+    PLUGIN_MANUFACTURER_CODE Srau                        # TODO: must match SR-ZONE / GRIP COMP
+    PLUGIN_CODE SrAc                                     # unique to SR-ACTIVE
+    PRODUCT_NAME "SR-ACTIVE"
+    DESCRIPTION "Vintage Bass Preamp"
+    FORMATS ${SR_FORMATS}
+    IS_SYNTH FALSE
+    NEEDS_MIDI_INPUT FALSE
+    NEEDS_MIDI_OUTPUT FALSE
+    IS_MIDI_EFFECT FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    COPY_PLUGIN_AFTER_BUILD FALSE
+    VST3_CATEGORIES Fx EQ
+    AU_MAIN_TYPE kAudioUnitType_Effect
+    HARDENED_RUNTIME_ENABLED TRUE)
+
+juce_add_binary_data(SR_ACTIVE_Assets SOURCES
+    Resources/fonts/michroma_Michroma-Regular.ttf
+    Resources/fonts/rajdhani_Rajdhani-SemiBold.ttf
+    Resources/fonts/rajdhani_Rajdhani-Bold.ttf)
+
+target_sources(SR_ACTIVE PRIVATE
+    Source/PluginProcessor.cpp
+    Source/PluginEditor.cpp
+    Source/Parameters.cpp
+    Source/PresetManager.cpp
+    Source/ui/SRLookAndFeel.cpp)
+
+target_include_directories(SR_ACTIVE PRIVATE Source)
+
+target_compile_definitions(SR_ACTIVE PUBLIC
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    JUCE_DISPLAY_SPLASH_SCREEN=0
+    SR_ACTIVE_VERSION_STRING="${PROJECT_VERSION}"
+    SR_ACTIVE_DEV=$<BOOL:${SR_ACTIVE_DEV}>)
+
+target_link_libraries(SR_ACTIVE
+    PRIVATE SR_ACTIVE_Assets juce::juce_audio_utils juce::juce_dsp
+    PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
+
+# Offline DSP measurement harness (no JUCE)
+add_executable(dsp_harness tests/dsp_harness.cpp)
+target_include_directories(dsp_harness PRIVATE Source)
+
+# Offscreen editor snapshot tool (design review)
+juce_add_console_app(ui_snapshot PRODUCT_NAME "ui_snapshot")
+target_sources(ui_snapshot PRIVATE tests/ui_snapshot.cpp)
+target_include_directories(ui_snapshot PRIVATE $<TARGET_PROPERTY:SR_ACTIVE,INCLUDE_DIRECTORIES>)
+target_compile_definitions(ui_snapshot PRIVATE $<TARGET_PROPERTY:SR_ACTIVE,COMPILE_DEFINITIONS>)
+target_link_libraries(ui_snapshot PRIVATE SR_ACTIVE juce::juce_recommended_config_flags)
+set_target_properties(ui_snapshot PROPERTIES EXCLUDE_FROM_ALL TRUE)

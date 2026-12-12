@@ -1,0 +1,50 @@
+# SR-ACTIVE — Vintage Bass Preamp (SR-AUDIO 第0弾・無料)
+
+JUCE 8 / C++17。Windows VST3、macOS VST3・AU（Universal）、モノラル/ステレオ、0レイテンシー。
+
+## 状態
+試作段階（開発手順 1〜6 完了、7「試聴評価」待ち）。
+Prototype A（基本EQ）と Prototype B（Interactive Tone Stack）は開発ビルドで切り替えられます。
+リリース時の音色は `Source/dsp/SRActiveDSP.h` の `Voicing` の既定値で固定します（現在の暫定値: B / MID -3 dB / Q 2.0 / サチュレーションON）。
+
+## ドキュメント
+- [DSP設計書](docs/DSP_Design_JA.md) — 方式、相互作用の式、公称値と実特性、レベル基準、サチュレーション、OS判断、MID候補
+- [検証レポート](docs/Test_Report_JA.md) — 実施済み / 未検証の項目
+- [マニュアル（日本語）](docs/Manual_JA.md) / [Manual (English)](docs/Manual_EN.md) — ドラフト
+- 計測データ・グラフ: `docs/measurements/`、UIスナップショット: `docs/ui/`
+
+## ビルド
+```bash
+# リリース（公開パラメーターは VOLUME / BASS / TREBLE / BYPASS のみ）
+cmake -B build/release -DCMAKE_BUILD_TYPE=Release
+cmake --build build/release --config Release
+
+# 開発版（版数表示 "v1.0.0" をクリックすると DEV パネル: Prototype A/B、MID深さ/Q、サチュレーション）
+cmake -B build/dev -DCMAKE_BUILD_TYPE=Release -DSR_ACTIVE_DEV=ON
+```
+JUCE 8.0.4 は自動取得されます（`-DSR_JUCE_PATH=...` で既存のJUCEを指定可）。
+
+## 計測・試聴用ツール（JUCE不要）
+```bash
+g++ -O2 -std=c++17 -I Source tests/dsp_harness.cpp -o build/dsp_harness
+./build/dsp_harness stress | bypass | bench
+pip install numpy scipy matplotlib soundfile
+python3 tools/measure_fr.py docs/measurements     # 周波数特性
+python3 tools/measure_nl.py docs/measurements     # THD・倍音・エイリアシング
+python3 tools/render_compare.py renders --input my_di.wav   # A/B・MID候補のラウドネス一致比較音源
+```
+
+## 構成
+```
+Source/dsp/SRActiveDSP.h   DSPコア（JUCE非依存。プラグインと計測ツールで同一コード）
+Source/Parameters.*        パラメーター定義（ID固定）
+Source/PresetManager.*     ファクトリー/ユーザープリセット（3パラメーターのみ）
+Source/ui/SRLookAndFeel.*  SR-AUDIO共通化を想定したUIキット
+Source/PluginProcessor.* / PluginEditor.*
+installer/                 Windows(Inno Setup) / macOS(pkg + 署名 + 公証) スクリプト
+.github/workflows/         Windows/macOS CI（pluginval・auval）— 未実行
+```
+
+## 識別子（要確認）
+- Bundle ID `com.sr-audio.sr-active`、Plugin code `SrAc`（SR-ACTIVE固有）
+- Manufacturer code `Srau` は**仮**。SR-ZONE / GRIP COMP と同じコードに合わせてください（DAW上でのメーカー表示が揃います）。

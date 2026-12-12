@@ -1,0 +1,43 @@
+#pragma once
+#include <juce_audio_processors/juce_audio_processors.h>
+
+namespace sractive
+{
+/** Presets contain ONLY the three public parameters (VOLUME / BASS / TREBLE).
+    Factory presets are compiled in; user presets are small XML files in
+    <user app data>/SR-AUDIO/SR-ACTIVE/Presets. All file I/O happens on the message thread. */
+class PresetManager
+{
+public:
+    struct Preset { juce::String name; float volumeDb, bassDb, trebleDb; };
+
+    explicit PresetManager (juce::AudioProcessorValueTreeState&);
+
+    int getNumFactoryPresets() const;
+    juce::String getFactoryPresetName (int) const;
+    int getCurrentFactoryIndex() const;
+    void loadFactoryPreset (int);
+
+    juce::StringArray getAllPresetNames() const;      // factory first, then user
+    int getNumUserPresets() const { return userPresets.size(); }
+    void loadByIndex (int index);                      // index into getAllPresetNames()
+    void step (int delta);
+    bool saveUserPreset (const juce::String& name);
+    void refreshUserPresets();
+    static juce::File getUserPresetFolder();
+
+    juce::String getCurrentPresetName() const { return currentName; }
+    void setCurrentPresetName (const juce::String& n) { currentName = n; }
+    bool isModified() const;                           // knobs differ from the loaded preset
+
+    static const std::vector<Preset>& factory();
+
+private:
+    void apply (const Preset&);
+    std::optional<Preset> findByName (const juce::String&) const;
+
+    juce::AudioProcessorValueTreeState& apvts;
+    juce::Array<Preset> userPresets;
+    juce::String currentName { "Default" };
+};
+}

@@ -1,0 +1,14 @@
+SR-ACTIVE END USER LICENSE AGREEMENT — DRAFT (NOT LEGAL ADVICE; TO BE REVIEWED BEFORE RELEASE)
+
+1. SR-ACTIVE ("the Software") is provided by SR-AUDIO free of charge, without time limit.
+2. You may install and use the Software on any number of your own computers, for any purpose,
+   including the commercial production of music and audio. Audio you create with the Software is yours.
+3. You may not sell, rent, or redistribute the Software (installers or plugin files) without prior
+   written permission from SR-AUDIO. Please link to the official download page instead.
+   [Redistribution / resale terms to be finalised by SR-AUDIO.]
+4. You may not reverse engineer, decompile or modify the Software except where permitted by law.
+5. The Software requires no account, no license key and no internet connection, and sends no telemetry.
+6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. SR-AUDIO IS NOT LIABLE FOR ANY
+   DAMAGES ARISING FROM ITS USE, TO THE EXTENT PERMITTED BY LAW.
+7. All product names and trademarks mentioned in documentation belong to their respective owners.
+   SR-ACTIVE is not affiliated with, endorsed by, or a reproduction of any other manufacturer's product.

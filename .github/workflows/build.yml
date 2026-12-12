@@ -1,0 +1,44 @@
+# Builds SR-ACTIVE on Windows and macOS, runs the DSP harness and pluginval.
+# Signing / notarisation / installer steps are intentionally NOT here (they need secrets — run locally).
+name: build
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, pv: pluginval_Windows.zip, pvbin: pluginval.exe }
+          - { os: macos-14,       pv: pluginval_macOS.zip,   pvbin: pluginval.app/Contents/MacOS/pluginval }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build/release -DCMAKE_BUILD_TYPE=Release -DSR_ACTIVE_DEV=OFF
+      - name: Build
+        run: cmake --build build/release --config Release --parallel
+      - name: DSP harness (stress / bypass / CPU)
+        shell: bash
+        run: |
+          exe=$(find build/release -name 'dsp_harness*' -type f -perm -u+x | head -1)
+          "$exe" stress && "$exe" bypass && "$exe" bench
+      - name: pluginval
+        shell: bash
+        run: |
+          curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/${{ matrix.pv }}
+          unzip -q pv.zip
+          ./${{ matrix.pvbin }} --strictness-level 10 --validate-in-process --skip-gui-tests \
+            "$(find build/release -name 'SR-ACTIVE.vst3' -type d | head -1)"
+      - name: auval (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "$(find build/release -name 'SR-ACTIVE.component' -type d | head -1)" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aufx SrAc Srau
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SR-ACTIVE-${{ runner.os }}
+          path: |
+            build/release/**/SR-ACTIVE.vst3
+            build/release/**/SR-ACTIVE.component

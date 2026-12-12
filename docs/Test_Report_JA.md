@@ -1,0 +1,43 @@
+# SR-ACTIVE 検証レポート（第1回）
+
+実施日: 2026-12-12 / 実施環境: Linux x86_64 クラウド開発環境（Windows・macOS・DAW・オーディオI/Fなし）
+**実施していない項目は「未検証」と明記しています。**
+
+## 1. 実施済み
+
+| 項目 | 結果 | 記録 |
+|---|---|---|
+| ビルド（Linux VST3 / Standalone、release・dev） | 警告なし（LTO情報除く）で成功 | — |
+| pluginval strictness 10（release・dev、Linux VST3） | **SUCCESS** | `measurements/pluginval_release_linux.log` |
+| 周波数特性: BASS/TREBLE 9組み合わせ × Prototype A/B、振幅・位相 | §3参照 | `fr_table.txt`, `fr_proto*_9combos.png` |
+| 50 Hz / 500 Hz / 6 kHz のゲイン確認 | 50 Hz・6 kHz は表示値±0.05 dB | `fr_table.txt` |
+| 低域: Drop F 21.83 Hz / Low B 30.87 Hz / Low E 41.2 Hz | ニュートラル -0.19 / -0.09 / -0.06 dB。消失・異常歪みなし | `fr_table.txt`, `nl_table.txt` |
+| MIDカット幅・位相、候補 -3/-6/-9 dB × Q1.5/2.0/3.0 | — | `fr_mid_candidates.png` |
+| サンプルレート別特性（44.1〜192 kHz） | 最大偏差 A 0.29 dB / B 0.06 dB | `fr_samplerates.png` |
+| THD / THD+N / H2〜H5 / DC（複数レベル・41 Hz・1 kHz） | -18 dBFSで THD -82 dB、DCは計測限界以下 | `nl_table.txt` |
+| エイリアシング（ネイティブ vs 4x OS参照） | DSP設計書 §7.1 | `nl_table.txt` |
+| 異常入力（NaN / Inf / ±1e30）、ランダムなバッファーサイズ 1〜4096、高速オートメーション、全6サンプルレート、無音テールのデノーマル | **PASS**（非有限値・デノーマル出力なし） | `stability_cpu.txt` |
+| BYPASS | クロスフェード後に入力とビット完全一致、切替時の段差なし | `stability_cpu.txt` |
+| CPU負荷（ステレオ48 kHz、1コア比） | 静的 0.33 %、常時オートメーション 1.2〜1.35 % | `stability_cpu.txt` |
+| レイテンシー | 0サンプル（DAWへ0を報告） | — |
+| UI描画（1x / 2x HiDPI、各状態） | モックアップ通りに描画 | `docs/ui/*.png` |
+| 比較音源（A/B・MID候補、ラウドネス一致） | 合成信号で作成済み | `renders/`（ビルド成果物、Git管理外） |
+
+## 2. 未検証（環境上実行できないもの）
+
+| 項目 | 理由 / 対応 |
+|---|---|
+| Windows VST3 / macOS VST3・AUのビルドと動作 | Windows・Mac環境なし。`.github/workflows/build.yml`（pluginval・auval込み）を用意済み・**未実行** |
+| Cubase / Studio One / REAPER / Logic Pro | DAWなし |
+| AU検証（auval） | Macなし（CIに組み込み済み・未実行） |
+| 保存・再起動後の復元（実DAW） | pluginvalの状態保存テストのみ通過。実DAWでは未確認 |
+| 長時間動作（実DAW） | ハーネスで連続処理のみ。数時間の実DAW運用は未実施 |
+| 複数インスタンス（実DAW） | pluginvalのみ |
+| 実機XTCTとの比較 | **実施していません**（実機なし） |
+| 参考動画の試聴・解析 | **できませんでした**（到達不可） |
+| 実際のベース演奏（指・ピック・スラップ、アクティブ/パッシブ、4/5/6弦）による聴感比較 | 実DI音源がないため合成音のみ。試聴はご本人による判断待ち |
+| インストーラーの作成・署名・公証 | スクリプトのみ作成（証明書・Windows/Mac環境が必要） |
+
+## 3. 既知の制限・注意
+- 比較音源の素材は Karplus-Strong 方式の**合成ベース音**です。方向性の確認用で、最終判断には実DIをお使いください（`python3 tools/render_compare.py renders --input your_di.wav` で、お手持ちのDIから同条件の比較音源を作れます）。
+- プリセットのVOLUME値は概算です。音色確定後に合わせ直します。
