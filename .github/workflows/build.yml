@@ -3,6 +3,7 @@
 name: build
 on:
   push:
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE*", ".gitignore"]   # docs-only changes: no build
   workflow_dispatch:
     inputs:
       target:
@@ -10,6 +11,9 @@ on:
         type: choice
         default: all
         options: [all, windows-x64, macos-arm64]
+concurrency:                # cancel superseded runs on the same branch
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write   # only used to attach the check set to the 'windows-check' pre-release
 jobs:
@@ -27,11 +31,16 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.target != 'all' && inputs.target != matrix.label
         run: echo "skipped" && exit 0
       - uses: actions/checkout@v4
+      - name: Cache fetched dependencies (JUCE)
+        uses: actions/cache@v4
+        with:
+          path: .fc
+          key: fc-${{ matrix.label }}-${{ hashFiles('CMakeLists.txt') }}
       - name: Configure (release + dev)
         shell: bash
         run: |
-          cmake -B build/release -DCMAKE_BUILD_TYPE=Release -DSR_ACTIVE_DEV=OFF
-          cmake -B build/dev     -DCMAKE_BUILD_TYPE=Release -DSR_ACTIVE_DEV=ON
+          cmake -B build/release -DCMAKE_BUILD_TYPE=Release -DSR_ACTIVE_DEV=OFF -DFETCHCONTENT_BASE_DIR="$PWD/.fc"
+          cmake -B build/dev     -DCMAKE_BUILD_TYPE=Release -DSR_ACTIVE_DEV=ON  -DFETCHCONTENT_BASE_DIR="$PWD/.fc"
       - name: Build
         shell: bash
         run: |
@@ -83,6 +92,7 @@ jobs:
         with:
           name: SR-ACTIVE-Windows-Check
           path: pkg/
+          retention-days: 3
       - uses: actions/upload-artifact@v4
         if: runner.os == 'macOS'
         with:
@@ -90,3 +100,4 @@ jobs:
           path: |
             build/release/**/SR-ACTIVE.vst3
             build/release/**/SR-ACTIVE.component
+          retention-days: 3
