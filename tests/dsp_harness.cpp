@@ -8,6 +8,10 @@
 #include <random>
 #include <string>
 #include <vector>
+#ifdef _WIN32
+ #include <fcntl.h>
+ #include <io.h>
+#endif
 using namespace sractive;
 
 static Voicing parseVoicing (int argc, char** argv, int start)
@@ -46,6 +50,10 @@ static int cmdProcess (int argc, char** argv)
     Engine e; auto v = parseVoicing (argc, argv, 6);
     e.setVoicing (v); e.setBassDb (std::atof (argv[3])); e.setTrebleDb (std::atof (argv[4]));
     e.setVolumeDb (std::atof (argv[5])); e.prepare (fs);
+#ifdef _WIN32
+    // Windows: stdin/stdout default to text mode (CR/LF translation, 0x1A = EOF), which corrupts float32 data
+    _setmode (_fileno (stdin), _O_BINARY); _setmode (_fileno (stdout), _O_BINARY);
+#endif
     std::vector<float> buf (512);
     size_t n;
     while ((n = std::fread (buf.data(), sizeof (float), buf.size(), stdin)) > 0)
