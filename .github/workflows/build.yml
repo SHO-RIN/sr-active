@@ -37,11 +37,11 @@ jobs:
         run: |
           cmake --build build/release --config Release --parallel
           cmake --build build/dev --config Release --parallel --target SR_ACTIVE_VST3
-      - name: DSP harness (stress / bypass / CPU)
+      - name: DSP harness (stress / bypass / buffer sizes / latency / CPU)
         shell: bash
         run: |
           exe=$(find build/release -type f \( -name dsp_harness -o -name dsp_harness.exe \) | head -1)
-          "$exe" stress && "$exe" bypass && "$exe" bench
+          "$exe" stress && "$exe" bypass && "$exe" blocksize && "$exe" latency && "$exe" bench && "$exe" cpu
       - name: pluginval (release + dev)
         shell: bash
         run: |
