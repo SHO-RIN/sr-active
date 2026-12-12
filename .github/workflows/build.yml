@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/${{ matrix.pv }}
-          unzip -q pv.zip
+          if command -v unzip >/dev/null; then unzip -q pv.zip; else 7z x -y pv.zip > /dev/null; fi
           ./${{ matrix.pvbin }} --strictness-level 10 --validate-in-process --skip-gui-tests \
             "$(find build/release -name 'SR-ACTIVE.vst3' -type d | head -1)"
           ./${{ matrix.pvbin }} --strictness-level 10 --validate-in-process --skip-gui-tests \
