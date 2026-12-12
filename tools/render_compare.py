@@ -1,5 +1,6 @@
 """Render comparison files.
-usage: python3 tools/render_compare.py [outdir] [--round2] [--knobs [25,50,75]] [--no-synth] [--input your_di.wav ...]
+usage: python3 tools/render_compare.py [outdir] [--round2] [--knobs [25,50,75]] [--cands C1,C3,C4] [--no-synth] [--input your_di.wav ...]
+  --cands : with --knobs, render only these candidates (names: V1 C1 C2 C3 C4)
   --knobs : round 3. Candidates V1/C1/C2/C3 at knob positions (default 25,50,75 % of rotation; 50 % = centre).
             NOT loudness-matched (so the knob's level change is audible); one common gain per input file
             keeps the loudest render at -1 dBFS peak, so relative levels between all files are preserved."""
@@ -22,7 +23,9 @@ ROUND2='--round2' in args
 args=[a for a in args if a!='--round2']
 NO_SYNTH='--no-synth' in args
 args=[a for a in args if a!='--no-synth']
-KNOBS=None
+KNOBS=None; CANDS=None
+if '--cands' in args:
+    i=args.index('--cands'); CANDS=args[i+1].split(','); del args[i:i+2]
 if '--knobs' in args:
     i=args.index('--knobs'); KNOBS=[25,50,75]
     if i+1<len(args) and args[i+1][0].isdigit(): KNOBS=[float(v) for v in args[i+1].split(',')]; del args[i+1]
@@ -37,7 +40,7 @@ def run(x,b,t,proto,depth=-3,q=2.0,vol=0):
 def run_cand(x,cand,b,t,vol=0):
     p=subprocess.run([H,'process',str(fs),str(b),str(t),str(vol),'--cand',str(cand)],input=x.astype(np.float32).tobytes(),capture_output=True)
     return np.frombuffer(p.stdout,dtype=np.float32).astype(float)
-CAND=['V1','C1','C2','C3']
+CAND=['V1','C1','C2','C3','C4']   # harness --cand index = position in this list
 def knob_db(pct,mx):  # knob rotation % -> parameter value (effective dB), same curve as Parameters.cpp toneRange (c=0.6)
     n=2*pct/100-1; return mx*n*(1+0.6*(1-abs(n)))
 def knob_settings(knobs):
@@ -65,11 +68,12 @@ if KNOBS is not None:
         d=os.path.join(out,name); os.makedirs(d,exist_ok=True)
         renders={'00_dry':x}
         for ci,cn in enumerate(CAND):
+            if CANDS and cn not in CANDS: continue
             for sname,(b,t) in ks.items(): renders[f'R3_{cn}_{sname}']=run_cand(x,ci,b,t)
         g=10**(-1/20)/max(np.max(np.abs(y)) for y in renders.values())
         for fn,y in renders.items(): sf.write(f'{d}/{fn}.wav',y*g,fs,subtype='PCM_24')
         log.append(f'{name}: common gain {20*np.log10(g):+.1f} dB; '+', '.join(f'{fn} {lufs(y*g):.1f}' for fn,y in renders.items() if fn.endswith(('center','00_dry')) or 'BOTH75' in fn)+' (LUFS ungated)')
-    open(os.path.join(out,'README_round3.txt'),'w').write('Round 3: candidates V1 (current v1) / C1 / C2 / C3 at knob positions '+','.join(f'{k:g}' for k in KNOBS)+' % of rotation.\n'
+    open(os.path.join(out,'README_round3.txt'),'w').write('Candidates '+' / '.join(CANDS or CAND)+' at knob positions '+','.join(f'{k:g}' for k in KNOBS)+' % of rotation.\n'
      'BASSxx = only BASS moved, TREBLExx = only TREBLE, BOTHxx = both; knobs50_center = both at centre; VOLUME 0 dB.\n'
      'Not loudness-matched: one common gain per source keeps the loudest file at -1 dBFS, so level differences are real.\n'
      'Candidates: see docs/measurements/candidates_table.txt\nSource signals are SYNTHETIC unless prefixed user_.\n\n'+'\n'.join(log)+'\n')

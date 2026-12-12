@@ -150,26 +150,46 @@ namespace design
 } // namespace design
 
 //==============================================================================
-/** Linear ramp smoother (control values, dB domain). */
+/** Control smoother: a linear ramp followed by a one-pole stage (time constant = ramp / 8).
+    The one-pole stage keeps the slope continuous where a ramp starts or stops, so no corner
+    (which a large treble boost would turn into an audible tick) is ever produced.
+    Fully deterministic; lands exactly on the target (snap below 1e-9), so BYPASS stays bit-exact. */
 struct Smoother
 {
-    double current = 0, target = 0, step = 0;
+    double current = 0, target = 0, step = 0;   // current = smoothed output
+    double ramp = 0;                            // linear stage
     int remaining = 0, rampLen = 1;
+    double k1 = 1.0, kN = 1.0;                  // one-pole coefficients for 1 sample / controlStep samples
+    int controlStep = 32;
+    bool settling = false;                      // one-pole stage still moving
 
-    void setRampLength (int samples) noexcept { rampLen = std::max (1, samples); }
-    void snap (double v) noexcept { current = target = v; remaining = 0; }
+    void setRampLength (int samples, int controlStepSamples = 32) noexcept
+    {
+        rampLen = std::max (1, samples); controlStep = std::max (1, controlStepSamples);
+        const double tau = std::max (1.0, rampLen / 8.0);
+        k1 = 1.0 - std::exp (-1.0 / tau);
+        kN = 1.0 - std::exp (-(double) controlStep / tau);
+    }
+    void snap (double v) noexcept { current = target = ramp = v; remaining = 0; settling = false; }
     void setTarget (double v) noexcept
     {
         if (std::abs (v - target) < 1.0e-12) return;
-        target = v; remaining = rampLen; step = (target - current) / rampLen;
+        target = v; remaining = rampLen; step = (target - ramp) / rampLen; settling = true;
     }
-    bool isSmoothing() const noexcept { return remaining > 0; }
-    /** Advance n samples at once (control-rate use). */
+    bool isSmoothing() const noexcept { return remaining > 0 || settling; }
+    /** Advance n samples (n = 1 per sample, or n = controlStep at control rate). */
     double skip (int n) noexcept
     {
-        if (remaining <= 0) return current;
-        if (n >= remaining) { current = target; remaining = 0; }
-        else                { current += step * n; remaining -= n; }
+        if (remaining > 0)
+        {
+            if (n >= remaining) { ramp = target; remaining = 0; }
+            else                { ramp += step * n; remaining -= n; }
+        }
+        if (settling)
+        {
+            current += (ramp - current) * (n == 1 ? k1 : (n == controlStep ? kN : 1.0 - std::pow (1.0 - k1, n)));
+            if (remaining == 0 && std::abs (current - target) < 1.0e-9) { current = target; settling = false; }
+        }
         return current;
     }
 };
@@ -272,7 +292,7 @@ inline constexpr double kToneKnobCurve = 0.6;
 /** Round-3 candidates (DEV comparison only). Index 1 (C1) = the release voicing.
     Knob curve: all candidates now share the parameter curve (kToneKnobCurve); in round-3 listening
     V1 was linear and C3 used c = 0.8, so V1/C3 at a given knob angle differ slightly from the renders. */
-inline constexpr int kNumCandidates = 4;
+inline constexpr int kNumCandidates = 5;
 inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
 {
     struct C { double bf, bs, tf, ts, scale, center, drive; };
@@ -281,6 +301,7 @@ inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
         { 160.0, 0.7, 2500.0, 0.7, 1.00, 0.0,  6.0 },   // C1: RELEASE — 帯域を広げる + drive +6
         { 200.0, 0.6, 2000.0, 0.6, 1.25, 0.0,  9.0 },   // C2: 最大 ×1.25 (±15 / ±16.3) + drive +9
         { 250.0, 0.6, 1800.0, 0.6, 1.50, 0.0, 12.0 },   // C3: 最大 ×1.5 (±18 / ±19.5) + drive +12
+        { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 12.0 },   // C4: 最大 ×1.6 (±19.2 / ±20.8), TREBLE from ~1.5 kHz, drive +12
     };
     const auto& c = table[std::max (0, std::min (index, kNumCandidates - 1))];
     v.bassF0 = c.bf; v.bassSlope = c.bs; v.trebleF0 = c.tf; v.trebleSlope = c.ts;
@@ -288,6 +309,12 @@ inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
     v.satBeforeTreble = index > 0;   // V1 keeps its original order
     return v;
 }
+
+#ifndef SR_ACTIVE_VOICING_INDEX
+ #define SR_ACTIVE_VOICING_INDEX 1   // C1 = product voicing (CMake: -DSR_ACTIVE_VOICING=...)
+#endif
+/** Voicing of this (non-DEV) build. */
+inline Voicing buildVoicing() noexcept { return makeCandidate (SR_ACTIVE_VOICING_INDEX); }
 
 /** Knob value (dB, as shown on the knob, ±nominal) -> effective section gain (dB). */
 inline double applyKnobLaw (double knobDb, double nominalMax, const Voicing& v) noexcept
@@ -356,8 +383,8 @@ public:
     void prepare (double sampleRate)
     {
         fs = sampleRate;
-        bassS.setRampLength ((int) (0.040 * fs));
-        trebleS.setRampLength ((int) (0.040 * fs));
+        bassS.setRampLength ((int) (0.040 * fs), controlInterval);
+        trebleS.setRampLength ((int) (0.040 * fs), controlInterval);
         volumeS.setRampLength ((int) (0.030 * fs));
         bypassS.setRampLength ((int) (0.020 * fs));
         bassS.snap (bassTarget); trebleS.snap (trebleTarget);
@@ -414,7 +441,7 @@ public:
                 if (bassS.isSmoothing() || trebleS.isSmoothing() || coeffDirty)
                 {
                     bassS.skip (controlInterval); trebleS.skip (controlInterval);
-                    updateCoefficients();
+                    startCoefficientRamp();   // glide to the new coefficients sample by sample (no zipper steps)
                 }
                 for (int c = 0; c < maxChannels; ++c)
                     for (auto& f : filt[c]) f.flushDenormals();
@@ -424,6 +451,7 @@ public:
 
             for (int i = 0; i < n; ++i)
             {
+                if (coefRampLeft > 0) stepCoefficientRamp();
                 volumeS.skip (1); bypassS.skip (1);
                 const double vol = volumeS.current;
                 const double wet = 1.0 - bypassS.current;   // equal-gain crossfade (paths are phase-coherent at LF)
@@ -436,8 +464,10 @@ public:
                     x = std::max (-64.0, std::min (64.0, x));       // +36 dBFS hard guard
                     inPeak = std::max (inPeak, (float) std::abs (x));
 
+                    // The processing path keeps running while bypassed (filter / saturator states stay
+                    // current), so leaving BYPASS has no stale-state transient. Output while fully
+                    // bypassed is the untouched input (bit-exact).
                     double y = x;
-                    if (wet > 0.0)
                     {
                         auto* f = filt[c];
                         y = f[0].process (y);   // subsonic
@@ -447,9 +477,9 @@ public:
                         y = f[3].process (y);   // treble
                         if (voicing.saturation && ! voicing.satBeforeTreble) y = sat[c].process (y);
                         y = y * vol;
-                        if (wet < 1.0) y = wet * y + (1.0 - wet) * x;
+                        if (wet <= 0.0)     y = x;
+                        else if (wet < 1.0) y = wet * y + (1.0 - wet) * x;
                     }
-                    // fully bypassed: untouched input (bit-exact)
                     if (! std::isfinite (y)) { y = 0.0; resetChannel (c); }
                     outPeak = std::max (outPeak, (float) std::abs (y));
                     sample = (float) y;
@@ -467,6 +497,39 @@ public:
 private:
     void resetChannel (int c) noexcept { for (auto& f : filt[c]) f.reset(); sat[c].reset(); }
 
+    /** Linear per-sample interpolation from the current to the newly designed coefficients over one
+        control interval. The interpolated sections stay stable (both ends are stable, steps are tiny
+        and the glide is slow), and the output stays block-size independent (same fixed grid). */
+    void startCoefficientRamp() noexcept
+    {
+        const auto t = ToneSections::compute (fs, bassS.current, trebleS.current, voicing);
+        const BiquadCoeffs* tc[4] = { &t.subsonic, &t.bass, &t.mid, &t.treble };
+        const double k = 1.0 / controlInterval;
+        for (int s = 0; s < 4; ++s)
+        {
+            const auto& a = filt[0][s].c; const auto& b = *tc[s];
+            coefTarget[s] = b;
+            coefStep[s] = { (b.b0 - a.b0) * k, (b.b1 - a.b1) * k, (b.b2 - a.b2) * k, (b.a1 - a.a1) * k, (b.a2 - a.a2) * k };
+        }
+        coefRampLeft = controlInterval;
+        coeffDirty = false;
+    }
+
+    void stepCoefficientRamp() noexcept
+    {
+        if (--coefRampLeft == 0)
+        {
+            for (int c = 0; c < maxChannels; ++c) for (int s = 0; s < 4; ++s) filt[c][s].c = coefTarget[s];   // land exactly
+            return;
+        }
+        for (int c = 0; c < maxChannels; ++c)
+            for (int s = 0; s < 4; ++s)
+            {
+                auto& x = filt[c][s].c; const auto& d = coefStep[s];
+                x.b0 += d.b0; x.b1 += d.b1; x.b2 += d.b2; x.a1 += d.a1; x.a2 += d.a2;
+            }
+    }
+
     void updateCoefficients() noexcept
     {
         const auto t = ToneSections::compute (fs, bassS.current, trebleS.current, voicing);
@@ -476,9 +539,12 @@ private:
             filt[c][2].c = t.mid;      filt[c][3].c = t.treble;
         }
         coeffDirty = false;
+        coefRampLeft = 0;
     }
 
     double fs = 48000.0;
+    BiquadCoeffs coefTarget[4], coefStep[4];
+    int coefRampLeft = 0;
     Voicing voicing;
     bool coeffDirty = true;
     int samplesToNextControl = 0;

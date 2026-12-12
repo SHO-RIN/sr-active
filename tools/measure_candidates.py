@@ -12,7 +12,7 @@ def _find_harness():
     raise SystemExit('dsp_harness not found: build it (cmake --build build/release --target dsp_harness) or set SR_DSP_HARNESS')
 H=_find_harness()
 OUT=sys.argv[1] if len(sys.argv)>1 else 'docs/measurements'; os.makedirs(OUT,exist_ok=True)
-NAMES=['V1 (確定版v1)','C1','C2','C3']
+NAMES=['V1','C1 (release)','C2','C3','C4']
 def knob_db(pct,mx):  # knob rotation % -> parameter value (effective dB), same curve as Parameters.cpp toneRange (c=0.6)
     n=2*pct/100-1; return mx*n*(1+0.6*(1-abs(n)))
 def fr(c,b,t,fs=48000):
@@ -29,8 +29,8 @@ def harmonics(y,f0,fs=48000):
     return 20*np.log10(thd+1e-12), [20*np.log10(a/h[0]+1e-12) for a in h[1:5]]
 res={}
 bass_pts=[50,100,200,400]; treb_pts=[1000,2000,3000,6000,10000]
-fig,ax=plt.subplots(2,4,figsize=(20,8),sharey='row')
-for c in range(4):
+fig,ax=plt.subplots(2,5,figsize=(24,8),sharey='row')
+for c in range(5):
     r=dict(bass={},treble={},thd={})
     for pct in (0,25,40,60,75,100):
         f,m=fr(c,knob_db(pct,12),0); r['bass'][pct]={f'{x}Hz':round(at(f,m,x)-at(f,fr(c,0,0)[1],x),2) for x in bass_pts}

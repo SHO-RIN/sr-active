@@ -15,12 +15,13 @@ private:
     std::function<juce::String (float)> format;
 };
 
-/** Small LED with hold. */
+/** Small LED. Colour can change at run time (signal LED: green / yellow / red). */
 class Led : public juce::Component, public juce::SettableTooltipClient
 {
 public:
     explicit Led (juce::Colour c) : colour (c) {}
     void setLit (bool b) { if (b != lit) { lit = b; repaint(); } }
+    void setState (bool b, juce::Colour c) { if (b != lit || c != colour) { lit = b; colour = c; repaint(); } }
     void paint (juce::Graphics&) override;
 private:
     juce::Colour colour; bool lit = false;
@@ -71,8 +72,9 @@ private:
     juce::Component comboPrevHotspot;
     BypassButton bypassBtn;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAtt;
-    Led inLed { srui::colours::ledAmber }, outLed { srui::colours::ledRed };
-    juce::uint32 inClipUntil = 0, outClipUntil = 0;
+    Led inLed { srui::colours::ledGreen }, outLed { srui::colours::ledRed };
+    juce::uint32 inHoldUntil = 0, outClipUntil = 0;
+    int inShown = 0;   // 0 off, 1 signal (green), 2 hot (yellow), 3 clip (red)
     juce::String shownPresetText;
     juce::Image backgroundCache;
     float backgroundCacheScale = 0;

@@ -33,17 +33,21 @@ bool SRActiveProcessor::isBusesLayoutSupported (const BusesLayout& layouts) cons
 
 void SRActiveProcessor::pushParameters() noexcept
 {
-    Voicing v;   // release voicing = struct defaults (decided after listening tests)
+    // Release: voicing fixed at build time (C1 = product; CMake SR_ACTIVE_VOICING for listening builds).
+    // Its parameter range is already scaled to the effective dB, so the DSP gets value / knobScale.
+    Voicing v = buildVoicing();
+    double knobDiv = v.knobScale;
    #if SR_ACTIVE_DEV
-    v = makeCandidate ((int) std::lround (devCandP->load()), v);   // round-3: band / knob law / drive
+    v = makeCandidate ((int) std::lround (devCandP->load()), Voicing {});   // round-3: band / knob law / drive
+    knobDiv = 1.0;   // DEV: knob shows the nominal value, the candidate scales it
     v.proto      = devProtoP->load() < 0.5f ? Prototype::A_BasicEQ : Prototype::B_Interactive;
     v.midDepthDb = devDepthP->load();
     v.midQ       = devQP->load();
     v.saturation = devSatP->load() > 0.5f;
    #endif
     engine.setVoicing (v);
-    engine.setBassDb (bassP->load());
-    engine.setTrebleDb (trebleP->load());
+    engine.setBassDb (bassP->load() / knobDiv);
+    engine.setTrebleDb (trebleP->load() / knobDiv);
     engine.setVolumeDb (volumeP->load());
     engine.setBypassed (bypassP->load() > 0.5f);
 }

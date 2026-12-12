@@ -18,6 +18,7 @@ namespace colours
     const juce::Colour silver    { 0xffd0d0d4 };
     const juce::Colour ledRed    { 0xffff2a1a };
     const juce::Colour ledAmber  { 0xffffb020 };
+    const juce::Colour ledGreen  { 0xff38e05a };
 }
 
 struct Fonts

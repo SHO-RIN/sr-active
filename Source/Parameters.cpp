@@ -76,8 +76,13 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
         AudioParameterFloatAttributes().withLabel ("dB")
             .withStringFromValueFunction ([] (float v, int) { return volumeToText (v); })
             .withValueFromStringFunction ([] (const String& s) { return parseDb (s).value_or (0.0f); })));
-    layout.add (std::make_unique<AudioParameterFloat> (bass, "Bass", toneRange (12.0f), 0.0f, gainAttr));
-    layout.add (std::make_unique<AudioParameterFloat> (treble, "Treble", toneRange (13.0f), 0.0f, gainAttr));
+   #if SR_ACTIVE_DEV
+    const float scale = 1.0f;   // DEV: knob shows the nominal value; candidates scale it in the DSP
+   #else
+    const float scale = (float) sractive::buildVoicing().knobScale;   // shown value = effective dB
+   #endif
+    layout.add (std::make_unique<AudioParameterFloat> (bass, "Bass", toneRange (12.0f * scale), 0.0f, gainAttr));
+    layout.add (std::make_unique<AudioParameterFloat> (treble, "Treble", toneRange (13.0f * scale), 0.0f, gainAttr));
     layout.add (std::make_unique<AudioParameterBool> (bypass, "Bypass", false));
 
    #if SR_ACTIVE_DEV
@@ -86,7 +91,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (std::make_unique<AudioParameterFloat> (devMidQ, "DEV Mid Q", NormalisableRange<float> (0.7f, 4.0f, 0.1f), 2.0f));
     layout.add (std::make_unique<AudioParameterBool> (devSat, "DEV Saturation", true));
     layout.add (std::make_unique<AudioParameterChoice> (devCand, "DEV Candidate",
-        StringArray { "V1: v1", "C1: release", "C2: x1.25+drive9", "C3: x1.5+drive12" }, 1));
+        StringArray { "V1: v1", "C1: release", "C2: x1.25+drive9", "C3: x1.5+drive12", "C4: x1.6+drive12" }, SR_ACTIVE_VOICING_INDEX));
    #endif
     return layout;
 }

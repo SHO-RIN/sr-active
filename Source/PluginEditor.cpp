@@ -131,7 +131,7 @@ struct EditorContent::DevPanel : public Component
     DevPanel (AudioProcessorValueTreeState& s)
     {
         using APVTS = AudioProcessorValueTreeState;
-        cand.addItemList ({ "V1: v1", "C1: release", "C2: x1.25+drive9", "C3: x1.5+drive12" }, 1);
+        cand.addItemList ({ "V1: v1", "C1: release", "C2: x1.25+drive9", "C3: x1.5+drive12", "C4: x1.6+drive12" }, 1);
         candAtt = std::make_unique<APVTS::ComboBoxAttachment> (s, sractive::params::devCand.getParamID(), cand);
         addAndMakeVisible (cand);
         proto.addItemList ({ "Proto A: Basic EQ", "Proto B: Interactive" }, 1);
@@ -233,8 +233,8 @@ EditorContent::EditorContent (SRActiveProcessor& p) : proc (p)
     bypassAtt = std::make_unique<APVTS::ButtonAttachment> (s, sractive::params::bypass.getParamID(), bypassBtn);
     addAndMakeVisible (bypassBtn);
 
-    inLed.setTooltip ("Input clip (input reached 0 dBFS)");
-    outLed.setTooltip ("Output clip (output reached 0 dBFS — lower VOLUME)");
+    inLed.setTooltip ("Input level: green = signal (above -48 dBFS), yellow = hot (above -6 dBFS), red = input clip (0 dBFS). Works in BYPASS too.");
+    outLed.setTooltip ("Output clip (output reached 0 dBFS - lower VOLUME)");
     addAndMakeVisible (inLed); addAndMakeVisible (outLed);
 
    #if SR_ACTIVE_DEV
@@ -331,9 +331,17 @@ void EditorContent::timerCallback()
     }
 
     const auto now = Time::getMillisecondCounter();
-    if (proc.inputClipped.exchange (false))  inClipUntil  = now + 1500;
+    // INPUT LED = "is signal coming in" + level: off / green >= -48 dBFS / yellow >= -6 dBFS / red = 0 dBFS clip.
+    // Measured before BYPASS, so it also lights while bypassed. Held by the UI so short notes stay visible.
+    const float inPk = proc.inputPeak.load();
+    int level = inPk >= 0.5012f ? 2 : (inPk >= 0.003981f ? 1 : 0);   // -6 dBFS, -48 dBFS
+    if (proc.inputClipped.exchange (false)) level = 3;
+    static constexpr juce::uint32 holdMs[] = { 0, 150, 400, 1500 };
+    if (level >= inShown || now >= inHoldUntil) { inShown = level; inHoldUntil = now + holdMs[level]; }
+    static const Colour inColours[] = { srui::colours::ledGreen, srui::colours::ledGreen, srui::colours::ledAmber, srui::colours::ledRed };
+    inLed.setState (inShown > 0, inColours[inShown]);
+    // CLIP LED = output reached 0 dBFS.
     if (proc.outputClipped.exchange (false)) outClipUntil = now + 1500;
-    inLed.setLit (now < inClipUntil);
     outLed.setLit (now < outClipUntil);
     proc.inputPeak.store (0.0f); proc.outputPeak.store (0.0f);
 }
@@ -500,15 +508,16 @@ void EditorContent::paintBackground (Graphics& g)
     // --- footer ---------------------------------------------------------------
     {
         g.setColour (sc::line); g.drawLine (36.0f, 505.0f, 564.0f, 505.0f, 1.0f);
-        sd::spacedText (g, "CLIP", srui::Fonts::displayFont (10.0f), { 108.0f, 531.0f, 60.0f, 18.0f }, 2.0f, sc::silver, Justification::left);
+        sd::spacedText (g, "LEVEL", srui::Fonts::displayFont (10.0f), { 108.0f, 531.0f, 60.0f, 18.0f }, 2.0f, sc::silver, Justification::left);
         g.setColour (sc::textDim); g.setFont (srui::Fonts::labelFont (10.0f));
         g.drawText ("IN", 66, 548, 18, 10, Justification::centred);
-        g.drawText ("OUT", 84, 548, 22, 10, Justification::centred);
+        g.drawText ("CLIP", 82, 548, 26, 10, Justification::centred);
         ColourGradient l1 (Colour (0x00808085), 150, 0, Colour (0xff808085), 214, 0, false);
         g.setGradientFill (l1); g.fillRect (150.0f, 540.0f, 64.0f, 1.0f);
         ColourGradient l2 (Colour (0xff808085), 386, 0, Colour (0x00808085), 450, 0, false);
         g.setGradientFill (l2); g.fillRect (386.0f, 540.0f, 64.0f, 1.0f);
-        sd::spacedText (g, "v" SR_ACTIVE_VERSION_STRING, srui::Fonts::displayFont (10.5f), versionArea.toFloat(), 1.4f, sc::silver, Justification::right);
+        const String verText = String ("v" SR_ACTIVE_VERSION_STRING) + (SR_ACTIVE_VOICING_INDEX != 1 && ! SR_ACTIVE_DEV ? String (" " SR_ACTIVE_VOICING_NAME) : String());
+        sd::spacedText (g, verText, srui::Fonts::displayFont (10.5f), versionArea.toFloat(), 1.4f, sc::silver, Justification::right);
     }
 }
 

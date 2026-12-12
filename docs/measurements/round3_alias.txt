@@ -2,3 +2,4 @@ V1 5003Hz-30 75%: alias -125 dB | 3001Hz-20 75%: alias -136 dB | 5003Hz-6 75%: a
 C1 5003Hz-30 75%: alias -123 dB | 3001Hz-20 75%: alias -124 dB | 5003Hz-6 75%: alias -67 dB | 2003Hz-6 75%: alias -102 dB
 C2 5003Hz-30 75%: alias -115 dB | 3001Hz-20 75%: alias -117 dB | 5003Hz-6 75%: alias -65 dB | 2003Hz-6 75%: alias -94 dB
 C3 5003Hz-30 75%: alias -108 dB | 3001Hz-20 75%: alias -109 dB | 5003Hz-6 75%: alias -56 dB | 2003Hz-6 75%: alias -85 dB
+C4 5003Hz-30 75%: alias -108 dB | 3001Hz-20 75%: alias -109 dB | 5003Hz-6 75%: alias -56 dB | 2003Hz-6 75%: alias -85 dB

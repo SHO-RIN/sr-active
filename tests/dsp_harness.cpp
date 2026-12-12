@@ -191,25 +191,42 @@ static int cmdBlocksize()
         schedules.push_back (random);
         int mism = 0;
         for (auto& sch : schedules) { auto o = renderWith (in, fs, v, ev, sch, true); for (int i = 0; i < N; ++i) if (o[i] != ref[i]) { ++mism; break; } }
-        // Typical host: changes only at block starts. Clicks are checked on a low-frequency-only signal
-        // (55 + 110 Hz): any discontinuity shows up as a large second difference, which a 40/30/20 ms glide
-        // never produces. Block-start renders must stay within 1.5x the sample-accurate reference.
+        // Typical host: changes only at block starts. Click detector: the test signal is 55 + 110 Hz only,
+        // so any energy above 8 kHz in the output comes from steps / zipper noise / clicks (a smooth ramp
+        // corner adds almost none). HF level = RMS over 2 ms windows after a 4th-order 8 kHz high-pass.
+        // Pass: the worst window in any block-start render (32..2048) stays below
+        // max(4 x the worst steady-state window of the sample-accurate render, -80 dBFS).
+        // (-80 dBFS = ~70 dB below the test signal; the old 32-sample coefficient steps measured -31..-40 dBFS.)
         std::vector<float> lf (N);
         for (int i = 0; i < N; ++i) lf[i] = (float) (0.3 * std::sin (2 * kPi * 55.0 * i / fs) + 0.2 * std::sin (2 * kPi * 110.0 * i / fs));
-        auto d2max = [&] (const std::vector<float>& x) { double m = 0; for (int i = 2; i < N; ++i) m = std::max (m, (double) std::abs (x[i] - 2 * x[i - 1] + x[i - 2])); return m; };
-        const double refD2 = d2max (renderWith (lf, fs, v, ev, { 1 }, true));
-        double worstD2 = 0;
+        auto hfWindows = [&] (const std::vector<float>& x) {
+            Biquad h1, h2; h1.c = h2.c = design::highPass2 (fs, 8000.0, 0.7071);
+            const int w = (int) (0.002 * fs); std::vector<double> r; double acc = 0; int cnt = 0;
+            for (int i = 0; i < N; ++i) { const double y = h2.process (h1.process (x[i])); acc += y * y; if (++cnt == w) { r.push_back (std::sqrt (acc / w)); acc = 0; cnt = 0; } }
+            return r; };
+        const auto lref = renderWith (lf, fs, v, ev, { 1 }, true);
+        const auto rw = hfWindows (lref); const int w = (int) (0.002 * fs);
+        double steady = 0;
+        for (size_t k = 0; k <= ev.size(); ++k)
+        {
+            const int a = k == 0 ? (int) (0.05 * fs) : ev[k - 1].at + (int) (0.06 * fs), b = k < ev.size() ? ev[k].at : N;
+            for (int j = a / w; j < b / w && j < (int) rw.size(); ++j) steady = std::max (steady, rw[(size_t) j]);
+        }
+        double worst = 0;
         for (int bs : { 32, 64, 128, 256, 512, 1024, 2048 })
         {
             auto o = renderWith (lf, fs, v, ev, { bs }, false);
             for (auto x : o) if (! std::isfinite (x)) { ++fails; break; }
-            worstD2 = std::max (worstD2, d2max (o));
+            const auto ow = hfWindows (o);
+            for (size_t j = (size_t) (0.05 * fs) / (size_t) w; j < ow.size(); ++j) worst = std::max (worst, ow[j]);
         }
-        const bool smooth = worstD2 < 1.5 * refD2;
+        const double limit = std::max (4.0 * steady, std::pow (10.0, -80.0 / 20.0));
+        const bool smooth = worst < limit;
+        const double worstD2 = 20 * std::log10 (worst + 1e-30), refD2 = 20 * std::log10 (steady + 1e-30);
         if (! smooth) ++fails;
         std::printf ("fs=%6.0f cand=%d : %zu schedules bit-exact vs 1-sample reference: %s | block-start automation (32..2048): "
-                     "max 2nd-diff %.6f vs sample-accurate %.6f -> %s\n",
-                     fs, cand, schedules.size(), mism ? "NO" : "YES", worstD2, refD2, smooth ? "no clicks" : "CHECK");
+                     "HF(>8k) worst %.1f dBFS vs steady %.1f dBFS (limit %.1f) -> %s\n",
+                     fs, cand, schedules.size(), mism ? "NO" : "YES", worstD2, refD2, 20 * std::log10 (limit), smooth ? "no clicks" : "CHECK");
         fails += mism;
     }
     std::printf ("blocksize: %s\n", fails ? "FAIL" : "PASS");
