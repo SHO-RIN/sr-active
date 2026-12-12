@@ -11,7 +11,7 @@ on:
         default: all
         options: [all, windows-x64, macos-arm64]
 permissions:
-  contents: read
+  contents: write   # only used to attach the check set to the 'windows-check' pre-release
 jobs:
   build:
     strategy:
@@ -68,6 +68,16 @@ jobs:
           cp installer/WINDOWS_CHECK_JA.md docs/Manual_JA.md pkg/SR-ACTIVE-Windows-Check/
           echo "commit ${GITHUB_SHA}" > pkg/SR-ACTIVE-Windows-Check/BUILD_INFO.txt
           objdump -p "$(find pkg/SR-ACTIVE-Windows-Check/release -name '*.vst3' -type f | head -1)" | grep "DLL Name" >> pkg/SR-ACTIVE-Windows-Check/BUILD_INFO.txt || true
+      - name: Publish Windows check set to pre-release 'windows-check' (private repo)
+        if: runner.os == 'Windows' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd pkg && 7z a -tzip ../SR-ACTIVE-Windows-Check.zip SR-ACTIVE-Windows-Check > /dev/null && cd ..
+          gh release view windows-check >/dev/null 2>&1 || gh release create windows-check --prerelease --title "Windows check set (latest main)" --notes "Unsigned development build for internal testing."
+          gh release upload windows-check SR-ACTIVE-Windows-Check.zip --clobber
+          gh release edit windows-check --notes "Unsigned development build for internal testing. commit ${GITHUB_SHA}"
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
