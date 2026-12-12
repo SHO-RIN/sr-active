@@ -13,13 +13,16 @@ if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
 endif()
 
 option(SR_ACTIVE_DEV "Developer build: exposes internal voicing (prototype A/B, MID depth/Q, saturation)" OFF)
-set(SR_JUCE_PATH "" CACHE PATH "Path to a JUCE 8 checkout (leave empty to download JUCE 8.0.4)")
+set(SR_JUCE_PATH "" CACHE PATH "Existing JUCE 9.0.5 checkout (leave empty to download the pinned release)")
 
 if(SR_JUCE_PATH)
     add_subdirectory(${SR_JUCE_PATH} JUCE)
 else()
     include(FetchContent)
-    FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 8.0.4 GIT_SHALLOW ON)
+    # Same pinned JUCE 9.0.5 source as SR-ZONE (tag 9.0.5 = d60b7a7)
+    FetchContent_Declare(JUCE
+        URL https://codeload.github.com/juce-framework/JUCE/tar.gz/d60b7a78030661574a615b586d9325ba7a7fa7dd
+        URL_HASH SHA256=8237b2976871982eb9107fd67b576d95bf02355d99540a0127c4e7c001ecd9f5)
     FetchContent_MakeAvailable(JUCE)
 endif()
 

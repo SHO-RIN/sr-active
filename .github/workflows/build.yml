@@ -1,34 +1,56 @@
-# Builds SR-ACTIVE on Windows and macOS, runs the DSP harness and pluginval.
-# Signing / notarisation / installer steps are intentionally NOT here (they need secrets — run locally).
+# Builds SR-ACTIVE (release + DEV) on Windows and macOS, runs the DSP harness and pluginval,
+# and uploads a ready-to-install Windows check set. No signing / notarisation here (needs secrets).
 name: build
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Platform"
+        type: choice
+        default: all
+        options: [all, windows-x64, macos-arm64]
+permissions:
+  contents: read
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, pv: pluginval_Windows.zip, pvbin: pluginval.exe }
-          - { os: macos-14,       pv: pluginval_macOS.zip,   pvbin: pluginval.app/Contents/MacOS/pluginval }
+          - { label: windows-x64, os: windows-2022, pv: pluginval_Windows.zip, pvbin: pluginval.exe }
+          - { label: macos-arm64, os: macos-15,     pv: pluginval_macOS.zip,   pvbin: pluginval.app/Contents/MacOS/pluginval }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
+      - name: Skip unselected platform
+        if: github.event_name == 'workflow_dispatch' && inputs.target != 'all' && inputs.target != matrix.label
+        run: echo "skipped" && exit 0
       - uses: actions/checkout@v4
-      - name: Configure
-        run: cmake -B build/release -DCMAKE_BUILD_TYPE=Release -DSR_ACTIVE_DEV=OFF
+      - name: Configure (release + dev)
+        shell: bash
+        run: |
+          cmake -B build/release -DCMAKE_BUILD_TYPE=Release -DSR_ACTIVE_DEV=OFF
+          cmake -B build/dev     -DCMAKE_BUILD_TYPE=Release -DSR_ACTIVE_DEV=ON
       - name: Build
-        run: cmake --build build/release --config Release --parallel
+        shell: bash
+        run: |
+          cmake --build build/release --config Release --parallel
+          cmake --build build/dev --config Release --parallel --target SR_ACTIVE_VST3
       - name: DSP harness (stress / bypass / CPU)
         shell: bash
         run: |
           exe=$(find build/release -type f \( -name dsp_harness -o -name dsp_harness.exe \) | head -1)
           "$exe" stress && "$exe" bypass && "$exe" bench
-      - name: pluginval
+      - name: pluginval (release + dev)
         shell: bash
         run: |
           curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/${{ matrix.pv }}
           unzip -q pv.zip
-          ./${{ matrix.pvbin }} --strictness-level 10 --validate-in-process --skip-gui-tests \
-            "$(find build/release -name 'SR-ACTIVE.vst3' -type d | head -1)"
+          for b in release dev; do
+            ./${{ matrix.pvbin }} --strictness-level 10 --validate-in-process --skip-gui-tests \
+              "$(find build/$b -name 'SR-ACTIVE.vst3' -type d | head -1)"
+          done
       - name: auval (macOS)
         if: runner.os == 'macOS'
         run: |
@@ -36,9 +58,25 @@ jobs:
           cp -R "$(find build/release -name 'SR-ACTIVE.component' -type d | head -1)" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
           auval -v aufx SrAc Srau
+      - name: Package Windows check set
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir -p pkg/SR-ACTIVE-Windows-Check/release pkg/SR-ACTIVE-Windows-Check/dev
+          cp -R "$(find build/release -name 'SR-ACTIVE.vst3' -type d | head -1)" pkg/SR-ACTIVE-Windows-Check/release/
+          cp -R "$(find build/dev -name 'SR-ACTIVE.vst3' -type d | head -1)" pkg/SR-ACTIVE-Windows-Check/dev/
+          cp installer/WINDOWS_CHECK_JA.md docs/Manual_JA.md pkg/SR-ACTIVE-Windows-Check/
+          echo "commit ${GITHUB_SHA}" > pkg/SR-ACTIVE-Windows-Check/BUILD_INFO.txt
+          objdump -p "$(find pkg/SR-ACTIVE-Windows-Check/release -name '*.vst3' -type f | head -1)" | grep "DLL Name" >> pkg/SR-ACTIVE-Windows-Check/BUILD_INFO.txt || true
       - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
         with:
-          name: SR-ACTIVE-${{ runner.os }}
+          name: SR-ACTIVE-Windows-Check
+          path: pkg/
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with:
+          name: SR-ACTIVE-macOS
           path: |
             build/release/**/SR-ACTIVE.vst3
             build/release/**/SR-ACTIVE.component

@@ -1,6 +1,6 @@
 # SR-ACTIVE — Vintage Bass Preamp (SR-AUDIO 第0弾・無料)
 
-JUCE 8 / C++17。Windows VST3、macOS VST3・AU（Universal）、モノラル/ステレオ、0レイテンシー。
+JUCE 9.0.5（SR-ZONEと同じ固定版）/ C++17。Windows VST3、macOS VST3・AU（Universal）、モノラル/ステレオ、0レイテンシー。
 
 ## 状態
 試作段階（開発手順 1〜6 完了、7「試聴評価」待ち）。
@@ -22,7 +22,7 @@ cmake --build build/release --config Release
 # 開発版（版数表示 "v1.0.0" をクリックすると DEV パネル: Prototype A/B、MID深さ/Q、サチュレーション）
 cmake -B build/dev -DCMAKE_BUILD_TYPE=Release -DSR_ACTIVE_DEV=ON
 ```
-JUCE 8.0.4 は自動取得されます（`-DSR_JUCE_PATH=...` で既存のJUCEを指定可）。
+JUCE 9.0.5 は自動取得されます（`-DSR_JUCE_PATH=...` で既存のJUCEを指定可）。
 
 ## 計測・試聴用ツール（JUCE不要）
 ```bash
