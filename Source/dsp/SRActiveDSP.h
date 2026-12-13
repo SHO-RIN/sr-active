@@ -460,7 +460,7 @@ public:
     void process (float* const* channels, int numChannels, int numSamples) noexcept
     {
         numChannels = std::min (numChannels, maxChannels);
-        inPeak = outPeak = 0.0f;
+        inPeak = outPeak = ceilPeak = 0.0f;
 
         // Control-rate work (coefficient updates while BASS/TREBLE glide, denormal flush) runs on a
         // fixed grid of controlInterval samples counted continuously across blocks, so the output
@@ -508,20 +508,18 @@ public:
                     if (voicing.saturation && ! voicing.satBeforeTreble) y = sat[c].process (y);
                     y = y * vol;
                     if (! std::isfinite (y)) { y = 0.0; resetChannel (c); }   // wet-side guard, before any mixing
-                    if (wet > 0.0) outPeak = std::max (outPeak, (float) std::abs (y));   // CLIP LED: pre-ceiling
+                    if (wet > 0.0) ceilPeak = std::max (ceilPeak, (float) std::abs (y));   // OUT LED red: ceiling engaged
                     y = ceiling.process (y);
 
                     if (wet <= 0.0)
                     {
                         sample = raw;              // fully bypassed: the untouched input, bit-exact (any value)
-                        outPeak = std::max (outPeak, std::abs (raw));
+                        if (std::isfinite (raw)) outPeak = std::max (outPeak, std::abs (raw));
                         continue;
                     }
                     if (wet < 1.0)
-                    {
                         y = wet * y + (1.0 - wet) * x;   // crossfade uses the sanitised input
-                        outPeak = std::max (outPeak, (float) std::abs (y));
-                    }
+                    outPeak = std::max (outPeak, (float) std::abs (y));   // OUT LED level: final output
                     sample = (float) y;
                 }
             }
@@ -531,9 +529,12 @@ public:
     }
 
     float getLastInputPeak() const noexcept  { return inPeak; }
-    /** Peak used by the CLIP LED: the processed signal BEFORE the soft ceiling (so the LED still says
-        "this setting would clip"), or the output itself while (partly) bypassed. */
+    /** Peak of the final output (after the soft ceiling; the raw input while fully bypassed). */
     float getLastOutputPeak() const noexcept { return outPeak; }
+    /** Peak of the processed signal BEFORE the soft ceiling (0 while fully bypassed). Above
+        SoftCeiling::threshold() the ceiling was working: the OUT LED turns red. */
+    float getLastCeilingPeak() const noexcept { return ceilPeak; }
+    bool  ceilingEngaged() const noexcept { return ceilPeak > (float) SoftCeiling::threshold(); }
     int   getLatencySamples() const noexcept { return 0; }
 
 private:
@@ -595,7 +596,7 @@ private:
     Biquad filt[maxChannels][4];
     Saturator sat[maxChannels];
     SoftCeiling ceiling;
-    float inPeak = 0, outPeak = 0;
+    float inPeak = 0, outPeak = 0, ceilPeak = 0;
 };
 
 } // namespace sractive

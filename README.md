@@ -77,7 +77,7 @@ All rights reserved / 無断転用禁止。[LICENSE.md](LICENSE.md) を参照し
 Free bass preamp plug-in by SR-AUDIO (first release). Free forever: no license key, no account, no internet connection, no telemetry; commercial use is fine.
 Windows VST3, macOS VST3 / AU (Universal), mono / stereo, zero latency. JUCE 9.0.5 (pinned) / C++17.
 
-- **Controls:** VOLUME (-inf … +12 dB), BASS (±19.2 dB at 50 Hz), TREBLE (±20.8 dB at 6 kHz), BYPASS, IN level / CLIP LEDs, presets. A fixed internal cut around 500 Hz gives the vintage-active character.
+- **Controls:** VOLUME (-inf … +12 dB), BASS (±19.2 dB at 50 Hz), TREBLE (±20.8 dB at 6 kHz), BYPASS, IN / OUT level LEDs, presets. A fixed internal cut around 500 Hz gives the vintage-active character.
 - **Status:** sound finalised by the owner's listening tests. DAW testing, installers and distribution are in progress. Version: `VERSION` file.
 - **Not a clone:** an original design that uses published nominal figures of vintage onboard bass preamps as targets. It does not claim to reproduce any commercial product, and contains no third-party code, names or artwork.
 

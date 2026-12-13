@@ -234,7 +234,7 @@ EditorContent::EditorContent (SRActiveProcessor& p) : proc (p)
     addAndMakeVisible (bypassBtn);
 
     inLed.setTooltip ("Input level: green = signal (above -48 dBFS), yellow = hot (above -6 dBFS), red = input clip (0 dBFS). Works in BYPASS too.");
-    outLed.setTooltip ("Output clip (output reached 0 dBFS - lower VOLUME)");
+    outLed.setTooltip ("Output level: green = signal (above -48 dBFS), yellow = hot (above -6 dBFS), red = the output soft ceiling is working (above -1.5 dBFS before it) - lower VOLUME. In BYPASS it shows the dry output and never turns red.");
     addAndMakeVisible (inLed); addAndMakeVisible (outLed);
 
    #if SR_ACTIVE_DEV
@@ -341,11 +341,16 @@ void EditorContent::timerCallback()
     if (proc.inputClipped.exchange (false)) level = 3;
     static constexpr juce::uint32 holdMs[] = { 0, 150, 400, 1500 };
     if (level >= inShown || now >= inHoldUntil) { inShown = level; inHoldUntil = now + holdMs[level]; }
-    static const Colour inColours[] = { srui::colours::ledGreen, srui::colours::ledGreen, srui::colours::ledAmber, srui::colours::ledRed };
-    inLed.setState (inShown > 0, inColours[inShown]);
-    // CLIP LED = output reached 0 dBFS.
-    if (proc.outputClipped.exchange (false)) outClipUntil = now + 1500;
-    outLed.setLit (now < outClipUntil);
+    static const Colour ledColours[] = { srui::colours::ledGreen, srui::colours::ledGreen, srui::colours::ledAmber, srui::colours::ledRed };
+    inLed.setState (inShown > 0, ledColours[inShown]);
+    // OUT LED = final output level (after the soft ceiling), same thresholds and hold as IN.
+    // Red = the soft ceiling was working (processed signal above -1.5 dBFS before it): lower VOLUME.
+    // In BYPASS the dry output is shown; the ceiling is not in the signal then, so it never turns red.
+    const float outPk = proc.outputPeak.exchange (0.0f);
+    int outLevel = outPk >= 0.5012f ? 2 : (outPk >= 0.003981f ? 1 : 0);
+    if (proc.ceilingEngaged.exchange (false)) outLevel = 3;
+    if (outLevel >= outShown || now >= outHoldUntil) { outShown = outLevel; outHoldUntil = now + holdMs[outLevel]; }
+    outLed.setState (outShown > 0, ledColours[outShown]);
 }
 
 //==============================================================================
@@ -513,7 +518,7 @@ void EditorContent::paintBackground (Graphics& g)
         sd::spacedText (g, "LEVEL", srui::Fonts::displayFont (10.0f), { 108.0f, 531.0f, 60.0f, 18.0f }, 2.0f, sc::silver, Justification::left);
         g.setColour (sc::textDim); g.setFont (srui::Fonts::labelFont (10.0f));
         g.drawText ("IN", 66, 548, 18, 10, Justification::centred);
-        g.drawText ("CLIP", 82, 548, 26, 10, Justification::centred);
+        g.drawText ("OUT", 82, 548, 26, 10, Justification::centred);
         ColourGradient l1 (Colour (0x00808085), 150, 0, Colour (0xff808085), 214, 0, false);
         g.setGradientFill (l1); g.fillRect (150.0f, 540.0f, 64.0f, 1.0f);
         ColourGradient l2 (Colour (0xff808085), 386, 0, Colour (0x00808085), 450, 0, false);

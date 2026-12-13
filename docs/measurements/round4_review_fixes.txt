@@ -16,10 +16,11 @@ exit=0
 
 ## ceiling
 ceiling: T=0.8414 (-1.50 dBFS) C=0.98855 (-0.10 dBFS) | bit-exact below T: YES (0) | max out for |x|<=4: 0.988553 (-0.100 dBFS) | monotonic: YES | slope at T: 1.000000
-fs= 44100 hot input (+12 dB VOLUME, full boost): output max -0.1000 dBFS (<= -0.1), CLIP peak (pre-ceiling) +21.7 dBFS -> OK
-fs= 48000 hot input (+12 dB VOLUME, full boost): output max -0.1000 dBFS (<= -0.1), CLIP peak (pre-ceiling) +21.7 dBFS -> OK
-fs= 96000 hot input (+12 dB VOLUME, full boost): output max -0.1000 dBFS (<= -0.1), CLIP peak (pre-ceiling) +21.8 dBFS -> OK
-fs=192000 hot input (+12 dB VOLUME, full boost): output max -0.1000 dBFS (<= -0.1), CLIP peak (pre-ceiling) +21.8 dBFS -> OK
+fs= 44100 hot input (+12 dB VOLUME, full boost): output max -0.1000 dBFS (<= -0.1), pre-ceiling peak +21.7 dBFS (OUT LED red) -> OK
+fs= 48000 hot input (+12 dB VOLUME, full boost): output max -0.1000 dBFS (<= -0.1), pre-ceiling peak +21.7 dBFS (OUT LED red) -> OK
+fs= 96000 hot input (+12 dB VOLUME, full boost): output max -0.1000 dBFS (<= -0.1), pre-ceiling peak +21.8 dBFS (OUT LED red) -> OK
+fs=192000 hot input (+12 dB VOLUME, full boost): output max -0.1000 dBFS (<= -0.1), pre-ceiling peak +21.8 dBFS (OUT LED red) -> OK
+OUT LED: normal playing (-12 dBFS, knobs centre) red=no level -11.5 dBFS -> OK | bypassed +3.5 dBFS input: red=no, shown level 3.52 dBFS (input 3.52) -> OK
 ceiling: PASS
 exit=0
 

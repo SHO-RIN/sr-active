@@ -199,11 +199,29 @@ static int cmdCeiling()
         for (size_t i = 0; i < x.size(); ++i) x[i] = 0.9f * (float) std::sin (2 * kPi * 55.0 * (double) i / fs) + 0.3f * (float) std::sin (2 * kPi * 3000.0 * (double) i / fs);
         float* ch[1] = { x.data() }; e.process (ch, 1, (int) x.size());
         float mx = 0; for (auto v : x) mx = std::max (mx, std::abs (v));
-        const float clipPk = e.getLastOutputPeak();
-        const bool ok = mx <= (float) C && clipPk >= 1.0f;   // float rounding may land exactly on C
+        const float clipPk = e.getLastCeilingPeak(), outPk = e.getLastOutputPeak();
+        const bool ok = mx <= (float) C && clipPk >= 1.0f && e.ceilingEngaged() && std::abs (outPk - mx) < 1e-6f;   // float rounding may land exactly on C
         if (! ok) ++fails;
-        std::printf ("fs=%6.0f hot input (+12 dB VOLUME, full boost): output max %.4f dBFS (<= -0.1), CLIP peak (pre-ceiling) %+.1f dBFS -> %s\n",
+        std::printf ("fs=%6.0f hot input (+12 dB VOLUME, full boost): output max %.4f dBFS (<= -0.1), pre-ceiling peak %+.1f dBFS (OUT LED red) -> %s\n",
                      fs, 20 * std::log10 (mx), 20 * std::log10 (clipPk), ok ? "OK" : "CHECK");
+    }
+    // OUT LED inputs: normal playing never shows red; fully bypassed shows the dry level and never red
+    {
+        Engine e; e.prepare (48000.0);
+        std::vector<float> x (48000); for (size_t i = 0; i < x.size(); ++i) x[i] = 0.25f * (float) std::sin (2 * kPi * 55.0 * (double) i / 48000.0);
+        float* ch[1] = { x.data() }; e.process (ch, 1, (int) x.size());
+        const bool normalOk = ! e.ceilingEngaged() && e.getLastOutputPeak() > 0.003981f;
+        const float normalPk = e.getLastOutputPeak();
+        e.setBassDb (12); e.setTrebleDb (13); e.setVolumeDb (12); e.setBypassed (true);
+        std::vector<float> settle (4800, 0.0f); float* cs[1] = { settle.data() }; e.process (cs, 1, (int) settle.size());
+        std::vector<float> hot (4800); for (size_t i = 0; i < hot.size(); ++i) hot[i] = 1.5f * (float) std::sin (2 * kPi * 55.0 * (double) i / 48000.0);
+        float inMax = 0; for (auto v : hot) inMax = std::max (inMax, std::abs (v));
+        float* ch2[1] = { hot.data() }; e.process (ch2, 1, (int) hot.size());
+        const bool bypassOk = ! e.ceilingEngaged() && std::abs (e.getLastOutputPeak() - inMax) < 1e-6f;
+        if (! normalOk || ! bypassOk) ++fails;
+        std::printf ("OUT LED: normal playing (-12 dBFS, knobs centre) red=%s level %.1f dBFS -> %s | bypassed +3.5 dBFS input: red=%s, shown level %.2f dBFS (input %.2f) -> %s\n",
+                     normalOk ? "no" : "YES", 20 * std::log10 (normalPk + 1e-30f), normalOk ? "OK" : "CHECK",
+                     e.ceilingEngaged() ? "YES" : "no", 20 * std::log10 (e.getLastOutputPeak()), 20 * std::log10 (inMax), bypassOk ? "OK" : "CHECK");
     }
     std::printf ("ceiling: %s\n", fails ? "FAIL" : "PASS");
     return fails ? 1 : 0;

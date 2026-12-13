@@ -70,10 +70,14 @@ void SRActiveProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     engine.process (buffer.getArrayOfWritePointers(), juce::jmin (numIn, numOut), buffer.getNumSamples());
 
     const float inPk = engine.getLastInputPeak(), outPk = engine.getLastOutputPeak();
-    for (float cur = inputPeak.load (std::memory_order_relaxed);
-         inPk > cur && ! inputPeak.compare_exchange_weak (cur, inPk, std::memory_order_relaxed);) {}
+    auto raiseTo = [] (std::atomic<float>& a, float v)
+    {
+        for (float cur = a.load (std::memory_order_relaxed); v > cur && ! a.compare_exchange_weak (cur, v, std::memory_order_relaxed);) {}
+    };
+    raiseTo (inputPeak, inPk);
+    raiseTo (outputPeak, outPk);
     if (inPk  >= 1.0f) inputClipped.store (true, std::memory_order_relaxed);
-    if (outPk >= 1.0f) outputClipped.store (true, std::memory_order_relaxed);
+    if (engine.ceilingEngaged()) ceilingEngaged.store (true, std::memory_order_relaxed);
 }
 
 void SRActiveProcessor::reset()

@@ -41,10 +41,10 @@ public:
     juce::AudioProcessorValueTreeState apvts;
     sractive::PresetManager presets;
 
-    // Meters (audio thread -> UI). The audio thread raises inputPeak with a CAS max; the UI reads and
-    // clears it with exchange (0). Peak-hold is done by the UI.
-    std::atomic<float> inputPeak { 0.0f };
-    std::atomic<bool>  inputClipped { false }, outputClipped { false };
+    // Meters (audio thread -> UI). The audio thread raises the peaks with a CAS max and sets the flags;
+    // the UI reads and clears them with exchange. Peak-hold is done by the UI.
+    std::atomic<float> inputPeak { 0.0f }, outputPeak { 0.0f };   // outputPeak = final output (after the ceiling)
+    std::atomic<bool>  inputClipped { false }, ceilingEngaged { false };
 
 private:
     void pushParameters() noexcept;

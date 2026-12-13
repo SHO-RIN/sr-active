@@ -72,9 +72,10 @@ private:
     juce::Component comboPrevHotspot;
     BypassButton bypassBtn;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAtt;
-    Led inLed { srui::colours::ledGreen }, outLed { srui::colours::ledRed };
-    juce::uint32 inHoldUntil = 0, outClipUntil = 0;
-    int inShown = 0;   // 0 off, 1 signal (green), 2 hot (yellow), 3 clip (red)
+    Led inLed { srui::colours::ledGreen }, outLed { srui::colours::ledGreen };
+    juce::uint32 inHoldUntil = 0, outHoldUntil = 0;
+    int inShown = 0;    // 0 off, 1 signal (green), 2 hot (yellow), 3 clip (red)
+    int outShown = 0;   // 0 off, 1 signal (green), 2 hot (yellow), 3 soft ceiling working (red)
     juce::String shownPresetText;
     juce::Image backgroundCache;
     float backgroundCacheScale = 0;
