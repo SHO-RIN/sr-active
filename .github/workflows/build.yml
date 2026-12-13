@@ -4,7 +4,13 @@ name: build
 on:
   push:
     branches: ["**"]        # tags are handled by release.yml
-    paths-ignore: ["**/*.md", "docs/**", "LICENSE*", ".gitignore"]   # docs-only changes: no build
+    paths:                  # docs-only changes: no build. Patterns apply in order; the licence files are
+      - "**"                # re-included at the end because they are checked and shipped.
+      - "!**/*.md"
+      - "!docs/**"
+      - "!.gitignore"
+      - "LICENSE.md"
+      - "THIRD_PARTY_NOTICES.md"
   workflow_dispatch:
     inputs:
       target:
@@ -72,9 +78,21 @@ jobs:
       - name: DSP harness (stress / bypass / ceiling / buffer sizes / latency / CPU) + state/preset tests
         shell: bash
         run: |
+          # one command per line: the step shell runs with -e, so ANY failing test fails the step
           exe=$(find build/release -type f \( -name dsp_harness -o -name dsp_harness.exe \) | head -1)
-          "$exe" stress && "$exe" bypass && "$exe" ceiling && "$exe" blocksize && "$exe" latency && "$exe" bench && "$exe" cpu
-          t=$(find build/release -type f \( -name state_tests -o -name state_tests.exe \) | head -1); "$t"
+          "$exe" stress
+          "$exe" bypass
+          "$exe" ceiling
+          "$exe" gainramp
+          "$exe" blocksize
+          "$exe" latency
+          "$exe" bench
+          "$exe" cpu
+          t=$(find build/release -type f \( -name state_tests -o -name state_tests.exe \) | head -1)
+          "$t"
+      - name: Licence texts (incl. comparison with the fetched JUCE copies)
+        shell: bash
+        run: bash ci/check_licenses.sh
       - name: pluginval (release + dev)
         shell: bash
         run: |

@@ -183,6 +183,38 @@ static int cmdBypass()
     return fails ? 1 : 0;
 }
 
+// gainramp : GAIN automation. The total gain (input factor x compensation) must move monotonically from the old
+// to the new value (no overshoot), for jumps between -12 / 0 / +12 dB, and land exactly on 1.0 at 0 dB.
+static int cmdGainRamp()
+{
+    int fails = 0;
+    for (double fs : { 44100.0, 48000.0, 96000.0, 192000.0 })
+    for (auto [from, to] : { std::pair<double, double> { -12, 12 }, { 12, -12 }, { 0, 12 }, { 12, 0 }, { -12, 0 }, { 0, -12 } })
+    {
+        Engine e; e.setGainDb (from); e.prepare (fs);
+        const double g0 = e.getCurrentGainFactor(), g1 = std::pow (10.0, (1.0 - kGainCompensation) * to / 20.0);
+        e.setGainDb (to);
+        float x = 0.0f; float* ch[1] = { &x };
+        double prev = g0, lo = std::min (g0, g1), hi = std::max (g0, g1), worstOver = 0; bool mono = true;
+        for (int i = 0; i < (int) (0.2 * fs); ++i)
+        {
+            x = 0.0f; e.process (ch, 1, 1);
+            const double g = e.getCurrentGainFactor();
+            if ((to > from && g < prev - 1e-15) || (to < from && g > prev + 1e-15)) mono = false;
+            worstOver = std::max (worstOver, std::max (g / hi, lo / g));
+            prev = g;
+        }
+        const bool landed = to == 0.0 ? e.getCurrentGainFactor() == 1.0 : std::abs (e.getCurrentGainFactor() / g1 - 1.0) < 1e-9;
+        const double overDb = 20 * std::log10 (worstOver);
+        const bool ok = mono && overDb < 1e-9 && landed;
+        if (! ok) ++fails;
+        std::printf ("fs=%6.0f GAIN %+5.1f -> %+5.1f dB: total gain monotonic %s, overshoot %.2e dB, landed %s -> %s\n",
+                     fs, from, to, mono ? "YES" : "NO", overDb, landed ? "exactly" : "NO", ok ? "OK" : "CHECK");
+    }
+    std::printf ("gainramp: %s\n", fails ? "FAIL" : "PASS");
+    return fails ? 1 : 0;
+}
+
 // ceiling : output soft ceiling. Bit-exact below -1.5 dBFS, never above -0.1 dBFS, continuous and monotonic,
 // CLIP peak still reports the pre-ceiling level, and an engine driven 24 dB into it stays below the ceiling.
 static int cmdCeiling()
@@ -373,7 +405,7 @@ static int cmdCpu()
 
 int main (int argc, char** argv)
 {
-    if (argc < 2) { std::fprintf (stderr, "usage: fr|process|bench|stress|bypass|ceiling|blocksize|latency|cpu\n"); return 2; }
+    if (argc < 2) { std::fprintf (stderr, "usage: fr|process|bench|stress|bypass|ceiling|gainramp|blocksize|latency|cpu\n"); return 2; }
     std::string c = argv[1];
     if (c == "fr" && argc >= 5) return cmdFr (argc, argv);
     if (c == "process" && argc >= 6) return cmdProcess (argc, argv);
@@ -381,6 +413,7 @@ int main (int argc, char** argv)
     if (c == "stress") return cmdStress();
     if (c == "bypass") return cmdBypass();
     if (c == "ceiling") return cmdCeiling();
+    if (c == "gainramp") return cmdGainRamp();
     if (c == "blocksize") return cmdBlocksize();
     if (c == "latency") return cmdLatency();
     if (c == "cpu") return cmdCpu();

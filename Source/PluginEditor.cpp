@@ -192,10 +192,10 @@ EditorContent::EditorContent (SRActiveProcessor& p) : proc (p)
         k.setTooltip (tip);
         addAndMakeVisible (k);
     };
-    setupKnob (gain,   "GAIN  -12 … +12 dB into the preamp: more = denser, a little louder  (double-click: reset to 0 dB)");
-    setupKnob (bass,   "BASS  ±19.2 dB @ 50 Hz  (double-click: reset, drag + Ctrl/Cmd: fine)");
-    setupKnob (volume, "VOLUME  -inf … +12 dB  (double-click: reset to 0 dB)");
-    setupKnob (treble, "TREBLE  ±20.8 dB @ 6 kHz  (double-click: reset, drag + Ctrl/Cmd: fine)");
+    setupKnob (gain,   "GAIN  -12 ... +12 dB into the preamp: more = denser, a little louder  (double-click: reset to 0 dB)");
+    setupKnob (bass,   "BASS  +/-19.2 dB @ 50 Hz  (double-click: reset, drag + Ctrl/Cmd: fine)");
+    setupKnob (volume, "VOLUME  -inf ... +12 dB  (double-click: reset to 0 dB)");
+    setupKnob (treble, "TREBLE  +/-20.8 dB @ 6 kHz  (double-click: reset, drag + Ctrl/Cmd: fine)");
 
     using APVTS = AudioProcessorValueTreeState;
     gainAtt   = std::make_unique<APVTS::SliderAttachment> (s, sractive::params::gain.getParamID(), gain);

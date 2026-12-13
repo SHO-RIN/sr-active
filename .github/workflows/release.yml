@@ -3,7 +3,8 @@
 # GitHub Release. Nothing is published automatically: the owner reviews the draft and presses "Publish".
 # macOS assets are UNSIGNED zips; replace them with the signed + notarized pkg (made on a Mac) before publishing.
 # workflow_dispatch = dry run: same build/test/packaging, but nothing is uploaded and no release is created.
-# Workflow artifacts exist only on tag runs, only to hand the files to the draft, and are deleted right after.
+# Workflow artifacts exist only on tag pushes, only to hand the files to the draft, and a final always() job
+# deletes them whatever the outcome.
 name: release
 on:
   push:
@@ -63,8 +64,9 @@ jobs:
         shell: bash
         run: |
           exe=$(find build/release -type f -name dsp_harness.exe | head -1)
-          "$exe" latency && "$exe" blocksize && "$exe" stress && "$exe" bypass && "$exe" ceiling
-          t=$(find build/release -type f -name state_tests.exe | head -1); "$t"
+          for c in latency blocksize stress bypass ceiling gainramp; do "$exe" "$c"; done   # -e: any failure stops the step
+          t=$(find build/release -type f -name state_tests.exe | head -1)
+          "$t"
       - name: pluginval
         shell: bash
         run: |
@@ -90,7 +92,7 @@ jobs:
           Compress-Archive -Path stage\* -DestinationPath "out\$env:PRODUCT-$tag-Windows-VST3.zip"
           Get-ChildItem out | Format-Table Name, Length
       - uses: actions/upload-artifact@v4
-        if: github.ref_type == 'tag'      # dry runs keep nothing
+        if: github.event_name == 'push' && github.ref_type == 'tag'      # dry runs (even on a tag) keep nothing
         with: { name: windows, path: out/, retention-days: 1, if-no-files-found: error }
   macos:
     needs: leak-guard
@@ -110,8 +112,9 @@ jobs:
       - name: DSP tests (latency 0 / buffer sizes / stress / bypass) + state tests
         run: |
           exe=$(find build/release -type f -name dsp_harness -perm -u+x | head -1)
-          "$exe" latency && "$exe" blocksize && "$exe" stress && "$exe" bypass && "$exe" ceiling
-          t=$(find build/release -type f -name state_tests -perm -u+x | head -1); "$t"
+          for c in latency blocksize stress bypass ceiling gainramp; do "$exe" "$c"; done   # -e: any failure stops the step
+          t=$(find build/release -type f -name state_tests -perm -u+x | head -1)
+          "$t"
       - name: pluginval + auval
         run: |
           curl -fsSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
@@ -132,16 +135,15 @@ jobs:
           ditto -c -k stage "out/$PRODUCT-$tag-macOS-UNSIGNED.zip"
           ls -l out
       - uses: actions/upload-artifact@v4
-        if: github.ref_type == 'tag'      # dry runs keep nothing
+        if: github.event_name == 'push' && github.ref_type == 'tag'      # dry runs (even on a tag) keep nothing
         with: { name: macos, path: out/, retention-days: 1, if-no-files-found: error }
   draft-release:
-    if: github.ref_type == 'tag'          # dry runs (workflow_dispatch) stop before this
+    if: github.event_name == 'push' && github.ref_type == 'tag'   # a workflow_dispatch is always a dry run, even on a tag
     needs: [leak-guard, windows, macos]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
-      actions: write      # only to delete this run's hand-over artifacts once they are on the draft
     steps:
       - uses: actions/download-artifact@v4
         with: { name: windows, path: out/windows }
@@ -163,7 +165,17 @@ jobs:
             gh release create "$tag" "${files[@]}" --repo "$REPO" --draft --verify-tag \
               --title "$PRODUCT $tag" --notes "Draft. Windows: unsigned installer + VST3 zip. Mac: replace the UNSIGNED zip with the signed/notarized pkg before publishing."
           fi
-      - name: Delete the hand-over artifacts (the files now live only on the draft release)
+  cleanup-artifacts:
+    # Runs after everything else, whatever happened (one OS failed, the draft failed, the run was cancelled):
+    # the hand-over artifacts never outlive the run.
+    if: always() && github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [windows, macos, draft-release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete this run's artifacts (the files live only on the draft release)
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}

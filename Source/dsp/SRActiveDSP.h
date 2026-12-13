@@ -418,7 +418,6 @@ public:
         trebleS.setRampLength ((int) (0.040 * fs), controlInterval);
         volumeS.setRampLength ((int) (0.030 * fs));
         gainS.setRampLength ((int) (0.030 * fs));
-        compS.setRampLength ((int) (0.030 * fs));
         bypassS.setRampLength ((int) (0.020 * fs));
         for (auto& s : sat) { s.prepare (fs); s.setDrive (voicing.driveDb); }
         reset();
@@ -430,7 +429,7 @@ public:
     {
         bassS.snap (bassTarget); trebleS.snap (trebleTarget);
         volumeS.snap (volumeGainTarget); bypassS.snap (bypassTarget);
-        gainS.snap (gainLinTarget); compS.snap (compLinTarget);
+        gainS.snap (gainDbTarget); updateGainFactors();
         samplesToNextControl = 0;
         coefRampLeft = 0;
         updateCoefficients();
@@ -450,11 +449,13 @@ public:
         -gainCompensation x GAIN dB after the saturator (exactly 1.0 at 0 dB: bit-identical to no GAIN). */
     void setGainDb (double v) noexcept
     {
-        gainLinTarget = std::abs (v) < 1.0e-9 ? 1.0 : dbToGain (v);
-        compLinTarget = std::abs (v) < 1.0e-9 ? 1.0 : dbToGain (-gainCompensation * v);
-        gainS.setTarget (gainLinTarget); compS.setTarget (compLinTarget);
+        gainDbTarget = std::abs (v) < 1.0e-9 ? 0.0 : v;
+        gainS.setTarget (gainDbTarget);
     }
-    void setGainCompensation (double k) noexcept { gainCompensation = k; }   // harness / measurement only
+    /** Current (smoothed) GAIN in dB and the two factors derived from it (test access). */
+    double getCurrentGainDb() const noexcept { return gainS.current; }
+    double getCurrentGainFactor() const noexcept { return gainIn * gainComp; }
+    void setGainCompensation (double k) noexcept { gainCompensation = k; updateGainFactors(); }   // harness / measurement only
     void setBypassed (bool b) noexcept      { bypassTarget = b ? 1.0 : 0.0; bypassS.setTarget (bypassTarget); }
     void setVoicing (const Voicing& v) noexcept
     {
@@ -499,8 +500,9 @@ public:
             for (int i = 0; i < n; ++i)
             {
                 if (coefRampLeft > 0) stepCoefficientRamp();
-                volumeS.skip (1); bypassS.skip (1); gainS.skip (1); compS.skip (1);
-                const double vol = volumeS.current, gin = gainS.current, comp = compS.current;
+                volumeS.skip (1); bypassS.skip (1);
+                if (gainS.isSmoothing()) { gainS.skip (1); updateGainFactors(); }
+                const double vol = volumeS.current, gin = gainIn, comp = gainComp;
                 const double wet = 1.0 - bypassS.current;   // equal-gain crossfade (paths are phase-coherent at LF)
 
                 for (int c = 0; c < numChannels; ++c)
@@ -554,6 +556,17 @@ public:
     int   getLatencySamples() const noexcept { return 0; }
 
 private:
+    /** GAIN is smoothed as ONE value in dB; the input factor and the compensation are both derived from
+        it, so the total gain (1 - k) * GAIN dB moves monotonically (no overshoot while it glides).
+        At exactly 0 dB both factors are exactly 1.0 (bit-identical to no GAIN). */
+    void updateGainFactors() noexcept
+    {
+        const double g = gainS.current;
+        if (! (std::abs (g) > 0.0)) { gainIn = gainComp = 1.0; return; }   // exactly 0 dB (the smoother snaps to it)
+        gainIn   = dbToGain (g);
+        gainComp = dbToGain (-gainCompensation * g);
+    }
+
     void resetChannel (int c) noexcept { for (auto& f : filt[c]) f.reset(); sat[c].reset(); }
 
     /** Linear per-sample interpolation from the current to the newly designed coefficients over one
@@ -608,8 +621,8 @@ private:
     bool coeffDirty = true;
     int samplesToNextControl = 0;
     double bassTarget = 0, trebleTarget = 0, volumeGainTarget = 1, bypassTarget = 0;
-    double gainLinTarget = 1, compLinTarget = 1, gainCompensation = kGainCompensation;
-    Smoother bassS, trebleS, volumeS, bypassS, gainS, compS;
+    double gainDbTarget = 0, gainIn = 1, gainComp = 1, gainCompensation = kGainCompensation;
+    Smoother bassS, trebleS, volumeS, bypassS, gainS;
     Biquad filt[maxChannels][4];
     Saturator sat[maxChannels];
     SoftCeiling ceiling;

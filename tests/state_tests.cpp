@@ -125,7 +125,7 @@ int main()
             }
             check (finite, "prepareToPlay (" + juce::String (fs) + " Hz) + reset(): output finite");
         }
-        check (std::abs (p->getTailLengthSeconds() - 0.25) < 1e-9, "tail length 0.25 s");
+        check (std::abs (p->getTailLengthSeconds() - 0.55) < 1e-9, "tail length 0.55 s");
     }
 
     // 5. parameter text

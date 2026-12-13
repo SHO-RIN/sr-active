@@ -25,7 +25,7 @@ public:
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
-    double getTailLengthSeconds() const override { return 0.25; }   // ring-out of the 5 Hz subsonic filter and the shelves (the 2 Hz DC blocker only carries the tiny saturation DC)
+    double getTailLengthSeconds() const override { return 0.55; }   // the 2 Hz DC blocker needs about 0.55 s to ring out to -60 dB
 
     int getNumPrograms() override;
     int getCurrentProgram() override;

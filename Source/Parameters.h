@@ -9,7 +9,9 @@ inline const juce::ParameterID volume { "volume", 1 };
 inline const juce::ParameterID bass   { "bass",   1 };
 inline const juce::ParameterID treble { "treble", 1 };
 inline const juce::ParameterID bypass { "bypass", 1 };
-inline const juce::ParameterID gain   { "gain",   1 };   // input GAIN (added 2026-12-13; absent in older states -> 0 dB)
+// GAIN was added later. Version hint 2 matters: the AUv2 wrapper orders parameters by (version hint, ID hash),
+// so hint 2 puts GAIN after the original four and their AU indices stay the same. Absent in older states -> 0 dB.
+inline const juce::ParameterID gain   { "gain",   2 };
 
 #if SR_ACTIVE_DEV
 // Developer-only voicing parameters (not present in release builds).
