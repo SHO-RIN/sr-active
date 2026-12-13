@@ -35,7 +35,7 @@
 | # | 項目 | 担当 | 印 | 状態 |
 |---|---|---|---|---|
 | C1 | `VERSION` が 1.0.0 であることを確認する | cloud | | 1.0.0 |
-| C2 | Apple Developer Program の契約（Developer ID の証明書と公証に必要。年会費あり）。SR-ZONE で使っているアカウントがあれば、それを使う | オーナー | 🔒💴 | 確認待ち |
+| C2 | Apple Developer Program の契約（Developer ID の証明書と公証に必要） | オーナー | | **契約済み**（2026-12-13 にオーナーが確認）。Mac に Developer ID Application / Developer ID Installer の証明書と、notarytool のプロファイルがあるかは C3 で確認する |
 | C3 | Mac 実機で `installer/macos/build_pkg.sh 1.0.0` を実行し、署名・公証・staple を行う。`spctl -a -vv -t install` と `stapler validate` で確認する | Mac | | 未着手 |
 | C4 | Windows のコード署名は v1.0.0 では行わない（証明書が有料のため）。SmartScreen の案内を販売ページと README に載せる（`SMARTSCREEN_GUIDE_JA_EN.md`）。署名するかどうかは今後オーナーが判断する | オーナー | 🔒💴 | 案内文の下書きあり |
 | C5 | 配布ファイルの SHA-256 を記録し、リリースノートに載せる | cloud / Windows | | 未着手 |
