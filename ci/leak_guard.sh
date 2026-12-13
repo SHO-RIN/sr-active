@@ -12,6 +12,22 @@ FORBIDDEN_FILES='(^|/)(Licensing[.](cpp|h)|[^/]*[.](p12|pem|key|mobileprovision)
 SELF='leak_guard.sh'
 fail=0
 
+# 上流のライセンス文書（例: 著作権表示に作者のメールアドレスがある MIT ライセンス）は、文言を変えられない。
+# licenses/JUCE_SOURCES.txt（1 行に「licenses/ 内のファイル名 <空白> JUCE 内のパス」）に載っているファイルだけを、
+# 中身のスキャンから外す。これらは ci/check_licenses.sh が、取得した JUCE の原本と 1 バイトずつ一致することを確かめている。
+#  - ディレクトリ全体は外さない（licenses/ に別のファイルを置けば、今までどおりスキャンされる）
+#  - ファイル名のチェック（.p12 など）は外さない
+#  - 履歴では、パスではなく中身で判定する: 今の HEAD のその文書と同じ blob だけを外す（過去の別の中身はスキャンする）
+UPSTREAM_LIST='licenses/JUCE_SOURCES.txt'
+EXCLUDE=(); ALLOWED_BLOBS=''
+if [ -f "$UPSTREAM_LIST" ]; then
+  while read -r dst _; do
+    case "$dst" in ''|*/*|.*) continue ;; esac            # ファイル名だけを受け付ける（パスや隠しファイルは無視）
+    EXCLUDE+=(":!licenses/$dst")
+    b=$(git rev-parse -q --verify "HEAD:licenses/$dst" 2>/dev/null) && ALLOWED_BLOBS="$ALLOWED_BLOBS $b"
+  done < "$UPSTREAM_LIST"
+fi
+
 check_names() {  # 引数のファイル（NUL 区切りのファイル名）を調べる。親シェルで呼ぶので fail が残る
   local hits; hits=$(tr '\0' '\n' < "$1" | grep -E -i "$FORBIDDEN_FILES" | sort -u)
   [ -n "$hits" ] && { echo "NG: 公開してはいけないファイル名:"; echo "$hits"; fail=1; }
@@ -22,7 +38,7 @@ TMP=$(mktemp); trap 'rm -f "$TMP"' EXIT
 echo "== 今のファイル"
 git ls-files -z > "$TMP" || { echo "ERROR: ls-files 失敗"; exit 2; }
 check_names "$TMP"
-hits=$(git grep -l -I -E "$PATTERNS" -- . ":!ci/$SELF" ":!tools/$SELF" 2>/dev/null); rc=$?
+hits=$(git grep -l -I -E "$PATTERNS" -- . ":!ci/$SELF" ":!tools/$SELF" "${EXCLUDE[@]}" 2>/dev/null); rc=$?
 [ $rc -gt 1 ] && { echo "ERROR: git grep 失敗"; exit 2; }
 [ -n "$hits" ] && { echo "NG: 秘密・非公開の文字列を含むファイル:"; echo "$hits"; fail=1; }
 
@@ -38,6 +54,7 @@ if [ "${1:-}" = "--history" ]; then
     [ -z "$path" ] && continue
     [ "$path" = "ci/$SELF" ] || [ "$path" = "tools/$SELF" ] && continue
     [ "$(git cat-file -t "$sha")" = blob ] || continue
+    case " $ALLOWED_BLOBS " in *" $sha "*) continue ;; esac   # 今の上流ライセンス文書と同じ中身
     if git cat-file -p "$sha" | LC_ALL=C grep -q -I -E "$PATTERNS"; then
       echo "NG: 履歴の中のファイル: $path（blob ${sha:0:10}）"; fail=1
     fi
