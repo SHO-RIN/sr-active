@@ -5,6 +5,7 @@
 //     the range is clamped to the PARAMETER's range (not a fixed +-12/13)
 //  4. prepareToPlay with 0 / NaN sample rate, reset(), and processing stay finite
 //  5. host-facing parameter text never repeats the unit ("dB dB")
+//  6. GAIN: round trip, a state saved before GAIN existed loads GAIN 0 dB, old preset files load GAIN 0 dB
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
 #include <cmath>
@@ -138,6 +139,45 @@ int main()
             std::printf ("      %-14s \"%s\"\n", prm->getName (32).toRawUTF8(), shown.toRawUTF8());
         }
         check (ok, "no parameter is shown with a doubled unit");
+    }
+
+    // 6. GAIN
+    {
+        setValue (*p, params::gain, 7.3f);
+        juce::MemoryBlock mb; p->getStateInformation (mb);
+        auto q = make(); q->setStateInformation (mb.getData(), (int) mb.getSize());
+        check (near (value (*q, params::gain), 7.3f), "GAIN round trip (+7.3 dB)");
+
+        auto xml = juce::AudioProcessor::getXmlFromBinary (mb.getData(), (int) mb.getSize());
+        for (auto* c : xml->getChildIterator())
+            if (c->getStringAttribute ("id") == "gain") { xml->removeChildElement (c, true); break; }
+        xml->removeAttribute ("stateVersion");
+        juce::MemoryBlock old; juce::AudioProcessor::copyXmlToBinary (*xml, old);
+        auto r = make(); setValue (*r, params::gain, -5.0f);   // instance had another GAIN before the load
+        r->setStateInformation (old.getData(), (int) old.getSize());
+        check (near (value (*r, params::gain), 0.0f, 0.001f) && near (value (*r, params::bass), value (*p, params::bass)),
+               "state without GAIN (saved before it existed) loads GAIN 0 dB, other values kept");
+
+        const juce::String name = "zz gain test " + juce::String (juce::Time::currentTimeMillis());
+        auto f = PresetManager::getUserPresetFolder().getChildFile (name + ".srpreset");
+        f.getParentDirectory().createDirectory();
+        f.replaceWithText ("<?xml version=\"1.0\"?>\n<SRActivePreset name=\"" + name + "\" volume=\"-1\" bass=\"2\" treble=\"3\"/>\n");
+        setValue (*r, params::gain, 9.0f);
+        r->presets.refreshUserPresets();
+        r->presets.loadByIndex (r->presets.getAllPresetNames().indexOf (name));
+        check (near (value (*r, params::gain), 0.0f, 0.001f) && near (value (*r, params::bass), 2.0f), "old preset file without GAIN loads GAIN 0 dB");
+        f.deleteFile();
+
+        setValue (*r, params::gain, 4.5f);
+        const bool saved = r->presets.saveUserPreset (name);
+        setValue (*r, params::gain, 0.0f);
+        r->presets.refreshUserPresets();
+        r->presets.loadByIndex (r->presets.getAllPresetNames().indexOf (name));
+        check (saved && near (value (*r, params::gain), 4.5f), "user preset stores GAIN (+4.5 dB)");
+        PresetManager::getUserPresetFolder().getChildFile (name + ".srpreset").deleteFile();
+
+        r->presets.loadFactoryPreset (0);
+        check (near (value (*r, params::gain), 0.0f, 0.001f), "factory presets set GAIN 0 dB");
     }
 
     std::printf ("state_tests: %s (%d failures)\n", failures ? "FAIL" : "PASS", failures);

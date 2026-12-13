@@ -400,6 +400,9 @@ struct ToneSections
 
 //==============================================================================
 /** The complete SR-ACTIVE processing engine (up to 2 channels). Zero latency. */
+/** Share of the input GAIN taken back at the output (0 = none, 1 = level-neutral). See DSP_Design §14. */
+inline constexpr double kGainCompensation = 0.5;
+
 class Engine
 {
 public:
@@ -414,6 +417,8 @@ public:
         bassS.setRampLength ((int) (0.040 * fs), controlInterval);
         trebleS.setRampLength ((int) (0.040 * fs), controlInterval);
         volumeS.setRampLength ((int) (0.030 * fs));
+        gainS.setRampLength ((int) (0.030 * fs));
+        compS.setRampLength ((int) (0.030 * fs));
         bypassS.setRampLength ((int) (0.020 * fs));
         for (auto& s : sat) { s.prepare (fs); s.setDrive (voicing.driveDb); }
         reset();
@@ -425,6 +430,7 @@ public:
     {
         bassS.snap (bassTarget); trebleS.snap (trebleTarget);
         volumeS.snap (volumeGainTarget); bypassS.snap (bypassTarget);
+        gainS.snap (gainLinTarget); compS.snap (compLinTarget);
         samplesToNextControl = 0;
         coefRampLeft = 0;
         updateCoefficients();
@@ -440,6 +446,15 @@ public:
     void setBassDb (double v) noexcept      { bassTarget = v; bassS.setTarget (v); }
     void setTrebleDb (double v) noexcept    { trebleTarget = v; trebleS.setTarget (v); }
     void setVolumeDb (double v) noexcept    { volumeGainTarget = v <= -99.0 ? 0.0 : dbToGain (v); volumeS.setTarget (volumeGainTarget); }
+    /** Input GAIN (dB) in front of the whole processed path. The output is compensated by
+        -gainCompensation x GAIN dB after the saturator (exactly 1.0 at 0 dB: bit-identical to no GAIN). */
+    void setGainDb (double v) noexcept
+    {
+        gainLinTarget = std::abs (v) < 1.0e-9 ? 1.0 : dbToGain (v);
+        compLinTarget = std::abs (v) < 1.0e-9 ? 1.0 : dbToGain (-gainCompensation * v);
+        gainS.setTarget (gainLinTarget); compS.setTarget (compLinTarget);
+    }
+    void setGainCompensation (double k) noexcept { gainCompensation = k; }   // harness / measurement only
     void setBypassed (bool b) noexcept      { bypassTarget = b ? 1.0 : 0.0; bypassS.setTarget (bypassTarget); }
     void setVoicing (const Voicing& v) noexcept
     {
@@ -484,8 +499,8 @@ public:
             for (int i = 0; i < n; ++i)
             {
                 if (coefRampLeft > 0) stepCoefficientRamp();
-                volumeS.skip (1); bypassS.skip (1);
-                const double vol = volumeS.current;
+                volumeS.skip (1); bypassS.skip (1); gainS.skip (1); compS.skip (1);
+                const double vol = volumeS.current, gin = gainS.current, comp = compS.current;
                 const double wet = 1.0 - bypassS.current;   // equal-gain crossfade (paths are phase-coherent at LF)
 
                 for (int c = 0; c < numChannels; ++c)
@@ -500,13 +515,14 @@ public:
                     // The processing path keeps running while bypassed (filter / saturator states stay
                     // current), so leaving BYPASS has no stale-state transient.
                     auto* f = filt[c];
-                    double y = f[0].process (x);   // subsonic
+                    double y = f[0].process (x * gin);   // input GAIN, then subsonic
                     y = f[1].process (y);          // bass
                     y = f[2].process (y);          // mid
                     if (voicing.saturation && voicing.satBeforeTreble) y = sat[c].process (y);
                     y = f[3].process (y);          // treble
                     if (voicing.saturation && ! voicing.satBeforeTreble) y = sat[c].process (y);
                     y = y * vol;
+                    y = y * comp;                  // GAIN loudness compensation (1.0 at GAIN 0 dB)
                     if (! std::isfinite (y)) { y = 0.0; resetChannel (c); }   // wet-side guard, before any mixing
                     if (wet > 0.0) ceilPeak = std::max (ceilPeak, (float) std::abs (y));   // OUT LED red: ceiling engaged
                     y = ceiling.process (y);
@@ -592,7 +608,8 @@ private:
     bool coeffDirty = true;
     int samplesToNextControl = 0;
     double bassTarget = 0, trebleTarget = 0, volumeGainTarget = 1, bypassTarget = 0;
-    Smoother bassS, trebleS, volumeS, bypassS;
+    double gainLinTarget = 1, compLinTarget = 1, gainCompensation = kGainCompensation;
+    Smoother bassS, trebleS, volumeS, bypassS, gainS, compS;
     Biquad filt[maxChannels][4];
     Saturator sat[maxChannels];
     SoftCeiling ceiling;

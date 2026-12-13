@@ -1,0 +1,71 @@
+# GAIN: loudness vs GAIN, without (k=0) and with half compensation (k=0.5, product). Synthetic test basses (tools/synth_bass.py), BS.1770 K-weighted, ungated, mean of 6; C4; knob values nominal (BASS/TREBLE shown = x1.6).
+# 'crest' = peak/RMS of the k=0 output (lower = denser). 'ceiling-hit' = samples above -1.5 dBFS (k=0).
+
+== DI peak -9 dBFS (synthetic basses, mean of 6) ==
+-- knobs centre
+ GAIN   loud(k=0)  loud(k=.5)  crest(k=0)  peak(k=0)  ceiling-hit samples(k=0)
+  -12    -38.13     -32.13     16.38     -21.52    0
+   -6    -32.14     -29.14     16.29     -15.68    0
+   -3    -29.15     -27.65     16.13     -12.92    0
+   +0    -26.18     -26.18     15.80     -10.18    0
+   +3    -23.23     -24.73     15.25      -7.60    0
+   +6    -20.36     -23.36     14.55      -5.43    0
+   +9    -17.59     -22.09     13.59      -3.86    0
+  +12    -15.01     -21.01     12.18      -2.92    0
+-- Vintage Warm
+ GAIN   loud(k=0)  loud(k=.5)  crest(k=0)  peak(k=0)  ceiling-hit samples(k=0)
+  -12    -38.09     -32.09     15.54     -20.69    0
+   -6    -32.10     -29.10     15.42     -14.76    0
+   -3    -29.11     -27.61     15.24     -11.88    0
+   +0    -26.15     -26.15     14.86      -9.15    0
+   +3    -23.24     -24.74     14.24      -6.71    0
+   +6    -20.42     -23.42     13.50      -4.76    0
+   +9    -17.75     -22.25     12.48      -3.45    0
+  +12    -15.31     -21.31     11.22      -2.72    0
+-- Modern Slap
+ GAIN   loud(k=0)  loud(k=.5)  crest(k=0)  peak(k=0)  ceiling-hit samples(k=0)
+  -12    -31.87     -25.87     16.40     -12.56    0
+   -6    -25.88     -22.88     16.25      -6.74    0
+   -3    -22.91     -21.41     16.02      -4.01    0
+   +0    -19.97     -19.97     15.55      -1.59    0
+   +3    -17.10     -18.60     14.76      -0.27    13
+   +6    -14.34     -17.34     13.39      -0.10    699
+   +9    -11.79     -16.27     11.63      -0.10    6520
+  +12     -9.53     -15.45      9.80      -0.10    26611
+
+== DI peak -18 dBFS (synthetic basses, mean of 6) ==
+-- knobs centre
+ GAIN   loud(k=0)  loud(k=.5)  crest(k=0)  peak(k=0)  ceiling-hit samples(k=0)
+  -12    -47.13     -41.13     16.40     -30.49    0
+   -6    -41.13     -38.13     16.40     -24.50    0
+   -3    -38.13     -36.63     16.38     -21.52    0
+   +0    -35.14     -35.14     16.36     -18.57    0
+   +3    -32.14     -33.64     16.29     -15.68    0
+   +6    -29.15     -32.15     16.13     -12.92    0
+   +9    -26.18     -30.68     15.80     -10.18    0
+  +12    -23.23     -29.23     15.25      -7.60    0
+-- Vintage Warm
+ GAIN   loud(k=0)  loud(k=.5)  crest(k=0)  peak(k=0)  ceiling-hit samples(k=0)
+  -12    -47.08     -41.08     15.56     -29.67    0
+   -6    -41.08     -38.08     15.55     -23.68    0
+   -3    -38.09     -36.59     15.54     -20.69    0
+   +0    -35.09     -35.09     15.50     -17.71    0
+   +3    -32.10     -33.60     15.42     -14.76    0
+   +6    -29.11     -32.11     15.24     -11.88    0
+   +9    -26.15     -30.65     14.86      -9.15    0
+  +12    -23.24     -29.24     14.24      -6.71    0
+-- Modern Slap
+ GAIN   loud(k=0)  loud(k=.5)  crest(k=0)  peak(k=0)  ceiling-hit samples(k=0)
+  -12    -40.86     -34.86     16.43     -21.53    0
+   -6    -34.87     -31.87     16.41     -15.54    0
+   -3    -31.87     -30.37     16.40     -12.56    0
+   +0    -28.87     -28.87     16.35      -9.61    0
+   +3    -25.88     -27.38     16.25      -6.74    0
+   +6    -22.91     -25.91     16.02      -4.01    0
+   +9    -19.97     -24.47     15.55      -1.59    0
+  +12    -17.10     -23.10     14.76      -0.27    13
+
+== ceiling-hit samples, Modern Slap (BASS +8 / TREBLE +10 shown), DI peak -9 dBFS, sum over 6 basses ==
+ GAIN +6 : k=0 699, k=0.5 7
+ GAIN +12: k=0 26611, k=0.5 32
+== GAIN 0 dB vs the engine before GAIN (63d6a68 audio): 24/24 renders (6 basses x 4 knob settings) bit-identical ==

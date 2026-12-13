@@ -13,6 +13,7 @@ SRActiveProcessor::SRActiveProcessor()
     volumeP = apvts.getRawParameterValue (params::volume.getParamID());
     bassP   = apvts.getRawParameterValue (params::bass.getParamID());
     trebleP = apvts.getRawParameterValue (params::treble.getParamID());
+    gainP   = apvts.getRawParameterValue (params::gain.getParamID());
     bypassP = apvts.getRawParameterValue (params::bypass.getParamID());
     bypassParam = apvts.getParameter (params::bypass.getParamID());
    #if SR_ACTIVE_DEV
@@ -48,6 +49,7 @@ void SRActiveProcessor::pushParameters() noexcept
     engine.setVoicing (v);
     engine.setBassDb (bassP->load() / knobDiv);
     engine.setTrebleDb (trebleP->load() / knobDiv);
+    engine.setGainDb (gainP->load());
     engine.setVolumeDb (volumeP->load());
     engine.setBypassed (bypassP->load() > 0.5f);
 }
@@ -122,6 +124,17 @@ void SRActiveProcessor::setStateInformation (const void* data, int size)
                     if (! (std::abs (safe - v) <= 0.0)) child.setProperty ("value", safe, nullptr);   // also true for NaN
                 }
             }
+            // Parameters missing from the state (e.g. GAIN in states saved before it existed) start at
+            // their default, not at whatever this instance had before.
+            for (auto* prm : getParameters())
+                if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (prm))
+                    if (! tree.getChildWithProperty ("id", ranged->getParameterID()).isValid())
+                    {
+                        juce::ValueTree child ("PARAM");
+                        child.setProperty ("id", ranged->getParameterID(), nullptr);
+                        child.setProperty ("value", ranged->convertFrom0to1 (ranged->getDefaultValue()), nullptr);
+                        tree.appendChild (child, nullptr);
+                    }
             if ((int) tree.getProperty ("stateVersion", 0) > stateVersion)
             {
                 DBG ("SR-ACTIVE: state saved by a newer version; unknown values are ignored");

@@ -8,10 +8,13 @@ static constexpr float kStartAngle = -MathConstants<float>::pi * 0.75f;
 static constexpr float kEndAngle   =  MathConstants<float>::pi * 0.75f;
 
 // Layout (design coordinates, 600 x 656)
-static const Point<float> bassC   { 123.0f, 362.0f };
-static const Point<float> volumeC { 300.0f, 360.0f };
-static const Point<float> trebleC { 477.0f, 362.0f };
-static constexpr float knobR = 54.0f, volR = 60.0f;
+// Control section: four equal columns (36 ... 564) in the order GAIN | BASS | VOLUME | TREBLE.
+// GAIN was added to the left of the original three; VOLUME keeps the larger knob.
+static const Point<float> gainC   { 102.0f, 362.0f };
+static const Point<float> bassC   { 234.0f, 362.0f };
+static const Point<float> volumeC { 366.0f, 360.0f };
+static const Point<float> trebleC { 498.0f, 362.0f };
+static constexpr float knobR = 44.0f, volR = 49.0f;
 
 //==============================================================================
 ValueBox::ValueBox (RangedAudioParameter& p, std::function<String (float)> fmt) : param (p), format (std::move (fmt))
@@ -189,25 +192,29 @@ EditorContent::EditorContent (SRActiveProcessor& p) : proc (p)
         k.setTooltip (tip);
         addAndMakeVisible (k);
     };
-    setupKnob (bass,   "BASS  ±12 dB @ 50 Hz  (double-click: reset, drag + Ctrl/Cmd: fine)");
+    setupKnob (gain,   "GAIN  -12 … +12 dB into the preamp: more = denser, a little louder  (double-click: reset to 0 dB)");
+    setupKnob (bass,   "BASS  ±19.2 dB @ 50 Hz  (double-click: reset, drag + Ctrl/Cmd: fine)");
     setupKnob (volume, "VOLUME  -inf … +12 dB  (double-click: reset to 0 dB)");
-    setupKnob (treble, "TREBLE  ±13 dB @ 6 kHz  (double-click: reset, drag + Ctrl/Cmd: fine)");
+    setupKnob (treble, "TREBLE  ±20.8 dB @ 6 kHz  (double-click: reset, drag + Ctrl/Cmd: fine)");
 
     using APVTS = AudioProcessorValueTreeState;
+    gainAtt   = std::make_unique<APVTS::SliderAttachment> (s, sractive::params::gain.getParamID(), gain);
     bassAtt   = std::make_unique<APVTS::SliderAttachment> (s, sractive::params::bass.getParamID(), bass);
     volumeAtt = std::make_unique<APVTS::SliderAttachment> (s, sractive::params::volume.getParamID(), volume);
     trebleAtt = std::make_unique<APVTS::SliderAttachment> (s, sractive::params::treble.getParamID(), treble);
+    gain.setDoubleClickReturnValue (true, 0.0);
     bass.setDoubleClickReturnValue (true, 0.0);
     treble.setDoubleClickReturnValue (true, 0.0);
     volume.setDoubleClickReturnValue (true, 0.0);
     // Fine adjustment: Ctrl / Cmd drag (JUCE velocity-mode modifier)
-    for (auto* k : { &bass, &volume, &treble })
+    for (auto* k : { &gain, &bass, &volume, &treble })
         k->setVelocityModeParameters (0.4, 1, 0.0, true, ModifierKeys::ctrlAltCommandModifiers);
 
+    gainBox   = std::make_unique<ValueBox> (*s.getParameter (sractive::params::gain.getParamID()),   [] (float v) { return sractive::params::gainToText (v); });
     bassBox   = std::make_unique<ValueBox> (*s.getParameter (sractive::params::bass.getParamID()),   [] (float v) { return sractive::params::gainToText (v); });
     volumeBox = std::make_unique<ValueBox> (*s.getParameter (sractive::params::volume.getParamID()), [] (float v) { return sractive::params::volumeToText (v); });
     trebleBox = std::make_unique<ValueBox> (*s.getParameter (sractive::params::treble.getParamID()), [] (float v) { return sractive::params::gainToText (v); });
-    for (auto* b : { bassBox.get(), volumeBox.get(), trebleBox.get() }) addAndMakeVisible (*b);
+    for (auto* b : { gainBox.get(), bassBox.get(), volumeBox.get(), trebleBox.get() }) addAndMakeVisible (*b);
 
     presetBox.setTooltip ("Factory and user presets");
     presetBox.onChange = [this]
@@ -252,9 +259,11 @@ EditorContent::~EditorContent() { stopTimer(); }
 void EditorContent::resized()
 {
     auto knob = [] (Slider& k, Point<float> c, float r) { k.setBounds (Rectangle<float> (r * 2, r * 2).withCentre (c).toNearestInt()); };
+    knob (gain, gainC, knobR);
     knob (bass, bassC, knobR);
     knob (volume, volumeC, volR);
     knob (treble, trebleC, knobR);
+    gainBox->setBounds   (Rectangle<int> (86, 24).withCentre ({ (int) gainC.x,   469 }));
     bassBox->setBounds   (Rectangle<int> (86, 24).withCentre ({ (int) bassC.x,   469 }));
     volumeBox->setBounds (Rectangle<int> (86, 24).withCentre ({ (int) volumeC.x, 469 }));
     trebleBox->setBounds (Rectangle<int> (86, 24).withCentre ({ (int) trebleC.x, 469 }));
@@ -302,7 +311,7 @@ void EditorContent::rebuildPresetList()
 
 void EditorContent::showSaveDialog()
 {
-    saveDialog = std::make_unique<AlertWindow> ("Save Preset", "Name for the user preset (VOLUME / BASS / TREBLE are stored):", MessageBoxIconType::NoIcon);
+    saveDialog = std::make_unique<AlertWindow> ("Save Preset", "Name for the user preset (GAIN / BASS / TREBLE / VOLUME are stored):", MessageBoxIconType::NoIcon);
     saveDialog->addTextEditor ("name", proc.presets.getCurrentPresetName() + " 2");
     saveDialog->addButton ("Save", 1, KeyPress (KeyPress::returnKey));
     saveDialog->addButton ("Cancel", 0, KeyPress (KeyPress::escapeKey));
@@ -324,7 +333,7 @@ void EditorContent::showSaveDialog()
 
 void EditorContent::timerCallback()
 {
-    for (auto* b : { bassBox.get(), volumeBox.get(), trebleBox.get() }) b->refresh();
+    for (auto* b : { gainBox.get(), bassBox.get(), volumeBox.get(), trebleBox.get() }) b->refresh();
 
     auto text = proc.presets.getCurrentPresetName() + (proc.presets.isModified() ? " *" : "");
     if (text != shownPresetText)
@@ -496,20 +505,22 @@ void EditorContent::paintBackground (Graphics& g)
         g.setColour (sc::line); g.strokePath (box, PathStrokeType (1.0f));
         g.setColour (Colours::white.withAlpha (0.05f)); g.drawLine (sec.getX() + 4, sec.getY() + 1, sec.getRight() - 4, sec.getY() + 1, 1.0f);
         // separators (fade at ends)
-        for (float x : { 208.0f, 391.0f })
+        for (float x : { 168.0f, 300.0f, 432.0f })
         {
             ColourGradient sg (Colour (0x00444448), x, 270.0f, Colour (0x00444448), x, 490.0f, false);
             sg.addColour (0.5, Colour (0xff4a4a4e));
             g.setGradientFill (sg);
             g.fillRect (x, 270.0f, 1.0f, 220.0f);
         }
+        drawTicks (g, gainC, knobR + 6.0f, 11);
         drawTicks (g, bassC, knobR + 6.0f, 11);
         drawTicks (g, volumeC, volR + 6.0f, 11);
         drawTicks (g, trebleC, knobR + 6.0f, 11);
         const auto nameFont = srui::Fonts::displayFont (17.0f);
-        sd::spacedText (g, "BASS",   nameFont, Rectangle<float> (170, 24).withCentre ({ bassC.x,   441.0f }), 3.0f, sc::text);
-        sd::spacedText (g, "VOLUME", nameFont, Rectangle<float> (170, 24).withCentre ({ volumeC.x, 441.0f }), 3.0f, sc::text);
-        sd::spacedText (g, "TREBLE", nameFont, Rectangle<float> (170, 24).withCentre ({ trebleC.x, 441.0f }), 3.0f, sc::text);
+        sd::spacedText (g, "GAIN",   nameFont, Rectangle<float> (128, 24).withCentre ({ gainC.x,   441.0f }), 3.0f, sc::text);
+        sd::spacedText (g, "BASS",   nameFont, Rectangle<float> (128, 24).withCentre ({ bassC.x,   441.0f }), 3.0f, sc::text);
+        sd::spacedText (g, "VOLUME", nameFont, Rectangle<float> (128, 24).withCentre ({ volumeC.x, 441.0f }), 3.0f, sc::text);
+        sd::spacedText (g, "TREBLE", nameFont, Rectangle<float> (128, 24).withCentre ({ trebleC.x, 441.0f }), 3.0f, sc::text);
     }
 
     // --- footer ---------------------------------------------------------------

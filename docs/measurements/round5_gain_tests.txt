@@ -1,0 +1,103 @@
+# GAIN added (C4, Linux x86-64 GCC Release)
+## stress
+stress: PASS (0 failures)
+exit=0
+## bypass
+fs= 44100 bypass: bit-exact after fade YES (0 mismatches) | max step in fades 0.01335 / 0.01554 vs steady 0.01555 -> click-free | NaN/Inf/>36 dBFS passed unchanged while bypassed: YES | processed path finite afterwards: YES
+fs= 48000 bypass: bit-exact after fade YES (0 mismatches) | max step in fades 0.01228 / 0.01429 vs steady 0.01430 -> click-free | NaN/Inf/>36 dBFS passed unchanged while bypassed: YES | processed path finite afterwards: YES
+fs= 88200 bypass: bit-exact after fade YES (0 mismatches) | max step in fades 0.00670 / 0.00780 vs steady 0.00780 -> click-free | NaN/Inf/>36 dBFS passed unchanged while bypassed: YES | processed path finite afterwards: YES
+fs= 96000 bypass: bit-exact after fade YES (0 mismatches) | max step in fades 0.00616 / 0.00716 vs steady 0.00717 -> click-free | NaN/Inf/>36 dBFS passed unchanged while bypassed: YES | processed path finite afterwards: YES
+fs=176400 bypass: bit-exact after fade YES (0 mismatches) | max step in fades 0.00335 / 0.00390 vs steady 0.00390 -> click-free | NaN/Inf/>36 dBFS passed unchanged while bypassed: YES | processed path finite afterwards: YES
+fs=192000 bypass: bit-exact after fade YES (0 mismatches) | max step in fades 0.00308 / 0.00358 vs steady 0.00359 -> click-free | NaN/Inf/>36 dBFS passed unchanged while bypassed: YES | processed path finite afterwards: YES
+bypass: PASS
+exit=0
+## ceiling
+ceiling: T=0.8414 (-1.50 dBFS) C=0.98855 (-0.10 dBFS) | bit-exact below T: YES (0) | max out for |x|<=4: 0.988553 (-0.100 dBFS) | monotonic: YES | slope at T: 1.000000
+fs= 44100 hot input (+12 dB VOLUME, full boost): output max -0.1000 dBFS (<= -0.1), pre-ceiling peak +21.7 dBFS (OUT LED red) -> OK
+fs= 48000 hot input (+12 dB VOLUME, full boost): output max -0.1000 dBFS (<= -0.1), pre-ceiling peak +21.7 dBFS (OUT LED red) -> OK
+fs= 96000 hot input (+12 dB VOLUME, full boost): output max -0.1000 dBFS (<= -0.1), pre-ceiling peak +21.8 dBFS (OUT LED red) -> OK
+fs=192000 hot input (+12 dB VOLUME, full boost): output max -0.1000 dBFS (<= -0.1), pre-ceiling peak +21.8 dBFS (OUT LED red) -> OK
+OUT LED: normal playing (-12 dBFS, knobs centre) red=no level -11.5 dBFS -> OK | bypassed +3.5 dBFS input: red=no, shown level 3.52 dBFS (input 3.52) -> OK
+ceiling: PASS
+exit=0
+## blocksize
+fs= 44100 cand=0 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -91.5 dBFS vs steady -127.7 dBFS (limit -80.0) -> no clicks
+fs= 44100 cand=1 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -94.6 dBFS vs steady -128.6 dBFS (limit -80.0) -> no clicks
+fs= 44100 cand=2 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -88.4 dBFS vs steady -124.2 dBFS (limit -80.0) -> no clicks
+fs= 44100 cand=3 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -85.0 dBFS vs steady -105.6 dBFS (limit -80.0) -> no clicks
+fs= 44100 cand=4 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -84.8 dBFS vs steady -101.4 dBFS (limit -80.0) -> no clicks
+fs= 48000 cand=0 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -91.6 dBFS vs steady -127.6 dBFS (limit -80.0) -> no clicks
+fs= 48000 cand=1 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -94.9 dBFS vs steady -134.2 dBFS (limit -80.0) -> no clicks
+fs= 48000 cand=2 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -90.6 dBFS vs steady -123.9 dBFS (limit -80.0) -> no clicks
+fs= 48000 cand=3 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -85.2 dBFS vs steady -105.1 dBFS (limit -80.0) -> no clicks
+fs= 48000 cand=4 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -83.4 dBFS vs steady -101.0 dBFS (limit -80.0) -> no clicks
+fs= 96000 cand=0 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -95.3 dBFS vs steady -126.0 dBFS (limit -80.0) -> no clicks
+fs= 96000 cand=1 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -97.9 dBFS vs steady -133.9 dBFS (limit -80.0) -> no clicks
+fs= 96000 cand=2 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -92.4 dBFS vs steady -122.2 dBFS (limit -80.0) -> no clicks
+fs= 96000 cand=3 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -89.7 dBFS vs steady -103.4 dBFS (limit -80.0) -> no clicks
+fs= 96000 cand=4 : 14 schedules bit-exact vs 1-sample reference: YES | block-start automation (32..2048): HF(>8k) worst -89.5 dBFS vs steady -99.2 dBFS (limit -80.0) -> no clicks
+blocksize: PASS
+exit=0
+## latency
+fs= 44100 cand=0 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=0 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=1 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=1 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=2 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=2 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=3 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=3 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=4 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 44100 cand=4 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=0 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=0 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=1 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=1 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=2 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=2 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=3 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=3 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=4 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 48000 cand=4 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=0 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=0 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=1 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=1 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=2 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=2 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=3 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=3 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=4 knobs=ctr  : reported 0 samples, first output sample 0, impulse peak at sample 0
+fs= 96000 cand=4 knobs=max  : reported 0 samples, first output sample 0, impulse peak at sample 0
+latency: PASS (reported 0, output starts at sample 0 everywhere)
+exit=0
+## state_tests
+ranges: BASS -19.2..+19.2  TREBLE -20.8..+20.8  VOLUME -100..+12 dB
+PASS  state round trip restores BASS/TREBLE/VOLUME/BYPASS and the preset name
+PASS  state records stateVersion=1 and the plug-in version
+      damaged state -> BASS 19.20 TREBLE 0.00 VOLUME -100.00
+PASS  damaged state: BASS 99 -> range max, TREBLE NaN -> default 0, VOLUME -1e9 -> range min
+PASS  garbage state data is ignored
+PASS  user preset saved (<user preset folder>)
+PASS  user preset reloads at full range (BASS max / TREBLE min / VOLUME -6.5)
+      edited preset -> BASS -19.20 TREBLE 20.80 VOLUME 12.00
+PASS  out-of-range preset file is clamped to the parameter ranges
+PASS  prepareToPlay (0 Hz) + reset(): output finite
+PASS  prepareToPlay (nan Hz) + reset(): output finite
+PASS  prepareToPlay (-44100 Hz) + reset(): output finite
+PASS  prepareToPlay (44100 Hz) + reset(): output finite
+PASS  prepareToPlay (192000 Hz) + reset(): output finite
+PASS  tail length 0.25 s
+      Volume         "7.2 dB"
+      Bass           "+14.3 dB"
+      Treble         "+15.5 dB"
+      Bypass         "On"
+      Gain           "+7.2 dB"
+PASS  no parameter is shown with a doubled unit
+PASS  GAIN round trip (+7.3 dB)
+PASS  state without GAIN (saved before it existed) loads GAIN 0 dB, other values kept
+PASS  old preset file without GAIN loads GAIN 0 dB
+PASS  user preset stores GAIN (+4.5 dB)
+PASS  factory presets set GAIN 0 dB
+state_tests: PASS (0 failures)
+## pluginval strictness 10: release SUCCESS, DEV SUCCESS

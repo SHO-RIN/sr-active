@@ -58,6 +58,11 @@ static int cmdProcess (int argc, char** argv)
 {
     double fs = std::atof (argv[2]);
     Engine e; auto v = parseVoicing (argc, argv, 6);
+    for (int i = 6; i + 1 < argc; i += 2)
+    {
+        if (std::string (argv[i]) == "--gcomp") e.setGainCompensation (std::atof (argv[i + 1]));
+        if (std::string (argv[i]) == "--gain")  e.setGainDb (std::atof (argv[i + 1]));
+    }
     e.setVoicing (v); e.setBassDb (std::atof (argv[3])); e.setTrebleDb (std::atof (argv[4]));
     e.setVolumeDb (std::atof (argv[5])); e.prepare (fs);
 #ifdef _WIN32
@@ -117,7 +122,7 @@ static int cmdStress()
             if (k == 51) buf[7] = INFINITY;
             if (k == 52) buf[0] = -1e30f;
             if (k > 300) std::fill (buf.begin(), buf.begin() + n, 0.0f);   // silence tail (denormals)
-            e.setBassDb (ud (rng) * 12); e.setTrebleDb (ud (rng) * 13);
+            e.setBassDb (ud (rng) * 12); e.setTrebleDb (ud (rng) * 13); e.setGainDb (ud (rng) * 12);
             e.setVolumeDb (k % 37 == 0 ? -100.0 : ud (rng) * 12); e.setBypassed (k % 23 == 0);
             float* ch[1] = { buf.data() }; e.process (ch, 1, n);
             for (int i = 0; i < n; ++i)
@@ -232,7 +237,7 @@ static int cmdCeiling()
 // positions (as a host with sample-accurate automation would deliver them); every block-size schedule
 // is split at those positions and compared bit-for-bit with a 1-sample-block reference.
 // A second pass applies changes only at block starts (typical host) and checks for clicks.
-struct Event { int at; double bass, treble, vol; bool bypass; };
+struct Event { int at; double bass, treble, vol; bool bypass; double gain = 0; };
 static std::vector<float> renderWith (const std::vector<float>& in, double fs, const Voicing& v,
                                       const std::vector<Event>& ev, const std::vector<int>& sizes, bool splitAtEvents)
 {
@@ -243,7 +248,7 @@ static std::vector<float> renderWith (const std::vector<float>& in, double fs, c
     {
         int n = std::min (sizes[k++ % sizes.size()], N - pos);
         while (evi < ev.size() && ev[evi].at <= pos)
-        { e.setBassDb (ev[evi].bass); e.setTrebleDb (ev[evi].treble); e.setVolumeDb (ev[evi].vol); e.setBypassed (ev[evi].bypass); ++evi; }
+        { e.setBassDb (ev[evi].bass); e.setTrebleDb (ev[evi].treble); e.setVolumeDb (ev[evi].vol); e.setBypassed (ev[evi].bypass); e.setGainDb (ev[evi].gain); ++evi; }
         if (splitAtEvents && evi < ev.size() && ev[evi].at < pos + n) n = ev[evi].at - pos;
         float* ch[1] = { out.data() + pos }; e.process (ch, 1, n); pos += n;
     }
@@ -260,8 +265,8 @@ static int cmdBlocksize()
         std::vector<float> in (N); std::mt19937 rng (3); std::normal_distribution<float> nd (0, 0.05f);
         for (int i = 0; i < N; ++i) in[i] = 0.4f * (float) std::sin (2 * kPi * 55.0 * i / fs) + nd (rng);
         std::vector<Event> ev = { { (int) (0.30 * fs) + 17, 9, 0, 0, false }, { (int) (0.50 * fs) + 5, 9, 10, -3, false },
-                                  { (int) (0.90 * fs) + 1, -12, -13, 6, false }, { (int) (1.20 * fs) + 31, 3, 5, 0, true },
-                                  { (int) (1.60 * fs) + 2, 12, 13, 0, false }, { (int) (2.10 * fs) + 999, 0, 0, -100, false },
+                                  { (int) (0.90 * fs) + 1, -12, -13, 6, false, 12 }, { (int) (1.20 * fs) + 31, 3, 5, 0, true },
+                                  { (int) (1.60 * fs) + 2, 12, 13, 0, false, -12 }, { (int) (2.10 * fs) + 999, 0, 0, -100, false },
                                   { (int) (2.40 * fs) + 3, 4, -4, 0, false } };
         auto ref = renderWith (in, fs, v, ev, { 1 }, true);
         std::vector<std::vector<int>> schedules = { { 32 }, { 64 }, { 128 }, { 256 }, { 512 }, { 1024 }, { 2048 }, { 4096 }, { 8192 },
@@ -351,6 +356,7 @@ static int cmdCpu()
         {
             for (int i = 0; i < bs; ++i) { L[i] = nd (rng); R[i] = nd (rng); }
             e.setBassDb (12 * std::sin (k * 0.37)); e.setTrebleDb (13 * std::cos (k * 0.29)); e.setVolumeDb (6 * std::sin (k * 0.11));
+            e.setGainDb (12 * std::sin (k * 0.23));
             float* ch[2] = { L.data(), R.data() };
             auto t0 = std::chrono::steady_clock::now(); e.process (ch, 2, bs);
             double dt = std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count();

@@ -87,6 +87,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (std::make_unique<AudioParameterFloat> (bass, "Bass", toneRange (12.0f * scale), 0.0f, gainAttr));
     layout.add (std::make_unique<AudioParameterFloat> (treble, "Treble", toneRange (13.0f * scale), 0.0f, gainAttr));
     layout.add (std::make_unique<AudioParameterBool> (bypass, "Bypass", false));
+    // Added after the original four so no existing parameter changes its position.
+    layout.add (std::make_unique<AudioParameterFloat> (gain, "Gain", NormalisableRange<float> (-gainMaxDb, gainMaxDb, 0.1f), 0.0f, gainAttr));
 
    #if SR_ACTIVE_DEV
     layout.add (std::make_unique<AudioParameterChoice> (devProto, "DEV Prototype", StringArray { "A: Basic EQ", "B: Interactive" }, 0));

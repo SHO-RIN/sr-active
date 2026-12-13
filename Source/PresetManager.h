@@ -3,7 +3,8 @@
 
 namespace sractive
 {
-/** Presets contain ONLY the three public parameters (VOLUME / BASS / TREBLE).
+/** Presets contain only the public tone/level parameters: VOLUME / BASS / TREBLE, and GAIN
+    (added 2026-12-13; factory presets all use GAIN 0 dB, older user preset files load as 0 dB).
     Factory presets are compiled in; user presets are small XML files in
     <user app data>/SR-AUDIO/SR-ACTIVE/Presets. All file I/O happens on the message thread.
     The preset name and user list are guarded by a lock: hosts may call getStateInformation /
@@ -11,7 +12,7 @@ namespace sractive
 class PresetManager
 {
 public:
-    struct Preset { juce::String name; float volumeDb, bassDb, trebleDb; };
+    struct Preset { juce::String name; float volumeDb, bassDb, trebleDb, gainDb = 0.0f; };
 
     explicit PresetManager (juce::AudioProcessorValueTreeState&);
 
@@ -36,7 +37,7 @@ public:
 
 private:
     void apply (const Preset&);
-    Preset clampToRanges (const juce::String& name, double volume, double bass, double treble) const;
+    Preset clampToRanges (const juce::String& name, double volume, double bass, double treble, double gain) const;
     std::optional<Preset> findByName (const juce::String&) const;
 
     juce::AudioProcessorValueTreeState& apvts;

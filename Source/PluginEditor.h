@@ -64,9 +64,9 @@ private:
     void mouseUp (const juce::MouseEvent&) override;
 
     SRActiveProcessor& proc;
-    juce::Slider bass, volume, treble;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> bassAtt, volumeAtt, trebleAtt;
-    std::unique_ptr<ValueBox> bassBox, volumeBox, trebleBox;
+    juce::Slider gain, bass, volume, treble;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> gainAtt, bassAtt, volumeAtt, trebleAtt;
+    std::unique_ptr<ValueBox> gainBox, bassBox, volumeBox, trebleBox;
     juce::ComboBox presetBox;
     IconButton prevBtn { IconButton::Icon::prev }, nextBtn { IconButton::Icon::next }, saveBtn { IconButton::Icon::save };
     juce::Component comboPrevHotspot;

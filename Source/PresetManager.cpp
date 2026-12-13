@@ -88,12 +88,13 @@ void PresetManager::apply (const Preset& p)
     set (params::volume, p.volumeDb);
     set (params::bass, p.bassDb);
     set (params::treble, p.trebleDb);
+    set (params::gain, p.gainDb);
     setCurrentPresetName (p.name);
 }
 
 /** Values outside a parameter's range (hand-edited files, presets from a build with a different
     voicing) are clamped to that parameter's actual range; non-finite values become the default. */
-PresetManager::Preset PresetManager::clampToRanges (const juce::String& name, double volume, double bass, double treble) const
+PresetManager::Preset PresetManager::clampToRanges (const juce::String& name, double volume, double bass, double treble, double gain) const
 {
     auto clampTo = [this] (const juce::ParameterID& id, double v, double def)
     {
@@ -103,7 +104,8 @@ PresetManager::Preset PresetManager::clampToRanges (const juce::String& name, do
         const auto& r = prm->getNormalisableRange();
         return (float) juce::jlimit ((double) r.start, (double) r.end, v);
     };
-    return { name, clampTo (params::volume, volume, 0.0), clampTo (params::bass, bass, 0.0), clampTo (params::treble, treble, 0.0) };
+    return { name, clampTo (params::volume, volume, 0.0), clampTo (params::bass, bass, 0.0), clampTo (params::treble, treble, 0.0),
+             clampTo (params::gain, gain, 0.0) };
 }
 
 std::optional<PresetManager::Preset> PresetManager::findByName (const juce::String& n) const
@@ -121,7 +123,8 @@ bool PresetManager::isModified() const
     auto get = [this] (const juce::ParameterID& id) { return apvts.getRawParameterValue (id.getParamID())->load(); };
     return std::abs (get (params::volume) - p->volumeDb) > 0.05f
         || std::abs (get (params::bass) - p->bassDb) > 0.05f
-        || std::abs (get (params::treble) - p->trebleDb) > 0.05f;
+        || std::abs (get (params::treble) - p->trebleDb) > 0.05f
+        || std::abs (get (params::gain) - p->gainDb) > 0.05f;
 }
 
 juce::File PresetManager::getUserPresetFolder()
@@ -139,7 +142,7 @@ void PresetManager::refreshUserPresets()
             if (xml->hasTagName ("SRActivePreset"))
                 found.add (clampToRanges (xml->getStringAttribute ("name", f.getFileNameWithoutExtension()),
                                           xml->getDoubleAttribute ("volume"), xml->getDoubleAttribute ("bass"),
-                                          xml->getDoubleAttribute ("treble")));
+                                          xml->getDoubleAttribute ("treble"), xml->getDoubleAttribute ("gain", 0.0)));
     std::sort (found.begin(), found.end(), [] (auto& a, auto& b) { return a.name.compareNatural (b.name) < 0; });
     const juce::ScopedLock sl (lock);
     userPresets.swapWith (found);
@@ -159,6 +162,7 @@ bool PresetManager::saveUserPreset (const juce::String& rawName)
     xml.setAttribute ("volume", get (params::volume));
     xml.setAttribute ("bass", get (params::bass));
     xml.setAttribute ("treble", get (params::treble));
+    xml.setAttribute ("gain", get (params::gain));
     if (! xml.writeTo (dir.getChildFile (name + ".srpreset"))) return false;
     refreshUserPresets();
     setCurrentPresetName (name);

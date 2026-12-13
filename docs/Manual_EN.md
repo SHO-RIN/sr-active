@@ -19,6 +19,7 @@ Insert SR-ACTIVE first on a bass DI/line track — before amp simulators or comp
 
 | Knob | Range | What it does |
 |---|---|---|
+| **GAIN** | -12 … +12 dB | Level into the preamp: more = denser, thicker saturation. About half of the added level is taken back automatically (+12 dB ≈ +5–6 dB louder). 0 dB = the original sound |
 | **BASS** | ±19.2 dB at 50 Hz | Low-end weight. Lifts or cuts the whole 80–250 Hz region, so small moves are clearly audible |
 | **TREBLE** | ±20.8 dB at 6 kHz | Definition and attack for slap and pick playing; works from about 1.5 kHz up |
 | **VOLUME** | -∞ … +12 dB | Output level. 12 o'clock = 0 dB, fully left = mute |
@@ -29,9 +30,9 @@ Insert SR-ACTIVE first on a bass DI/line track — before amp simulators or comp
 
 **Controls:** double-click a knob to reset · Ctrl/Cmd-drag for fine adjustment · double-click a value box to type (`4.5`, `-3`, `-inf`) · **BYPASS** passes the dry signal, click-free · **IN** LED = input level (green = signal above -48 dBFS, yellow = hot above -6 dBFS, red = input reached 0 dBFS; also lit in BYPASS) · **OUT** LED = output level (green = signal above -48 dBFS, yellow = hot above -6 dBFS, red = the output soft ceiling is working, a hint to lower VOLUME; in BYPASS it shows the dry output and never turns red). The soft ceiling holds the output below -0.1 dBFS. It does nothing below -1.5 dBFS and catches anything above that smoothly instead of hard clipping.
 
-**Input level & saturation:** even at normal recording levels (peaks -12…-6 dBFS) and with the knobs at 12 o'clock, SR-ACTIVE adds noticeable harmonic density. Hot input plus strong BASS boosts adds more of a natural, asymmetric "9 V preamp working hard" saturation. Lower the input for a cleaner sound.
+**Input level & saturation:** even at normal recording levels (peaks -12…-6 dBFS) and with the knobs at 12 o'clock, SR-ACTIVE adds noticeable harmonic density. Hot input plus strong BASS boosts adds more of a natural, asymmetric "9 V preamp working hard" saturation. Turn GAIN down (or lower the input) for a cleaner sound, up for more density. The IN LED shows the input before GAIN.
 
-**Presets:** Default, Studio Clean, Vintage Warm, Classic Slap, Modern Slap, Finger Style, Pick Attack, Deep Bass, Low Tuning, Mix Ready. Presets store only VOLUME/BASS/TREBLE. A trailing "*" means the knobs were changed after loading. The disk button saves a user preset.
+**Presets:** Default, Studio Clean, Vintage Warm, Classic Slap, Modern Slap, Finger Style, Pick Attack, Deep Bass, Low Tuning, Mix Ready. Presets store GAIN/BASS/TREBLE/VOLUME (factory presets use GAIN 0 dB; user presets saved before GAIN existed load with GAIN 0 dB). A trailing "*" means the knobs were changed after loading. The disk button saves a user preset.
 
 **Window size:** drag the bottom-right corner (75–200 %, HiDPI-sharp).
 
