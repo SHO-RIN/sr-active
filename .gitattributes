@@ -1,0 +1,5 @@
+# Licence texts must stay byte-identical to their upstream originals (ci/check_licenses.sh compares them).
+licenses/** -text
+Resources/fonts/*_OFL.txt -text
+# Shell scripts run under bash on every OS: always LF.
+*.sh text eol=lf

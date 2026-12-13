@@ -120,3 +120,11 @@ target_include_directories(ui_snapshot PRIVATE $<TARGET_PROPERTY:SR_ACTIVE,INCLU
 target_compile_definitions(ui_snapshot PRIVATE $<TARGET_PROPERTY:SR_ACTIVE,COMPILE_DEFINITIONS>)
 target_link_libraries(ui_snapshot PRIVATE SR_ACTIVE juce::juce_recommended_config_flags)
 set_target_properties(ui_snapshot PROPERTIES EXCLUDE_FROM_ALL TRUE)
+
+# MSVC: sources are UTF-8 (Japanese-locale Windows would otherwise read them as code page 932, warning C4819)
+if(MSVC)
+    foreach(t SR_ACTIVE dsp_harness state_tests ui_snapshot)
+        target_compile_options(${t} PRIVATE /utf-8)
+    endforeach()
+endif()
+
