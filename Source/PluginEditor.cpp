@@ -131,7 +131,7 @@ struct EditorContent::DevPanel : public Component
     DevPanel (AudioProcessorValueTreeState& s)
     {
         using APVTS = AudioProcessorValueTreeState;
-        cand.addItemList ({ "V1: v1", "C1: release", "C2: x1.25+drive9", "C3: x1.5+drive12", "C4: x1.6+drive12" }, 1);
+        cand.addItemList ({ "V1: v1", "C1: wider+drive6", "C2: x1.25+drive9", "C3: x1.5+drive12", "C4: product" }, 1);
         candAtt = std::make_unique<APVTS::ComboBoxAttachment> (s, sractive::params::devCand.getParamID(), cand);
         addAndMakeVisible (cand);
         proto.addItemList ({ "Proto A: Basic EQ", "Proto B: Interactive" }, 1);
@@ -516,7 +516,7 @@ void EditorContent::paintBackground (Graphics& g)
         g.setGradientFill (l1); g.fillRect (150.0f, 540.0f, 64.0f, 1.0f);
         ColourGradient l2 (Colour (0xff808085), 386, 0, Colour (0x00808085), 450, 0, false);
         g.setGradientFill (l2); g.fillRect (386.0f, 540.0f, 64.0f, 1.0f);
-        const String verText = String ("v" SR_ACTIVE_VERSION_STRING) + (SR_ACTIVE_VOICING_INDEX != 1 && ! SR_ACTIVE_DEV ? String (" " SR_ACTIVE_VOICING_NAME) : String());
+        const String verText = String ("v" SR_ACTIVE_VERSION_STRING) + (SR_ACTIVE_VOICING_INDEX != SR_ACTIVE_PRODUCT_VOICING_INDEX && ! SR_ACTIVE_DEV ? String (" " SR_ACTIVE_VOICING_NAME) : String());
         sd::spacedText (g, verText, srui::Fonts::displayFont (10.5f), versionArea.toFloat(), 1.4f, sc::silver, Justification::right);
     }
 }

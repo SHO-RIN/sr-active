@@ -7,7 +7,7 @@ JUCE 9.0.5（固定版）/ C++17。Windows VST3、macOS VST3・AU（Universal）
 ## 状態
 音色確定（開発手順 1〜8 完了）。次は DAW 検証・インストーラー・配布物。バージョンは `VERSION` ファイル（現在 1.0.0）。
 Prototype A（基本EQ）と Prototype B（Interactive Tone Stack）は開発ビルドで切り替えられます。
-製品版の音色は `Source/dsp/SRActiveDSP.h` の `Voicing` 既定値で固定: **Prototype A / 内部MID -9 dB / Q 2.0 ＋ Round 3「C1」（BASS 160 Hz・TREBLE 2.5 kHz シェルフ、中央から効くノブカーブ、ドライブ +6 dB）**（オーナー試聴で確定）。
+製品版の音色は `Source/dsp/SRActiveDSP.h` の `Voicing` 既定値で固定: **Prototype A / 内部MID -9 dB / Q 2.0 ＋ 候補「C4」（BASS 250 Hz・TREBLE 1.6 kHz シェルフ、最大 ±19.2 dB @50 Hz / ±20.8 dB @6 kHz、中央から効くノブカーブ、ドライブ +12 dB）**（オーナー試聴で確定。試聴用ビルドは `-DSR_ACTIVE_VOICING=…`）。
 
 ## ドキュメント
 - [DSP設計書](docs/DSP_Design_JA.md) — 方式、相互作用の式、公称値と実特性、レベル基準、サチュレーション、OS判断、MID候補
@@ -77,7 +77,7 @@ All rights reserved / 無断転用禁止。[LICENSE.md](LICENSE.md) を参照し
 Free bass preamp plug-in by SR-AUDIO (first release). Free forever: no license key, no account, no internet connection, no telemetry; commercial use is fine.
 Windows VST3, macOS VST3 / AU (Universal), mono / stereo, zero latency. JUCE 9.0.5 (pinned) / C++17.
 
-- **Controls:** VOLUME (-inf … +12 dB), BASS (±12 dB at 50 Hz), TREBLE (±13 dB at 6 kHz), BYPASS, IN/OUT clip LEDs, presets. A fixed internal cut around 500 Hz gives the vintage-active character.
+- **Controls:** VOLUME (-inf … +12 dB), BASS (±19.2 dB at 50 Hz), TREBLE (±20.8 dB at 6 kHz), BYPASS, IN level / CLIP LEDs, presets. A fixed internal cut around 500 Hz gives the vintage-active character.
 - **Status:** sound finalised by the owner's listening tests. DAW testing, installers and distribution are in progress. Version: `VERSION` file.
 - **Not a clone:** an original design that uses published nominal figures of vintage onboard bass preamps as targets. It does not claim to reproduce any commercial product, and contains no third-party code, names or artwork.
 

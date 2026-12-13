@@ -262,34 +262,35 @@ struct Voicing
 {
     // FINAL VOICING (owner listening tests 2026-12-12 on owner's bass DI):
     //   rounds 1+2: Prototype A, internal 500 Hz cut -9 dB, Q 2.0
-    //   round 3   : candidate C1 (wider shelves, centre-weighted knob, drive +6 dB, saturation before treble)
+    //   round 3   : C1 (2026-12-12), then after Studio One: candidate C4 (2026-12-13) — 250 Hz / 1.6 kHz shelves,
+    //               max x1.6 (±19.2 dB @50 Hz / ±20.8 dB @6 kHz), drive +12 dB, saturation before treble
     // Release builds use exactly these values.
     Prototype proto     = Prototype::A_BasicEQ;
     double midDepthDb   = -9.0;   // internal 500 Hz cut
     double midQ         = 2.0;
     bool   saturation   = true;
 
-    // ---- round-3 "strength" voicing (defaults = C1, the chosen candidate) ----
-    double bassF0       = 160.0;  // Prototype A low-shelf corner (Hz); the BASS value is rated at 50 Hz
-    double bassSlope    = 0.7;    // RBJ shelf slope S (lower = wider, gentler transition)
-    double trebleF0     = 2500.0; // Prototype A high-shelf corner (Hz); the TREBLE value is rated at 6 kHz
-    double trebleSlope  = 0.7;
-    double knobScale    = 1.0;    // max boost/cut multiplier (1.0 = ±12 dB @50 Hz / ±13 dB @6 kHz)
+    // ---- round-3 "strength" voicing (defaults = C4, the product voicing) ----
+    double bassF0       = 250.0;  // Prototype A low-shelf corner (Hz); the BASS value is rated at 50 Hz
+    double bassSlope    = 0.6;    // RBJ shelf slope S (lower = wider, gentler transition)
+    double trebleF0     = 1600.0; // Prototype A high-shelf corner (Hz); the TREBLE value is rated at 6 kHz
+    double trebleSlope  = 0.6;
+    double knobScale    = 1.6;    // max boost/cut multiplier (1.0 = ±12 dB @50 Hz / ±13 dB @6 kHz; 1.6 = ±19.2 / ±20.8)
     double knobCenter   = 0.0;    // EXTRA knob law on top of the parameter's own curve (DEV/harness only):
                                   // eff(n) = n (1 + c (1 - |n|)),  n = value / max  (monotonic for c < 1).
                                   // The release curve lives in the parameter range (kToneKnobCurve), so the
                                   // value the host/UI shows is the effective dB.
-    double driveDb      = 6.0;    // extra drive into the saturator (small-signal gain unchanged)
+    double driveDb      = 12.0;   // extra drive into the saturator (small-signal gain unchanged)
     bool   satBeforeTreble = true; // saturate before the treble shelf, so a treble boost does not push
                                    // HF into the curve (20-35 dB less aliasing without oversampling / latency)
 };
 
-/** BASS/TREBLE knob curve (round 3, C1): effective dB = max * n (1 + c (1 - |n|)), n = knob rotation
+/** BASS/TREBLE knob curve (round 3): effective dB = max * n (1 + c (1 - |n|)), n = knob rotation
     -1..+1. Implemented in the parameter range (Parameters.cpp), so 25 % rotation already shows/does
     65 % of the maximum. */
 inline constexpr double kToneKnobCurve = 0.6;
 
-/** Round-3 candidates (DEV comparison only). Index 1 (C1) = the release voicing.
+/** Round-3 candidates. Index 4 (C4) = the product voicing; the others are for DEV / listening builds.
     Knob curve: all candidates now share the parameter curve (kToneKnobCurve); in round-3 listening
     V1 was linear and C3 used c = 0.8, so V1/C3 at a given knob angle differ slightly from the renders. */
 inline constexpr int kNumCandidates = 5;
@@ -298,10 +299,10 @@ inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
     struct C { double bf, bs, tf, ts, scale, center, drive; };
     static constexpr C table[kNumCandidates] = {
         { 100.0, 0.8, 4000.0, 0.8, 1.00, 0.0,  0.0 },   // V1: v1 (rounds 1+2)
-        { 160.0, 0.7, 2500.0, 0.7, 1.00, 0.0,  6.0 },   // C1: RELEASE — 帯域を広げる + drive +6
+        { 160.0, 0.7, 2500.0, 0.7, 1.00, 0.0,  6.0 },   // C1: 帯域を広げる + drive +6 (product 2026-12-12 only)
         { 200.0, 0.6, 2000.0, 0.6, 1.25, 0.0,  9.0 },   // C2: 最大 ×1.25 (±15 / ±16.3) + drive +9
         { 250.0, 0.6, 1800.0, 0.6, 1.50, 0.0, 12.0 },   // C3: 最大 ×1.5 (±18 / ±19.5) + drive +12
-        { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 12.0 },   // C4: 最大 ×1.6 (±19.2 / ±20.8), TREBLE from ~1.5 kHz, drive +12
+        { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 12.0 },   // C4: PRODUCT — 最大 ×1.6 (±19.2 / ±20.8), TREBLE from ~1.5 kHz, drive +12
     };
     const auto& c = table[std::max (0, std::min (index, kNumCandidates - 1))];
     v.bassF0 = c.bf; v.bassSlope = c.bs; v.trebleF0 = c.tf; v.trebleSlope = c.ts;
@@ -311,7 +312,10 @@ inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
 }
 
 #ifndef SR_ACTIVE_VOICING_INDEX
- #define SR_ACTIVE_VOICING_INDEX 1   // C1 = product voicing (CMake: -DSR_ACTIVE_VOICING=...)
+ #define SR_ACTIVE_VOICING_INDEX 4   // C4 = product voicing (CMake: -DSR_ACTIVE_VOICING=...)
+#endif
+#ifndef SR_ACTIVE_PRODUCT_VOICING_INDEX
+ #define SR_ACTIVE_PRODUCT_VOICING_INDEX 4
 #endif
 /** Voicing of this (non-DEV) build. */
 inline Voicing buildVoicing() noexcept { return makeCandidate (SR_ACTIVE_VOICING_INDEX); }

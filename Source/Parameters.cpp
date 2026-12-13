@@ -23,7 +23,7 @@ juce::NormalisableRange<float> volumeRange()
 
 juce::NormalisableRange<float> toneRange (float maxDb)
 {
-    // Centre-weighted curve (round 3, C1): value = max * n (1 + c (1 - |n|)), n = 2p - 1.
+    // Centre-weighted curve (round 3): value = max * n (1 + c (1 - |n|)), n = 2p - 1.
     // The parameter value IS the effective dB, so the UI, host automation and typed values are true.
     static constexpr float c = (float) sractive::kToneKnobCurve;
     auto from0to1 = [] (float lo, float hi, float p)
@@ -91,7 +91,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (std::make_unique<AudioParameterFloat> (devMidQ, "DEV Mid Q", NormalisableRange<float> (0.7f, 4.0f, 0.1f), 2.0f));
     layout.add (std::make_unique<AudioParameterBool> (devSat, "DEV Saturation", true));
     layout.add (std::make_unique<AudioParameterChoice> (devCand, "DEV Candidate",
-        StringArray { "V1: v1", "C1: release", "C2: x1.25+drive9", "C3: x1.5+drive12", "C4: x1.6+drive12" }, SR_ACTIVE_VOICING_INDEX));
+        StringArray { "V1: v1", "C1: wider+drive6", "C2: x1.25+drive9", "C3: x1.5+drive12", "C4: product" }, SR_ACTIVE_VOICING_INDEX));
    #endif
     return layout;
 }

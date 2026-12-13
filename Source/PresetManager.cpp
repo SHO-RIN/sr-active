@@ -5,19 +5,19 @@ namespace sractive
 {
 const std::vector<PresetManager::Preset>& PresetManager::factory()
 {
-    // VOLUME = loudness compensation vs Default for the final voicing (A, MID -9 dB Q2, round-3 C1),
+    // VOLUME = loudness compensation vs Default for the final voicing (A, MID -9 dB Q2, round-3 C4),
     // BS.1770 on the synthetic test basses — tools/preset_loudness.py.
     static const std::vector<Preset> p {
         { "Default",       0.0f,   0.0f,   0.0f },
         { "Studio Clean",  -0.5f,   1.5f,   1.0f },
         { "Vintage Warm", 0.0f,   5.0f,  -4.0f },
-        { "Classic Slap", -3.5f,   6.0f,   7.0f },
-        { "Modern Slap",  -5.0f,   8.0f,  10.0f },
+        { "Classic Slap", -4.5f,   6.0f,   7.0f },
+        { "Modern Slap",  -6.0f,   8.0f,  10.0f },
         { "Finger Style",  0.0f,   3.0f,  -1.5f },
-        { "Pick Attack",  -2.0f,   1.0f,   6.0f },
-        { "Deep Bass",    -1.5f,  10.0f,  -5.0f },
-        { "Low Tuning",   -1.5f,   2.5f,   4.0f },
-        { "Mix Ready",    -1.5f,   3.0f,   3.5f },
+        { "Pick Attack",  -3.0f,   1.0f,   6.0f },
+        { "Deep Bass",    -2.0f,  10.0f,  -5.0f },
+        { "Low Tuning",   -2.0f,   2.5f,   4.0f },
+        { "Mix Ready",    -2.0f,   3.0f,   3.5f },
     };
     return p;
 }

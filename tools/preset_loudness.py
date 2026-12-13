@@ -1,12 +1,19 @@
 """Preset VOLUME = loudness compensation vs Default (BS.1770 K-weighting, ungated, mean over the
-synthetic test basses), rounded to 0.5 dB.  usage: python3 tools/preset_loudness.py [--cand N]"""
+synthetic test basses), rounded to 0.5 dB, for the product voicing (C4).
+usage: python3 tools/preset_loudness.py [--cand N --scale S]
+Preset BASS/TREBLE are parameter values = effective dB; the harness takes the nominal knob value,
+so they are divided by the voicing's knob scale (C4: 1.6, C1/V1: 1.0)."""
 import sys, os, subprocess, numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 from synth_bass import make_all, fs  # noqa: E402
 src = open(os.path.join(os.path.dirname(__file__), 'measure_fr.py')).read()
 exec(src[src.index('def _find_harness'):src.index('H=_find_harness()')])
 H = _find_harness()  # noqa: F821
-extra = sys.argv[1:]
+args = sys.argv[1:]
+SCALE = 1.6
+if '--scale' in args:
+    i = args.index('--scale'); SCALE = float(args[i + 1]); del args[i:i + 2]
+extra = args
 PRESETS = [('Default', 0, 0), ('Studio Clean', 1.5, 1.0), ('Vintage Warm', 5, -4), ('Classic Slap', 6, 7), ('Modern Slap', 8, 10),
            ('Finger Style', 3, -1.5), ('Pick Attack', 1, 6), ('Deep Bass', 10, -5), ('Low Tuning', 2.5, 4), ('Mix Ready', 3, 3.5)]
 def lufs(x):
@@ -18,7 +25,7 @@ sigs = make_all()
 def loud(b, t):
     v = []
     for x in sigs.values():
-        p = subprocess.run([H, 'process', str(fs), str(b), str(t), '0'] + extra, input=x.astype(np.float32).tobytes(), capture_output=True)
+        p = subprocess.run([H, 'process', str(fs), str(b / SCALE), str(t / SCALE), '0'] + extra, input=x.astype(np.float32).tobytes(), capture_output=True)
         v.append(lufs(np.frombuffer(p.stdout, dtype=np.float32).astype(float)))
     return np.mean(v)
 ref = loud(0, 0)

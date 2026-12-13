@@ -33,7 +33,7 @@ bool SRActiveProcessor::isBusesLayoutSupported (const BusesLayout& layouts) cons
 
 void SRActiveProcessor::pushParameters() noexcept
 {
-    // Release: voicing fixed at build time (C1 = product; CMake SR_ACTIVE_VOICING for listening builds).
+    // Release: voicing fixed at build time (C4 = product; CMake SR_ACTIVE_VOICING for listening builds).
     // Its parameter range is already scaled to the effective dB, so the DSP gets value / knobScale.
     Voicing v = buildVoicing();
     double knobDiv = v.knobScale;

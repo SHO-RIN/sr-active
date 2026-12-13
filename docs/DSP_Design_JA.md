@@ -1,7 +1,7 @@
 # SR-ACTIVE DSP設計書（第1版・試作段階）
 
 対象: SR-ACTIVE v1.0.0（開発版） / 作成日: 2026-12-12
-状態: **音色確定 — Prototype A、内部MID -9 dB / Q 2.0（試聴 第1・2回）＋ 第3回で候補 C1 に確定（§11）。** 以下の§3〜§8は試作段階の記録を含みます。最新の実測値は `docs/measurements/fr_table.txt`。
+状態: **音色確定 — Prototype A、内部MID -9 dB / Q 2.0（試聴 第1・2回）＋ 候補 C4（§12、2026-12-13 Studio One で確定）。** 公称値（±12 dB @50 Hz / ±13 dB @6 kHz）は出発点で、製品版は ±19.2 / ±20.8 dB です。 以下の§3〜§8は試作段階の記録を含みます。最新の実測値は `docs/measurements/fr_table.txt`。
 
 > SR-ACTIVEは、公開されているヴィンテージ・オンボードベースプリアンプの**公称値**（BASS ±12 dB @50 Hz、TREBLE ±13 dB @6 kHz、500 Hz付近のMIDカット）を設計目標にしたSR-AUDIO独自のDSPです。特定製品の回路モデルや完全再現ではありません。
 
@@ -271,3 +271,11 @@ DEV版の既定値も同じ値に変更しました（A/B・MID は DEV パネ�
 - パラメーターの範囲も候補の最大量に合わせるので、表示は実効値になります。
 - 画面の版数表示が「v1.0.0 C4」になり、CMake も警告を出します。配布はしません（release.yml は常に C1 でビルド）。
 - DEV 版は CI とハーネス用に残しますが、オーナー向けの配布物には入れません。
+
+### (5) 決定: C4（2026-12-13）
+- オーナーが、ローカルビルドした C4（636093b、`-DSR_ACTIVE_VOICING=C4`、Windows 側でハッシュ一致を確認）を Studio One で試し、「いい感じです」との判断で確定しました。
+- 製品版の既定値を C4 にしました: CMake の `SR_ACTIVE_VOICING` の既定値、`Voicing` 構造体の既定値、DEV 版の Candidate の既定値。版数表示は C4 のとき「v1.0.0」だけになります。
+- プリセットの BASS / TREBLE は dB 値（実効値）のまま変えていません。VOLUME は C4 に合わせて再計算しました（`tools/preset_loudness.py`）。
+  - 変更したもの: Classic Slap -4.5、Modern Slap -6.0、Pick Attack -3.0、Deep Bass / Low Tuning / Mix Ready -2.0
+  - 変更なし: Default 0、Studio Clean -0.5、Vintage Warm 0、Finger Style 0
+- 公称値（±12 / ±13 dB）を超える最大量にしたのは、オーナーの試聴による判断です（実機の公称値の再現ではありません）。

@@ -11,6 +11,7 @@ def _find_harness():
     raise SystemExit('dsp_harness not found: build it (cmake --build build/release --target dsp_harness) or set SR_DSP_HARNESS')
 H=_find_harness()
 OUT=sys.argv[1] if len(sys.argv)>1 else 'docs/measurements'; os.makedirs(OUT,exist_ok=True)
+print('Product voicing C4: knob values below are NOMINAL (±12 / ±13 = full rotation = ±19.2 / ±20.8 dB effective)')
 def fr(fs,b,t,proto,depth=-9,q=2.0):
     r=subprocess.run([H,'fr',str(fs),str(b),str(t),'--proto',str(proto),'--depth',str(depth),'--q',str(q)],capture_output=True,text=True).stdout
     a=np.array([[float(x) for x in l.split(',')] for l in r.strip().split('\n')]); return a[:,0],a[:,1],a[:,2]
