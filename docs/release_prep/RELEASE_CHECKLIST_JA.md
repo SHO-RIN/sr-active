@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | A1 | JUCE のライセンス形態を決める | オーナー | 🔒 | **決定済み**（2026-12-13）: 案 (b)、JUCE 9 の商用ライセンス（Starter）。上限は SR-ZONE を含む全収入で、直近 12 か月 2 万ドル（JUCE 9 EULA 1.2.1）。**JUCE の回答で再確認:** JUCE 8 と 9 の EULA の違い（1.13）、ソース公開が明記されていないこと、Starter の入手にアカウントが要るか |
 | A2 | LICENSE.md を差し替える | cloud | 🔒 | **済み**（案 (b)） |
-| A3 | EULA を確定し、docs/EULA.txt にする（Windows インストーラーの `LicenseFile`、macOS pkg の `<license>`、check_licenses の必須ファイル） | オーナー → cloud | 🔒 | **済み**（EULA_DRAFT.txt は削除）。準拠法の条項は未決定。インストーラーでの日本語の表示は、Windows と Mac の実機で確認が必要 |
+| A3 | EULA を確定し、docs/EULA.txt にする（Windows インストーラーの `LicenseFile`、macOS pkg の `<license>`、check_licenses の必須ファイル） | オーナー → cloud | 🔒 | **済み**（EULA_DRAFT.txt は削除）。準拠法の条項は未決定。インストーラーでの日本語の表示: **Windows は確認済み**（2026-12-13、18b9506 の Setup.exe をオーナーが実際に動かして確認）。Mac は未確認 |
 | A4 | THIRD_PARTY_NOTICES.md の JUCE の行を書き換える | cloud | 🔒 | **済み** |
 | A5 | README の「ライセンス」節を更新する（CONTRIBUTING.md は変更不要: 外部からのプルリクエストは受け付けない方針のまま） | cloud | 🔒 | **済み** |
 | A6 | 公式 URL を決める。`CMakeLists.txt` の `COMPANY_WEBSITE`（今は `sr-audio.example`）を差し替える。プラグインのメタデータが変わるだけで、音は変わらない。差し替え後に CI と pluginval を再実行する | オーナー → cloud | 🔒 | 未着手 |
