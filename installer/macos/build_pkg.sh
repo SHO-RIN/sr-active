@@ -15,7 +15,10 @@ for b in "$WORK/vst3/Library/Audio/Plug-Ins/VST3/SR-ACTIVE.vst3" "$WORK/au/Libra
   codesign --force --deep --options runtime --timestamp --sign "$SIGN_APP" "$b"
 done
 # Licence texts go into both component packages (either may be deselected).
-for r in vst3 au; do "$ROOT/ci/check_licenses.sh" "$WORK/$r/Library/Application Support/SR-AUDIO/SR-ACTIVE"; done
+for r in vst3 au; do
+  "$ROOT/ci/check_licenses.sh" "$WORK/$r/Library/Application Support/SR-AUDIO/SR-ACTIVE"
+  cp "$ROOT/docs/Manual_JA.md" "$ROOT/docs/Manual_EN.md" "$WORK/$r/Library/Application Support/SR-AUDIO/SR-ACTIVE/"   # manuals (JA / EN)
+done
 pkgbuild --root "$WORK/vst3" --identifier com.sr-audio.sr-active.vst3 --version "$VERSION" --install-location / "$WORK/vst3.pkg"
 pkgbuild --root "$WORK/au"   --identifier com.sr-audio.sr-active.au   --version "$VERSION" --install-location / "$WORK/au.pkg"
 cat > "$WORK/dist.xml" <<XML

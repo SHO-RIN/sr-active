@@ -36,4 +36,6 @@ Insert SR-ACTIVE first on a bass DI/line track — before amp simulators or comp
 
 **Window size:** drag the bottom-right corner (75–200 %, HiDPI-sharp).
 
-SR-ACTIVE is an original SR-AUDIO design. It is not an official reproduction of, or affiliated with, any other manufacturer's product.
+SR-ACTIVE is SR-AUDIO's own DSP design. No other company's source code, schematics or images are used. Open-source components such as JUCE are listed in the bundled THIRD_PARTY_NOTICES.md and the licenses folder.
+
+This product is independently developed by SR-AUDIO and is not affiliated with, endorsed by, or sponsored by Bartolini, Inc. All third-party trademarks belong to their respective owners.

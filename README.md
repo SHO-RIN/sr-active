@@ -67,6 +67,9 @@ ci/leak_guard.sh           公開リポジトリ用の流出チェック（フ�
 - 不具合は Issues の「不具合報告」フォームからお願いします（個人情報・ライセンスキーは書かないでください）。
 - 外部からのプルリクエストは、現在は受け付けていません（[CONTRIBUTING.md](CONTRIBUTING.md)）。
 
+## 独自性・第三者の権利
+SR-AUDIO 独自の DSP です。他社のソースコード、回路図、画像は使用していません。JUCE などのオープンソース部品は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) のとおりです。参考にした公称値と非提携表記は、[マニュアル](docs/Manual_JA.md) と [DSP設計書 §0](docs/DSP_Design_JA.md) を参照してください。
+
 ## ライセンス
 All rights reserved / 無断転用禁止。[LICENSE.md](LICENSE.md) を参照してください。
 
@@ -79,7 +82,7 @@ Windows VST3, macOS VST3 / AU (Universal), mono / stereo, zero latency. JUCE 9.0
 
 - **Controls:** GAIN (-12 … +12 dB into the preamp), VOLUME (-inf … +12 dB), BASS (±19.2 dB at 50 Hz), TREBLE (±20.8 dB at 6 kHz), BYPASS, IN / OUT level LEDs, presets. A fixed internal cut around 500 Hz gives the vintage-active character.
 - **Status:** sound finalised by the owner's listening tests. DAW testing, installers and distribution are in progress. Version: `VERSION` file.
-- **Not a clone:** an original design that uses published nominal figures of vintage onboard bass preamps as targets. It does not claim to reproduce any commercial product, and contains no third-party code, names or artwork.
+- **Original DSP:** SR-AUDIO's own design. No other company's source code, schematics or images are used. Open-source components such as JUCE are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Reference figures and the non-affiliation notice: [Manual](docs/Manual_EN.md) and [DSP design §0](docs/DSP_Design_JA.md).
 
 ## Documents
 - [Manual (English)](docs/Manual_EN.md) / [マニュアル（日本語）](docs/Manual_JA.md)
