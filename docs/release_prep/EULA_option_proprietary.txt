@@ -1,0 +1,122 @@
+DRAFT - TO BE REVIEWED (NOT LEGAL ADVICE) / DRAFT - 要確認（法的助言ではない）
+[Option (b): free binaries, source "All rights reserved", JUCE used under a commercial
+ JUCE licence. Based on docs/EULA_DRAFT.txt. NOT yet checked against the text of the
+ JUCE End User Licence Agreement (juce.com could not be reached from the drafting
+ session). Check every clause against it, in particular 5 and 9, before use.
+ Remove these bracketed lines before use.]
+
+SR-ACTIVE END USER LICENSE AGREEMENT
+Copyright (c) 2026 SR-AUDIO. All rights reserved.
+
+By installing or using SR-ACTIVE ("the Software") you agree to this Agreement. If you do
+not agree, do not install or use the Software.
+
+1. Licence. SR-AUDIO grants you a free, non-exclusive, non-transferable licence to
+   install and use the Software, with no time limit, on any number of computers that
+   you own or control.
+
+2. Your audio. You may use the Software for any purpose, including commercial music
+   and audio production. The audio you make with the Software is yours, and SR-AUDIO
+   claims no rights in it.
+
+3. No account, no data. The Software needs no account, no licence key and no internet
+   connection. It makes no network connections and collects no personal data.
+
+4. Redistribution. You may not sell, rent, lend or redistribute the Software
+   (installers or plug-in files), on its own or bundled with anything else, without
+   prior written permission from SR-AUDIO. Please link to the official download page
+   instead.
+
+5. Restrictions. Except as far as applicable law expressly permits despite this
+   restriction, you may not reverse engineer, decompile, disassemble or modify the
+   Software, or remove or change any copyright, trademark or licence notice in it.
+
+6. Ownership. The Software is licensed, not sold. SR-AUDIO and its licensors keep all
+   rights, title and interest in the Software. "SR-AUDIO", "SR-ACTIVE" and the SR-AUDIO
+   logos are trademarks of SR-AUDIO.
+
+7. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+   PURPOSE AND NON-INFRINGEMENT. THIS DISCLAIMER IS MADE BY SR-AUDIO AND, FOR THEIR
+   COMPONENTS, BY ITS LICENSORS.
+
+8. Limitation of liability. TO THE EXTENT PERMITTED BY LAW, NEITHER SR-AUDIO NOR ITS
+   LICENSORS ARE LIABLE FOR ANY DAMAGES (INCLUDING LOSS OF DATA OR AUDIO, OR INDIRECT
+   OR CONSEQUENTIAL DAMAGES) ARISING FROM THE USE OF, OR INABILITY TO USE, THE SOFTWARE.
+   Some jurisdictions do not allow these limitations, so they may not apply to you.
+
+9. Third-party components. The Software is built with the JUCE framework, used by
+   SR-AUDIO under a commercial JUCE licence. This Agreement gives you no rights in
+   JUCE or in any other third-party component beyond the right to use them as part of
+   the Software. Open-source components included in the Software are under their own
+   licences, listed in THIRD_PARTY_NOTICES.md and the "licenses" folder installed with
+   the Software. Where those licences give you rights, nothing in this Agreement
+   limits them.
+
+10. Termination. This licence ends automatically if you break this Agreement. You must
+    then delete the Software.
+
+11. Other trademarks. All third-party trademarks belong to their respective owners.
+    SR-ACTIVE is independently developed by SR-AUDIO and is not affiliated with,
+    endorsed by, or sponsored by any other manufacturer.
+
+12. Governing law. [To be decided by SR-AUDIO: governing law and courts, for example the
+    laws of Japan.]
+
+------------------------------------------------------------------------------
+
+SR-ACTIVE 使用許諾契約（参考訳。英語の本文と食い違う場合は英語を優先します）
+
+SR-ACTIVE（以下「本ソフトウェア」）をインストールまたは使用することで、本契約に
+同意したものとみなします。同意しない場合は、インストールも使用もしないでください。
+
+1. 許諾。SR-AUDIO は、あなたが所有または管理するコンピューターに、台数と期限の
+   制限なく本ソフトウェアをインストールして使用することを、無料で許諾します。
+   この許諾は非独占的で、譲渡できません。
+
+2. 作った音。本ソフトウェアは、商用の楽曲や音声の制作を含め、どのような目的にも
+   使えます。本ソフトウェアで作った音はあなたのもので、SR-AUDIO は権利を主張
+   しません。
+
+3. アカウントもデータ収集もなし。アカウント登録、ライセンスキー、インターネット
+   接続は不要です。本ソフトウェアは通信をせず、個人情報を収集しません。
+
+4. 再配布。SR-AUDIO の書面による許可なく、本ソフトウェア（インストーラーや
+   プラグインのファイル）を、単体でも他のものとまとめても、販売、貸与、
+   再配布することはできません。公式のダウンロードページへのリンクを
+   お使いください。
+
+5. 禁止事項。適用される法律がこの制限にかかわらず明示的に認める範囲を除き、
+   本ソフトウェアのリバースエンジニアリング、逆コンパイル、逆アセンブル、改変は
+   できません。本ソフトウェアに含まれる著作権・商標・ライセンスの表示を消したり
+   変えたりすることもできません。
+
+6. 権利の帰属。本ソフトウェアは使用を許諾するもので、販売するものではありません。
+   本ソフトウェアのすべての権利は、SR-AUDIO とそのライセンサーに帰属します。
+   「SR-AUDIO」「SR-ACTIVE」の名前と SR-AUDIO のロゴは SR-AUDIO の商標です。
+
+7. 無保証。本ソフトウェアは「現状のまま」提供し、明示・黙示を問わず、どのような
+   保証もしません（商品性、特定の目的への適合性、権利の非侵害を含む）。この否認は、
+   SR-AUDIO と、各コンポーネントについてはそのライセンサーが行うものです。
+
+8. 責任の制限。法律で認められる範囲で、SR-AUDIO とそのライセンサーは、本ソフトウェアの
+   使用または使用できないことから生じた損害（データや音声の消失、間接的・派生的な
+   損害を含む）について責任を負いません。地域によってはこの制限が適用されない
+   ことがあります。
+
+9. サードパーティのコンポーネント。本ソフトウェアは JUCE フレームワークで作っており、
+   JUCE は SR-AUDIO が商用の JUCE ライセンスの条件で使っています。本契約は、
+   本ソフトウェアの一部として使う以外に、JUCE やほかのサードパーティの
+   コンポーネントについての権利をあなたに与えません。本ソフトウェアに含まれる
+   オープンソースのコンポーネントは、それぞれのライセンスに従います
+   （THIRD_PARTY_NOTICES.md と、一緒にインストールされる licenses フォルダーを
+   参照）。それらのライセンスがあなたに与える権利を、本契約は制限しません。
+
+10. 終了。本契約に違反した場合、この許諾は自動的に終了します。その場合は
+    本ソフトウェアを削除してください。
+
+11. 他社の商標。第三者の商標はそれぞれの権利者に帰属します。本製品は SR-AUDIO が
+    独自に開発したソフトウェアで、ほかのメーカーとの提携、承認、協賛関係は
+    ありません。
+
+12. 準拠法。[SR-AUDIO が決める: 準拠法と裁判所。例: 日本法]

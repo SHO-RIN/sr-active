@@ -1,0 +1,77 @@
+DRAFT - TO BE REVIEWED (NOT LEGAL ADVICE) / DRAFT - 要確認（法的助言ではない）
+[Option (a): SR-ACTIVE released under the GNU AGPLv3. This text is shown by the installers.
+ It must not add any restriction beyond the AGPLv3 (AGPLv3 section 10), so it is a notice,
+ not a separate set of restrictions. Remove these bracketed lines before use.]
+
+SR-ACTIVE - LICENCE NOTICE
+Copyright (C) 2026 SR-AUDIO
+
+1. Licence. SR-ACTIVE ("the Software") is free software, licensed under the GNU Affero
+   General Public License, version 3 ("AGPLv3"). The full text is in the file COPYING,
+   installed with the Software, and at https://www.gnu.org/licenses/agpl-3.0.html.
+   Nothing in this notice limits the rights the AGPLv3 gives you.
+
+2. Free of charge. SR-AUDIO provides the Software free of charge, with no time limit.
+   It needs no account, no licence key and no internet connection, and it makes no
+   network connections.
+
+3. Your audio. You may use the Software for any purpose, including commercial music
+   and audio production. The audio you make with the Software is yours.
+
+4. Source code. The complete source code for this version is available at
+   https://github.com/SHO-RIN/sr-active (tag v[VERSION]).
+
+5. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, AS
+   SET OUT IN SECTIONS 15 AND 16 OF THE AGPLv3. TO THE EXTENT PERMITTED BY LAW,
+   SR-AUDIO IS NOT LIABLE FOR ANY DAMAGES ARISING FROM THE USE OF THE SOFTWARE.
+
+6. Trademarks. "SR-AUDIO", "SR-ACTIVE" and the SR-AUDIO logos are trademarks of
+   SR-AUDIO and are not licensed under the AGPLv3 (AGPLv3 section 7(e)). A modified
+   version must use a different name.
+
+7. Third-party components. The Software includes the JUCE framework (used under the
+   AGPLv3) and other components under their own licences, listed in
+   THIRD_PARTY_NOTICES.md and the "licenses" folder installed with the Software.
+
+8. Other trademarks. All third-party trademarks belong to their respective owners.
+   SR-ACTIVE is independently developed by SR-AUDIO and is not affiliated with,
+   endorsed by, or sponsored by any other manufacturer.
+
+------------------------------------------------------------------------------
+
+SR-ACTIVE ライセンスの案内
+Copyright (C) 2026 SR-AUDIO
+
+1. ライセンス。SR-ACTIVE（以下「本ソフトウェア」）はフリーソフトウェアです。
+   GNU Affero General Public License 第 3 版（以下「AGPLv3」）の条件で提供します。
+   全文は、本ソフトウェアと一緒にインストールされる COPYING と、
+   https://www.gnu.org/licenses/agpl-3.0.html にあります。この案内は、AGPLv3 が
+   あなたに与える権利を制限しません。
+
+2. 無料。SR-AUDIO は本ソフトウェアを無料で、期限なく提供します。アカウント登録、
+   ライセンスキー、インターネット接続は不要で、通信もしません。
+
+3. 作った音。本ソフトウェアは、商用の楽曲や音声の制作を含め、どのような目的にも
+   使えます。本ソフトウェアで作った音は、あなたのものです。
+
+4. ソースコード。このバージョンの完全なソースコードは、
+   https://github.com/SHO-RIN/sr-active（タグ v[VERSION]）で入手できます。
+
+5. 無保証。本ソフトウェアは、AGPLv3 第 15 条・第 16 条のとおり「現状のまま」提供し、
+   どのような保証もしません。法律で認められる範囲で、SR-AUDIO は本ソフトウェアの
+   使用から生じた損害について責任を負いません。
+
+6. 商標。「SR-AUDIO」「SR-ACTIVE」の名前と SR-AUDIO のロゴは SR-AUDIO の商標で、
+   AGPLv3 の対象ではありません（AGPLv3 第 7 条 (e)）。改変版には別の名前を
+   付けてください。
+
+7. サードパーティのコンポーネント。本ソフトウェアには、JUCE フレームワーク
+   （AGPLv3 の条件で使用）と、それぞれのライセンスに従うコンポーネントが
+   含まれます。THIRD_PARTY_NOTICES.md と、一緒にインストールされる licenses
+   フォルダーを参照してください。
+
+8. 他社の商標。第三者の商標はそれぞれの権利者に帰属します。本製品は SR-AUDIO が
+   独自に開発したソフトウェアで、ほかのメーカーとの提携、承認、協賛関係は
+   ありません。
+
+正式な条件は AGPLv3 の英語の原文です。この日本語は参考訳です。
