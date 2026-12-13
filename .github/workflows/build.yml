@@ -1,5 +1,5 @@
 # Builds SR-ACTIVE (release + DEV) on Windows and macOS, runs the DSP harness and pluginval,
-# and keeps the Windows check set as a short-lived workflow artifact (no public release). No signing here.
+# and auval. Build/test only: no artifacts are uploaded and nothing is published. No signing here.
 name: build
 on:
   push:
@@ -22,25 +22,36 @@ jobs:
   leak-guard:               # public repo: no secrets / private product code / personal data, in files or history
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: Leak guard (file names only are printed, never contents)
+        env:
+          LEAK_GUARD_EXTRA: ${{ secrets.LEAK_GUARD_EXTRA }}
         run: bash ci/leak_guard.sh --history
+      - name: Select platforms (unselected platforms get no job at all)
+        id: m
+        env:
+          TARGET: ${{ inputs.target || 'all' }}
+        run: |
+          win='{"label":"windows-x64","os":"windows-2022","pv":"pluginval_Windows.zip","pvsha":"c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab","pvbin":"pluginval.exe"}'
+          mac='{"label":"macos-arm64","os":"macos-15","pv":"pluginval_macOS.zip","pvsha":"3c4c533bda0c5059eea3ddaea752d757ee2025041f0f47e6bcb0e87f6082b29f","pvbin":"pluginval.app/Contents/MacOS/pluginval"}'
+          case "$TARGET" in
+            windows-x64) inc="[$win]" ;;
+            macos-arm64) inc="[$mac]" ;;
+            *)           inc="[$win,$mac]" ;;
+          esac
+          echo "matrix={\"include\":$inc}" >> "$GITHUB_OUTPUT"
   build:
     needs: leak-guard
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { label: windows-x64, os: windows-2022, pv: pluginval_Windows.zip, pvbin: pluginval.exe }
-          - { label: macos-arm64, os: macos-15,     pv: pluginval_macOS.zip,   pvbin: pluginval.app/Contents/MacOS/pluginval }
+      matrix: ${{ fromJSON(needs.leak-guard.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
-      - name: Skip unselected platform
-        if: github.event_name == 'workflow_dispatch' && inputs.target != 'all' && inputs.target != matrix.label
-        run: echo "skipped" && exit 0
       - uses: actions/checkout@v4
       - name: Cache fetched dependencies (JUCE)
         uses: actions/cache@v4
@@ -56,16 +67,20 @@ jobs:
         shell: bash
         run: |
           cmake --build build/release --config Release --parallel
+          cmake --build build/release --config Release --parallel --target state_tests
           cmake --build build/dev --config Release --parallel --target SR_ACTIVE_VST3
-      - name: DSP harness (stress / bypass / buffer sizes / latency / CPU)
+      - name: DSP harness (stress / bypass / ceiling / buffer sizes / latency / CPU) + state/preset tests
         shell: bash
         run: |
           exe=$(find build/release -type f \( -name dsp_harness -o -name dsp_harness.exe \) | head -1)
-          "$exe" stress && "$exe" bypass && "$exe" blocksize && "$exe" latency && "$exe" bench && "$exe" cpu
+          "$exe" stress && "$exe" bypass && "$exe" ceiling && "$exe" blocksize && "$exe" latency && "$exe" bench && "$exe" cpu
+          t=$(find build/release -type f \( -name state_tests -o -name state_tests.exe \) | head -1); "$t"
       - name: pluginval (release + dev)
         shell: bash
         run: |
-          curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/${{ matrix.pv }}
+          curl -fsSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/${{ matrix.pv }}
+          if command -v sha256sum >/dev/null; then sum="sha256sum"; else sum="shasum -a 256"; fi
+          echo "${{ matrix.pvsha }}  pv.zip" | $sum -c -
           if command -v unzip >/dev/null; then unzip -q pv.zip; else 7z x -y pv.zip > /dev/null; fi
           ./${{ matrix.pvbin }} --strictness-level 10 --validate-in-process --skip-gui-tests \
             "$(find build/release -name 'SR-ACTIVE.vst3' -type d | head -1)"
@@ -78,27 +93,3 @@ jobs:
           cp -R "$(find build/release -name 'SR-ACTIVE.component' -type d | head -1)" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
           auval -v aufx SrAc Srau
-      - name: Package Windows check set
-        if: runner.os == 'Windows'
-        shell: bash
-        run: |
-          mkdir -p pkg/SR-ACTIVE-Windows-Check/release pkg/SR-ACTIVE-Windows-Check/dev
-          cp -R "$(find build/release -name 'SR-ACTIVE.vst3' -type d | head -1)" pkg/SR-ACTIVE-Windows-Check/release/
-          cp -R "$(find build/dev -name 'SR-ACTIVE DEV.vst3' -type d | head -1)" pkg/SR-ACTIVE-Windows-Check/dev/
-          cp installer/WINDOWS_CHECK_JA.md docs/Manual_JA.md pkg/SR-ACTIVE-Windows-Check/
-          echo "commit ${GITHUB_SHA}" > pkg/SR-ACTIVE-Windows-Check/BUILD_INFO.txt
-          objdump -p "$(find pkg/SR-ACTIVE-Windows-Check/release -name '*.vst3' -type f | head -1)" | grep "DLL Name" >> pkg/SR-ACTIVE-Windows-Check/BUILD_INFO.txt || true
-      - uses: actions/upload-artifact@v4
-        if: runner.os == 'Windows'
-        with:
-          name: SR-ACTIVE-Windows-Check
-          path: pkg/
-          retention-days: 3
-      - uses: actions/upload-artifact@v4
-        if: runner.os == 'macOS'
-        with:
-          name: SR-ACTIVE-macOS
-          path: |
-            build/release/**/SR-ACTIVE.vst3
-            build/release/**/SR-ACTIVE.component
-          retention-days: 3

@@ -29,10 +29,15 @@ juce::String PresetManager::getFactoryPresetName (int i) const
 {
     return juce::isPositiveAndBelow (i, getNumFactoryPresets()) ? factory()[(size_t) i].name : juce::String();
 }
+int PresetManager::getNumUserPresets() const { const juce::ScopedLock sl (lock); return userPresets.size(); }
+juce::String PresetManager::getCurrentPresetName() const { const juce::ScopedLock sl (lock); return currentName; }
+void PresetManager::setCurrentPresetName (const juce::String& n) { const juce::ScopedLock sl (lock); currentName = n; }
+
 int PresetManager::getCurrentFactoryIndex() const
 {
+    const auto cur = getCurrentPresetName();
     for (size_t i = 0; i < factory().size(); ++i)
-        if (factory()[i].name == currentName) return (int) i;
+        if (factory()[i].name == cur) return (int) i;
     return -1;
 }
 void PresetManager::loadFactoryPreset (int i)
@@ -44,6 +49,7 @@ juce::StringArray PresetManager::getAllPresetNames() const
 {
     juce::StringArray names;
     for (auto& p : factory()) names.add (p.name);
+    const juce::ScopedLock sl (lock);
     for (auto& p : userPresets) names.add (p.name);
     return names;
 }
@@ -51,14 +57,19 @@ juce::StringArray PresetManager::getAllPresetNames() const
 void PresetManager::loadByIndex (int index)
 {
     const int nf = getNumFactoryPresets();
-    if (index < nf) loadFactoryPreset (index);
-    else if (juce::isPositiveAndBelow (index - nf, userPresets.size())) apply (userPresets.getReference (index - nf));
+    if (index < nf) { loadFactoryPreset (index); return; }
+    std::optional<Preset> p;
+    {
+        const juce::ScopedLock sl (lock);
+        if (juce::isPositiveAndBelow (index - nf, userPresets.size())) p = userPresets.getReference (index - nf);
+    }
+    if (p) apply (*p);   // parameters are set outside the lock (hosts may call back synchronously)
 }
 
 void PresetManager::step (int delta)
 {
     const auto names = getAllPresetNames();
-    int idx = names.indexOf (currentName);
+    int idx = names.indexOf (getCurrentPresetName());
     idx = idx < 0 ? 0 : (idx + delta + names.size()) % names.size();
     loadByIndex (idx);
 }
@@ -77,19 +88,35 @@ void PresetManager::apply (const Preset& p)
     set (params::volume, p.volumeDb);
     set (params::bass, p.bassDb);
     set (params::treble, p.trebleDb);
-    currentName = p.name;
+    setCurrentPresetName (p.name);
+}
+
+/** Values outside a parameter's range (hand-edited files, presets from a build with a different
+    voicing) are clamped to that parameter's actual range; non-finite values become the default. */
+PresetManager::Preset PresetManager::clampToRanges (const juce::String& name, double volume, double bass, double treble) const
+{
+    auto clampTo = [this] (const juce::ParameterID& id, double v, double def)
+    {
+        auto* prm = dynamic_cast<juce::RangedAudioParameter*> (apvts.getParameter (id.getParamID()));
+        if (! std::isfinite (v)) v = def;
+        if (prm == nullptr) return (float) v;
+        const auto& r = prm->getNormalisableRange();
+        return (float) juce::jlimit ((double) r.start, (double) r.end, v);
+    };
+    return { name, clampTo (params::volume, volume, 0.0), clampTo (params::bass, bass, 0.0), clampTo (params::treble, treble, 0.0) };
 }
 
 std::optional<PresetManager::Preset> PresetManager::findByName (const juce::String& n) const
 {
     for (auto& p : factory()) if (p.name == n) return p;
+    const juce::ScopedLock sl (lock);
     for (auto& p : userPresets) if (p.name == n) return p;
     return std::nullopt;
 }
 
 bool PresetManager::isModified() const
 {
-    auto p = findByName (currentName);
+    auto p = findByName (getCurrentPresetName());
     if (! p) return false;
     auto get = [this] (const juce::ParameterID& id) { return apvts.getRawParameterValue (id.getParamID())->load(); };
     return std::abs (get (params::volume) - p->volumeDb) > 0.05f
@@ -105,16 +132,17 @@ juce::File PresetManager::getUserPresetFolder()
 
 void PresetManager::refreshUserPresets()
 {
-    userPresets.clear();
+    juce::Array<Preset> found;
     auto dir = getUserPresetFolder();
     for (auto& f : dir.findChildFiles (juce::File::findFiles, false, "*.srpreset"))
         if (auto xml = juce::XmlDocument::parse (f))
             if (xml->hasTagName ("SRActivePreset"))
-                userPresets.add ({ xml->getStringAttribute ("name", f.getFileNameWithoutExtension()),
-                                   (float) juce::jlimit (-100.0, 12.0, xml->getDoubleAttribute ("volume")),
-                                   (float) juce::jlimit (-12.0, 12.0, xml->getDoubleAttribute ("bass")),
-                                   (float) juce::jlimit (-13.0, 13.0, xml->getDoubleAttribute ("treble")) });
-    std::sort (userPresets.begin(), userPresets.end(), [] (auto& a, auto& b) { return a.name.compareNatural (b.name) < 0; });
+                found.add (clampToRanges (xml->getStringAttribute ("name", f.getFileNameWithoutExtension()),
+                                          xml->getDoubleAttribute ("volume"), xml->getDoubleAttribute ("bass"),
+                                          xml->getDoubleAttribute ("treble")));
+    std::sort (found.begin(), found.end(), [] (auto& a, auto& b) { return a.name.compareNatural (b.name) < 0; });
+    const juce::ScopedLock sl (lock);
+    userPresets.swapWith (found);
 }
 
 bool PresetManager::saveUserPreset (const juce::String& rawName)
@@ -133,7 +161,7 @@ bool PresetManager::saveUserPreset (const juce::String& rawName)
     xml.setAttribute ("treble", get (params::treble));
     if (! xml.writeTo (dir.getChildFile (name + ".srpreset"))) return false;
     refreshUserPresets();
-    currentName = name;
+    setCurrentPresetName (name);
     return true;
 }
 }

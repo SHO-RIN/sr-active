@@ -1,6 +1,6 @@
 // SR-AUDIO shared UI kit — LookAndFeel and drawing helpers.
-// Written to be product-independent so it can move into the shared SR-AUDIO UI library
-// (SR-ZONE / GRIP COMP) once those repositories are available. Nothing here is SR-ACTIVE specific.
+// Written to be product-independent so it could later move into a shared SR-AUDIO UI library.
+// Nothing here is SR-ACTIVE specific.
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <map>

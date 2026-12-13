@@ -4,30 +4,39 @@
 # 見つかった「ファイル名」だけを表示し、中身（秘密そのもの）はログに出さない。見つかったら終了コード 1。
 # 使い方: 対象リポジトリのフォルダで  bash ci/leak_guard.sh [--history]
 set -u
-PATTERNS='BEGIN (RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|sk_live_[A-Za-z0-9]{10,}|xox[bpas]-[A-Za-z0-9-]{10,}|[Mm]oonbase|SRZ_LICENSING|ActivationConfig|P8BDAHXYS4|@icloud[.]com|@gmail[.]com'
+# 一般的な秘密の形だけをここに書く。製品名・Team ID などの非公開の語は、公開リポジトリに書かず
+# 環境変数 LEAK_GUARD_EXTRA（GitHub Actions では Repository secret）で渡す（Codex 48 / Gemini 指摘）
+PATTERNS='BEGIN (RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|sk_live_[A-Za-z0-9]{10,}|xox[bpas]-[A-Za-z0-9-]{10,}|@icloud[.]com|@gmail[.]com'
+[ -n "${LEAK_GUARD_EXTRA:-}" ] && PATTERNS="$PATTERNS|$LEAK_GUARD_EXTRA"
 FORBIDDEN_FILES='(^|/)(Licensing[.](cpp|h)|[^/]*[.](p12|pem|key|mobileprovision)|[.]env|credentials[.]json|[^/]*_private[.][^/]*)$'
 SELF='leak_guard.sh'
 fail=0
 
-check_names() {  # stdin: NUL 区切りのファイル名
-  local hits; hits=$(tr '\0' '\n' | grep -E -i "$FORBIDDEN_FILES" | sort -u)
+check_names() {  # 引数のファイル（NUL 区切りのファイル名）を調べる。親シェルで呼ぶので fail が残る
+  local hits; hits=$(tr '\0' '\n' < "$1" | grep -E -i "$FORBIDDEN_FILES" | sort -u)
   [ -n "$hits" ] && { echo "NG: 公開してはいけないファイル名:"; echo "$hits"; fail=1; }
+  return 0
 }
+TMP=$(mktemp); trap 'rm -f "$TMP"' EXIT
 
 echo "== 今のファイル"
-git ls-files -z | check_names
-hits=$(git grep -l -I -E "$PATTERNS" -- . ":!*$SELF" 2>/dev/null); rc=$?
+git ls-files -z > "$TMP" || { echo "ERROR: ls-files 失敗"; exit 2; }
+check_names "$TMP"
+hits=$(git grep -l -I -E "$PATTERNS" -- . ":!ci/$SELF" ":!tools/$SELF" 2>/dev/null); rc=$?
 [ $rc -gt 1 ] && { echo "ERROR: git grep 失敗"; exit 2; }
 [ -n "$hits" ] && { echo "NG: 秘密・非公開の文字列を含むファイル:"; echo "$hits"; fail=1; }
 
 if [ "${1:-}" = "--history" ]; then
   echo "== 全履歴（到達できる全コミットの全ファイル）"
   objs=$(git rev-list --all --objects) || { echo "ERROR: rev-list 失敗"; exit 2; }
-  printf '%s\n' "$objs" | awk 'NF>1{ $1=""; sub(/^ /,""); printf "%s%c", $0, 0 }' | check_names
+  # 全コミットのツリーの全パス（同じ中身が使い回されていてもパスごとに見る）
+  : > "$TMP"
+  for c in $(git rev-list --all); do git ls-tree -r -z --name-only "$c" >> "$TMP" || { echo "ERROR: ls-tree 失敗"; exit 2; }; done
+  check_names "$TMP"
   # 中身: 重複しないファイル（blob）ごとに 1 回だけ調べる
   while read -r sha path; do
     [ -z "$path" ] && continue
-    case "$path" in *"$SELF") continue;; esac
+    [ "$path" = "ci/$SELF" ] || [ "$path" = "tools/$SELF" ] && continue
     [ "$(git cat-file -t "$sha")" = blob ] || continue
     if git cat-file -p "$sha" | LC_ALL=C grep -q -I -E "$PATTERNS"; then
       echo "NG: 履歴の中のファイル: $path（blob ${sha:0:10}）"; fail=1

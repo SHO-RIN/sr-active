@@ -306,16 +306,19 @@ void EditorContent::showSaveDialog()
     saveDialog->addTextEditor ("name", proc.presets.getCurrentPresetName() + " 2");
     saveDialog->addButton ("Save", 1, KeyPress (KeyPress::returnKey));
     saveDialog->addButton ("Cancel", 0, KeyPress (KeyPress::escapeKey));
-    saveDialog->enterModalState (true, ModalCallbackFunction::create ([this] (int result)
+    // The editor can be closed while the dialog is open: the callback only touches us through a SafePointer.
+    saveDialog->enterModalState (true, ModalCallbackFunction::create ([safe = Component::SafePointer<EditorContent> (this)] (int result)
     {
-        if (result == 1 && saveDialog != nullptr)
+        auto* self = safe.getComponent();
+        if (self == nullptr) return;
+        if (result == 1 && self->saveDialog != nullptr)
         {
-            const auto name = saveDialog->getTextEditorContents ("name");
-            if (! proc.presets.saveUserPreset (name))
+            const auto name = self->saveDialog->getTextEditorContents ("name");
+            if (! self->proc.presets.saveUserPreset (name))
                 AlertWindow::showMessageBoxAsync (MessageBoxIconType::WarningIcon, "Save Preset", "Could not save the preset.");
-            rebuildPresetList();
+            self->rebuildPresetList();
         }
-        saveDialog.reset();
+        self->saveDialog.reset();
     }), false);
 }
 
@@ -333,7 +336,7 @@ void EditorContent::timerCallback()
     const auto now = Time::getMillisecondCounter();
     // INPUT LED = "is signal coming in" + level: off / green >= -48 dBFS / yellow >= -6 dBFS / red = 0 dBFS clip.
     // Measured before BYPASS, so it also lights while bypassed. Held by the UI so short notes stay visible.
-    const float inPk = proc.inputPeak.load();
+    const float inPk = proc.inputPeak.exchange (0.0f);   // read-and-clear: no peak written in between is lost
     int level = inPk >= 0.5012f ? 2 : (inPk >= 0.003981f ? 1 : 0);   // -6 dBFS, -48 dBFS
     if (proc.inputClipped.exchange (false)) level = 3;
     static constexpr juce::uint32 holdMs[] = { 0, 150, 400, 1500 };
@@ -343,7 +346,6 @@ void EditorContent::timerCallback()
     // CLIP LED = output reached 0 dBFS.
     if (proc.outputClipped.exchange (false)) outClipUntil = now + 1500;
     outLed.setLit (now < outClipUntil);
-    proc.inputPeak.store (0.0f); proc.outputPeak.store (0.0f);
 }
 
 //==============================================================================

@@ -105,6 +105,14 @@ target_link_libraries(SR_ACTIVE
 add_executable(dsp_harness tests/dsp_harness.cpp)
 target_include_directories(dsp_harness PRIVATE Source)
 
+# Host-state / preset tests (JUCE console app; run in CI)
+juce_add_console_app(state_tests PRODUCT_NAME "state_tests")
+target_sources(state_tests PRIVATE tests/state_tests.cpp)
+target_include_directories(state_tests PRIVATE Source $<TARGET_PROPERTY:SR_ACTIVE,INCLUDE_DIRECTORIES>)
+target_compile_definitions(state_tests PRIVATE $<TARGET_PROPERTY:SR_ACTIVE,COMPILE_DEFINITIONS>)
+target_link_libraries(state_tests PRIVATE SR_ACTIVE juce::juce_recommended_config_flags)
+set_target_properties(state_tests PROPERTIES EXCLUDE_FROM_ALL TRUE)
+
 # Offscreen editor snapshot tool (design review)
 juce_add_console_app(ui_snapshot PRODUCT_NAME "ui_snapshot")
 target_sources(ui_snapshot PRIVATE tests/ui_snapshot.cpp)

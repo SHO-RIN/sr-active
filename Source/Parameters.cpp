@@ -67,14 +67,17 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     using namespace juce;
     AudioProcessorValueTreeState::ParameterLayout layout;
 
+    // The host shows "<text> <label>": the text carries no unit, so it never reads "dB dB".
+    // (The plug-in's own value boxes use gainToText / volumeToText, which add the unit.)
+    auto noUnit = [] (String t) { return t.upToLastOccurrenceOf (" dB", false, false); };
     auto gainAttr = AudioParameterFloatAttributes()
                         .withLabel ("dB")
-                        .withStringFromValueFunction ([] (float v, int) { return gainToText (v); })
+                        .withStringFromValueFunction ([noUnit] (float v, int) { return noUnit (gainToText (v)); })
                         .withValueFromStringFunction ([] (const String& s) { return parseDb (s).value_or (0.0f); });
 
     layout.add (std::make_unique<AudioParameterFloat> (volume, "Volume", volumeRange(), 0.0f,
         AudioParameterFloatAttributes().withLabel ("dB")
-            .withStringFromValueFunction ([] (float v, int) { return volumeToText (v); })
+            .withStringFromValueFunction ([noUnit] (float v, int) { return noUnit (volumeToText (v)); })
             .withValueFromStringFunction ([] (const String& s) { return parseDb (s).value_or (0.0f); })));
    #if SR_ACTIVE_DEV
     const float scale = 1.0f;   // DEV: knob shows the nominal value; candidates scale it in the DSP

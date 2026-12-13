@@ -1,6 +1,7 @@
 // Offline measurement / stress harness for the SR-ACTIVE DSP core (no JUCE needed).
 // Build: g++ -O2 -std=c++17 -I Source tests/dsp_harness.cpp -o build/dsp_harness
 #include "dsp/SRActiveDSP.h"
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -97,7 +98,8 @@ static int cmdBench()
     return 0;
 }
 
-// stress : NaN/Inf/huge input, denormal tails, fast automation, rate changes
+// stress : NaN/Inf/huge input, denormal tails, fast automation, rate changes (default voicing = C4 product,
+// plus Prototype B for DEV coverage), 44.1 ... 192 kHz
 static int cmdStress()
 {
     int failures = 0;
@@ -129,23 +131,82 @@ static int cmdStress()
     return failures ? 1 : 0;
 }
 
-// bypass : verifies bit-exact bypass after crossfade and click-free transitions
+// bypass : (1) bit-exact output once the bypass crossfade has finished and click-free fades in both directions,
+// (2) while fully bypassed, any input (NaN, Inf, > +36 dBFS, denormals) comes out bit-for-bit unchanged.
+// Default voicing (C4 product), BASS/TREBLE at full boost, 44.1 ... 192 kHz. Fails on any mismatch or click.
 static int cmdBypass()
 {
-    Engine e; e.setBassDb (12); e.setTrebleDb (13); e.prepare (48000.0);
-    std::vector<float> in (48000), out;
-    for (int i = 0; i < 48000; ++i) in[i] = 0.5f * (float) std::sin (2 * kPi * 41.2 * i / 48000.0);
-    out = in;
-    float* ch[1] = { out.data() };
-    e.process (ch, 1, 12000);
-    e.setBypassed (true);
-    float* ch2[1] = { out.data() + 12000 }; e.process (ch2, 1, 36000);
-    int mismatches = 0; for (int i = 24000; i < 48000; ++i) if (out[i] != in[i]) ++mismatches;
-    double maxStep = 0; for (int i = 11000; i < 14000; ++i) maxStep = std::max (maxStep, (double) std::abs (out[i] - out[i - 1]));
-    double refStep = 0; for (int i = 1000; i < 11000; ++i) refStep = std::max (refStep, (double) std::abs (out[i] - out[i - 1]));
-    std::printf ("bypass: bit-exact after fade: %s (%d mismatches); max sample step in fade %.5f vs steady %.5f -> %s\n",
-                 mismatches ? "NO" : "YES", mismatches, maxStep, refStep, maxStep <= refStep * 1.5 ? "click-free" : "CHECK");
-    return mismatches ? 1 : 0;
+    int fails = 0;
+    for (double fs : { 44100.0, 48000.0, 88200.0, 96000.0, 176400.0, 192000.0 })
+    {
+        const int N = (int) fs, a = N / 4, fadeEnd = N / 2, back = (3 * N) / 4;
+        Engine e; e.setBassDb (12); e.setTrebleDb (13); e.prepare (fs);
+        std::vector<float> in (N), out;
+        for (int i = 0; i < N; ++i) in[i] = 0.25f * (float) std::sin (2 * kPi * 41.2 * i / fs);
+        out = in;
+        float* c1[1] = { out.data() };     e.process (c1, 1, a);
+        e.setBypassed (true);
+        float* c2[1] = { out.data() + a }; e.process (c2, 1, back - a);
+        int mismatches = 0; for (int i = fadeEnd; i < back; ++i) if (out[i] != in[i]) ++mismatches;
+        e.setBypassed (false);
+        float* c3[1] = { out.data() + back }; e.process (c3, 1, N - back);
+        // click check: largest sample-to-sample step inside each fade vs. the largest step of the steady
+        // processed / dry signal around it (a 20 ms equal-gain fade between phase-coherent paths adds no step)
+        auto maxStep = [&] (int from, int to) { double m = 0; for (int i = std::max (1, from); i < to; ++i) m = std::max (m, (double) std::abs (out[i] - out[i - 1])); return m; };
+        const double steady = std::max (maxStep (a / 4, a), maxStep (fadeEnd, back));
+        const double f1 = maxStep (a, a + N / 20), f2 = maxStep (back, back + N / 20);
+        const bool clickFree = f1 <= steady * 1.5 && f2 <= steady * 1.5;
+
+        // raw pass-through while fully bypassed
+        std::vector<float> weird = { NAN, -NAN, INFINITY, -INFINITY, 100.0f, -1.0e30f, 64.5f, 1.0e-40f, -0.0f, 0.5f };
+        std::vector<float> w2 = weird;
+        float* c4[1] = { w2.data() };
+        e.setBypassed (true); { std::vector<float> settle (N / 10, 0.1f); float* cs[1] = { settle.data() }; e.process (cs, 1, (int) settle.size()); }
+        e.process (c4, 1, (int) w2.size());
+        const bool raw = std::memcmp (w2.data(), weird.data(), weird.size() * sizeof (float)) == 0;
+        std::vector<float> after (256, 0.1f); float* c5[1] = { after.data() }; e.setBypassed (false); e.process (c5, 1, 256);
+        bool finiteAfter = true; for (auto x : after) finiteAfter = finiteAfter && std::isfinite (x);
+
+        const bool ok = mismatches == 0 && clickFree && raw && finiteAfter;
+        if (! ok) ++fails;
+        std::printf ("fs=%6.0f bypass: bit-exact after fade %s (%d mismatches) | max step in fades %.5f / %.5f vs steady %.5f -> %s | "
+                     "NaN/Inf/>36 dBFS passed unchanged while bypassed: %s | processed path finite afterwards: %s\n",
+                     fs, mismatches ? "NO" : "YES", mismatches, f1, f2, steady, clickFree ? "click-free" : "CHECK",
+                     raw ? "YES" : "NO", finiteAfter ? "YES" : "NO");
+    }
+    std::printf ("bypass: %s\n", fails ? "FAIL" : "PASS");
+    return fails ? 1 : 0;
+}
+
+// ceiling : output soft ceiling. Bit-exact below -1.5 dBFS, never above -0.1 dBFS, continuous and monotonic,
+// CLIP peak still reports the pre-ceiling level, and an engine driven 24 dB into it stays below the ceiling.
+static int cmdCeiling()
+{
+    int fails = 0;
+    SoftCeiling sc; sc.prepare();
+    const double T = SoftCeiling::threshold(), C = SoftCeiling::ceiling();
+    int notExact = 0; for (int i = 0; i <= 100000; ++i) { const double a = T * i / 100000.0; if (sc.process (a) != a || sc.process (-a) != -a) ++notExact; }
+    double prev = 0, maxOut = 0, maxJump = 0; bool mono = true;
+    for (int i = 0; i <= 200000; ++i) { const double a = 4.0 * i / 200000.0, o = sc.process (a); if (o < prev) mono = false; maxJump = std::max (maxJump, o - prev); prev = o; maxOut = std::max (maxOut, o); }
+    const double slopeAtT = (sc.process (T + 1e-7) - sc.process (T)) / 1e-7;
+    std::printf ("ceiling: T=%.4f (%.2f dBFS) C=%.5f (%.2f dBFS) | bit-exact below T: %s (%d) | max out for |x|<=4: %.6f (%.3f dBFS) | monotonic: %s | slope at T: %.6f\n",
+                 T, 20 * std::log10 (T), C, 20 * std::log10 (C), notExact ? "NO" : "YES", notExact, maxOut, 20 * std::log10 (maxOut), mono ? "YES" : "NO", slopeAtT);
+    if (notExact || maxOut > C * (1.0 + 1e-12) || ! mono || std::abs (slopeAtT - 1.0) > 1e-3) ++fails;
+    for (double fs : { 44100.0, 48000.0, 96000.0, 192000.0 })
+    {
+        Engine e; e.setBassDb (12); e.setTrebleDb (13); e.setVolumeDb (12); e.prepare (fs);
+        std::vector<float> x ((size_t) fs);
+        for (size_t i = 0; i < x.size(); ++i) x[i] = 0.9f * (float) std::sin (2 * kPi * 55.0 * (double) i / fs) + 0.3f * (float) std::sin (2 * kPi * 3000.0 * (double) i / fs);
+        float* ch[1] = { x.data() }; e.process (ch, 1, (int) x.size());
+        float mx = 0; for (auto v : x) mx = std::max (mx, std::abs (v));
+        const float clipPk = e.getLastOutputPeak();
+        const bool ok = mx <= (float) C && clipPk >= 1.0f;   // float rounding may land exactly on C
+        if (! ok) ++fails;
+        std::printf ("fs=%6.0f hot input (+12 dB VOLUME, full boost): output max %.4f dBFS (<= -0.1), CLIP peak (pre-ceiling) %+.1f dBFS -> %s\n",
+                     fs, 20 * std::log10 (mx), 20 * std::log10 (clipPk), ok ? "OK" : "CHECK");
+    }
+    std::printf ("ceiling: %s\n", fails ? "FAIL" : "PASS");
+    return fails ? 1 : 0;
 }
 
 // blocksize : output must not depend on the host buffer size (1 ... 4096, odd sizes, sizes changing
@@ -257,14 +318,14 @@ static int cmdLatency()
     return fails ? 1 : 0;
 }
 
-// cpu : cost per host buffer size, worst case (stereo, candidate C3, BASS/TREBLE automated every block,
-// 96 kHz too). Reports average load and the slowest single block as a fraction of that block's real-time budget.
+// cpu : cost per host buffer size, worst case (stereo, default voicing = C4 product, BASS/TREBLE automated every
+// block, 44.1 ... 192 kHz). Reports average load and the slowest single block as a fraction of that block's budget.
 static int cmdCpu()
 {
-    for (double fs : { 48000.0, 96000.0 })
+    for (double fs : { 44100.0, 48000.0, 96000.0, 176400.0, 192000.0 })
     for (int bs : { 32, 64, 128, 256, 512, 1024, 2048 })
     {
-        Engine e; e.setVoicing (makeCandidate (3)); e.prepare (fs);
+        Engine e; e.setVoicing (Voicing {}); e.prepare (fs);
         const int total = (int) (fs * 20); const int blocks = total / bs;
         std::vector<float> L (bs), R (bs); std::mt19937 rng (1); std::normal_distribution<float> nd (0, 0.3f);
         double sum = 0; std::vector<double> times; times.reserve (blocks);
@@ -288,13 +349,14 @@ static int cmdCpu()
 
 int main (int argc, char** argv)
 {
-    if (argc < 2) { std::fprintf (stderr, "usage: fr|process|bench|stress|bypass|blocksize|latency|cpu\n"); return 2; }
+    if (argc < 2) { std::fprintf (stderr, "usage: fr|process|bench|stress|bypass|ceiling|blocksize|latency|cpu\n"); return 2; }
     std::string c = argv[1];
     if (c == "fr" && argc >= 5) return cmdFr (argc, argv);
     if (c == "process" && argc >= 6) return cmdProcess (argc, argv);
     if (c == "bench") return cmdBench();
     if (c == "stress") return cmdStress();
     if (c == "bypass") return cmdBypass();
+    if (c == "ceiling") return cmdCeiling();
     if (c == "blocksize") return cmdBlocksize();
     if (c == "latency") return cmdLatency();
     if (c == "cpu") return cmdCpu();

@@ -12,9 +12,10 @@ public:
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
+    void reset() override;
     bool isBusesLayoutSupported (const BusesLayout&) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
-    void processBlock (juce::AudioBuffer<double>&, juce::MidiBuffer&) override;
+    using AudioProcessor::processBlock;   // double precision is not advertised
     bool supportsDoublePrecisionProcessing() const override { return false; }
 
     juce::AudioProcessorEditor* createEditor() override;
@@ -24,7 +25,7 @@ public:
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
-    double getTailLengthSeconds() const override { return 0.0; }
+    double getTailLengthSeconds() const override { return 0.25; }   // ring-out of the 5 Hz subsonic filter and the shelves (the 2 Hz DC blocker only carries the tiny saturation DC)
 
     int getNumPrograms() override;
     int getCurrentProgram() override;
@@ -40,12 +41,14 @@ public:
     juce::AudioProcessorValueTreeState apvts;
     sractive::PresetManager presets;
 
-    // Meters (audio thread -> UI). Peak-hold is done by the UI.
-    std::atomic<float> inputPeak { 0.0f }, outputPeak { 0.0f };
+    // Meters (audio thread -> UI). The audio thread raises inputPeak with a CAS max; the UI reads and
+    // clears it with exchange (0). Peak-hold is done by the UI.
+    std::atomic<float> inputPeak { 0.0f };
     std::atomic<bool>  inputClipped { false }, outputClipped { false };
 
 private:
     void pushParameters() noexcept;
+    static constexpr int stateVersion = 1;   // bump when the saved state's meaning changes
 
     sractive::Engine engine;
     std::atomic<float>* volumeP = nullptr;

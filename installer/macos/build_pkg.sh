@@ -7,12 +7,15 @@ VERSION="${1:?version}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 ART="$ROOT/build/release/SR_ACTIVE_artefacts/Release"
 WORK="$(mktemp -d)"
+"$ROOT/ci/check_licenses.sh"     # fails if a third-party licence text is missing
 mkdir -p "$WORK/vst3/Library/Audio/Plug-Ins/VST3" "$WORK/au/Library/Audio/Plug-Ins/Components"
 cp -R "$ART/VST3/SR-ACTIVE.vst3" "$WORK/vst3/Library/Audio/Plug-Ins/VST3/"
 cp -R "$ART/AU/SR-ACTIVE.component" "$WORK/au/Library/Audio/Plug-Ins/Components/"
 for b in "$WORK/vst3/Library/Audio/Plug-Ins/VST3/SR-ACTIVE.vst3" "$WORK/au/Library/Audio/Plug-Ins/Components/SR-ACTIVE.component"; do
   codesign --force --deep --options runtime --timestamp --sign "$SIGN_APP" "$b"
 done
+# Licence texts go into both component packages (either may be deselected).
+for r in vst3 au; do "$ROOT/ci/check_licenses.sh" "$WORK/$r/Library/Application Support/SR-AUDIO/SR-ACTIVE"; done
 pkgbuild --root "$WORK/vst3" --identifier com.sr-audio.sr-active.vst3 --version "$VERSION" --install-location / "$WORK/vst3.pkg"
 pkgbuild --root "$WORK/au"   --identifier com.sr-audio.sr-active.au   --version "$VERSION" --install-location / "$WORK/au.pkg"
 cat > "$WORK/dist.xml" <<XML

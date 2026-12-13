@@ -27,7 +27,7 @@ Insert SR-ACTIVE first on a bass DI/line track — before amp simulators or comp
 - 12 o'clock is the neutral position (not a perfectly flat response — the mid voicing above is always present).
 - The knobs use a centre-weighted curve (e.g. BASS about +5.7 dB at 60 % and +12.5 dB at 75 % rotation). The value box shows the effective dB.
 
-**Controls:** double-click a knob to reset · Ctrl/Cmd-drag for fine adjustment · double-click a value box to type (`4.5`, `-3`, `-inf`) · **BYPASS** passes the dry signal, click-free · **IN** LED = input level (green = signal above -48 dBFS, yellow = hot above -6 dBFS, red = input reached 0 dBFS; also lit in BYPASS) · **CLIP** LED = output reached 0 dBFS (lower VOLUME).
+**Controls:** double-click a knob to reset · Ctrl/Cmd-drag for fine adjustment · double-click a value box to type (`4.5`, `-3`, `-inf`) · **BYPASS** passes the dry signal, click-free · **IN** LED = input level (green = signal above -48 dBFS, yellow = hot above -6 dBFS, red = input reached 0 dBFS; also lit in BYPASS) · **CLIP** LED = the setting drives the output past 0 dBFS (lower VOLUME). A soft ceiling at -0.1 dBFS catches the overs smoothly instead of hard clipping. It does nothing below -1.5 dBFS. The LED reads the level before the ceiling.
 
 **Input level & saturation:** even at normal recording levels (peaks -12…-6 dBFS) and with the knobs at 12 o'clock, SR-ACTIVE adds noticeable harmonic density. Hot input plus strong BASS boosts adds more of a natural, asymmetric "9 V preamp working hard" saturation. Lower the input for a cleaner sound.
 

@@ -1,8 +1,9 @@
-# SR-ACTIVE release (free product, public repo). Based on SHO-RIN/sr-audio-ci templates/release-public.yml.
+# SR-ACTIVE release (free product, public repo).
 # A tag "vX.Y.Z" (must equal the VERSION file) builds and tests Windows + macOS and creates a DRAFT
 # GitHub Release. Nothing is published automatically: the owner reviews the draft and presses "Publish".
 # macOS assets are UNSIGNED zips; replace them with the signed + notarized pkg (made on a Mac) before publishing.
-# workflow_dispatch = dry run: same build/test/packaging, artifacts only, no release is created.
+# workflow_dispatch = dry run: same build/test/packaging, but nothing is uploaded and no release is created.
+# Workflow artifacts exist only on tag runs, only to hand the files to the draft, and are deleted right after.
 name: release
 on:
   push:
@@ -28,7 +29,11 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - name: Leak guard (secrets / private product code / personal data; file names only)
+        env:
+          LEAK_GUARD_EXTRA: ${{ secrets.LEAK_GUARD_EXTRA }}
         run: bash ci/leak_guard.sh --history
+      - name: Licence texts present
+        run: bash ci/check_licenses.sh
       - name: Version check (tag == v + VERSION)
         id: v
         run: |
@@ -53,17 +58,23 @@ jobs:
         run: |
           cmake -B build/release -G "Visual Studio 17 2022" -A x64 -DSR_ACTIVE_DEV=OFF -DFETCHCONTENT_BASE_DIR="$PWD/.fc"
           cmake --build build/release --config Release --parallel
-          cmake --build build/release --config Release --target dsp_harness
+          cmake --build build/release --config Release --target dsp_harness state_tests
       - name: DSP tests (latency 0 / buffer sizes / stress / bypass)
         shell: bash
         run: |
           exe=$(find build/release -type f -name dsp_harness.exe | head -1)
-          "$exe" latency && "$exe" blocksize && "$exe" stress && "$exe" bypass
+          "$exe" latency && "$exe" blocksize && "$exe" stress && "$exe" bypass && "$exe" ceiling
+          t=$(find build/release -type f -name state_tests.exe | head -1); "$t"
       - name: pluginval
         shell: bash
         run: |
-          curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip && 7z x -y pv.zip > /dev/null
+          curl -fsSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip
+          echo "c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab  pv.zip" | sha256sum -c -
+          7z x -y pv.zip > /dev/null
           ./pluginval.exe --strictness-level 10 --skip-gui-tests --validate "$(find build/release -path '*Release*' -name "$PRODUCT.vst3" -type d -print -quit)"
+      - name: Stage licence texts (fails if any is missing)
+        shell: bash
+        run: bash ci/check_licenses.sh stage
       - name: Package (installer + VST3 zip)
         shell: pwsh
         run: |
@@ -75,9 +86,12 @@ jobs:
           & $iscc "/DVersion=$env:VER" $env:ISS_FILE; if ($LASTEXITCODE) { throw "ISCC failed" }
           Copy-Item installer\windows\Output\*.exe out\
           $v = Get-ChildItem build\release -Recurse -Directory -Filter "$env:PRODUCT.vst3" | Where-Object FullName -like '*Release*' | Select-Object -First 1
-          Compress-Archive -Path $v.FullName, LICENSE*, THIRD_PARTY_NOTICES*, docs\Manual_JA.md, docs\Manual_EN.md -DestinationPath "out\$env:PRODUCT-$tag-Windows-VST3.zip"
+          Copy-Item -Recurse $v.FullName, docs\Manual_JA.md, docs\Manual_EN.md stage\
+          Compress-Archive -Path stage\* -DestinationPath "out\$env:PRODUCT-$tag-Windows-VST3.zip"
+          Get-ChildItem out | Format-Table Name, Length
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: out/, retention-days: 3, if-no-files-found: error }
+        if: github.ref_type == 'tag'      # dry runs keep nothing
+        with: { name: windows, path: out/, retention-days: 1, if-no-files-found: error }
   macos:
     needs: leak-guard
     runs-on: macos-15
@@ -92,9 +106,17 @@ jobs:
         run: |
           cmake -B build/release -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DSR_ACTIVE_DEV=OFF -DFETCHCONTENT_BASE_DIR="$PWD/.fc"
           cmake --build build/release --config Release --parallel -- -quiet
+          cmake --build build/release --config Release --target dsp_harness state_tests -- -quiet
+      - name: DSP tests (latency 0 / buffer sizes / stress / bypass) + state tests
+        run: |
+          exe=$(find build/release -type f -name dsp_harness -perm -u+x | head -1)
+          "$exe" latency && "$exe" blocksize && "$exe" stress && "$exe" bypass && "$exe" ceiling
+          t=$(find build/release -type f -name state_tests -perm -u+x | head -1); "$t"
       - name: pluginval + auval
         run: |
-          curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip && unzip -q pv.zip
+          curl -fsSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
+          echo "3c4c533bda0c5059eea3ddaea752d757ee2025041f0f47e6bcb0e87f6082b29f  pv.zip" | shasum -a 256 -c -
+          unzip -q pv.zip
           ./pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --skip-gui-tests --validate "$(find build/release -path '*Release*' -name "$PRODUCT.vst3" -type d -print -quit)"
           mkdir -p ~/Library/Audio/Plug-Ins/Components
           cp -R "$(find build/release -path '*Release*' -name "$PRODUCT.component" -type d -print -quit)" ~/Library/Audio/Plug-Ins/Components/
@@ -105,10 +127,13 @@ jobs:
           tag="v$VER"
           mkdir -p out stage
           cp -R "$(find build/release -path '*Release*' -name "$PRODUCT.vst3" -type d -print -quit)" "$(find build/release -path '*Release*' -name "$PRODUCT.component" -type d -print -quit)" stage/
-          cp LICENSE* THIRD_PARTY_NOTICES* docs/Manual_JA.md docs/Manual_EN.md stage/ 2>/dev/null || true
+          cp docs/Manual_JA.md docs/Manual_EN.md stage/
+          bash ci/check_licenses.sh stage          # fails if a licence text is missing
           ditto -c -k stage "out/$PRODUCT-$tag-macOS-UNSIGNED.zip"
+          ls -l out
       - uses: actions/upload-artifact@v4
-        with: { name: macos, path: out/, retention-days: 3, if-no-files-found: error }
+        if: github.ref_type == 'tag'      # dry runs keep nothing
+        with: { name: macos, path: out/, retention-days: 1, if-no-files-found: error }
   draft-release:
     if: github.ref_type == 'tag'          # dry runs (workflow_dispatch) stop before this
     needs: [leak-guard, windows, macos]
@@ -116,6 +141,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+      actions: write      # only to delete this run's hand-over artifacts once they are on the draft
     steps:
       - uses: actions/download-artifact@v4
         with: { name: windows, path: out/windows }
@@ -137,3 +163,11 @@ jobs:
             gh release create "$tag" "${files[@]}" --repo "$REPO" --draft --verify-tag \
               --title "$PRODUCT $tag" --notes "Draft. Windows: unsigned installer + VST3 zip. Mac: replace the UNSIGNED zip with the signed/notarized pkg before publishing."
           fi
+      - name: Delete the hand-over artifacts (the files now live only on the draft release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          for id in $(gh api "repos/$REPO/actions/runs/$GITHUB_RUN_ID/artifacts" -q '.artifacts[].id'); do
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id" && echo "deleted artifact $id"
+          done

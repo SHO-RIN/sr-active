@@ -211,20 +211,22 @@ struct LevelReference
 /** Asymmetric soft saturator:  f(v) = v / (1 + |v/r|^p)^(1/p),  r = railPos (v>0) / railNeg (v<0).
     Smooth everywhere (no knee edge), distortion rises gradually with level (≈ +15 dB THD per +6 dB),
     harmonic series decays fast (H7+ < -60 dB until heavy overload).
-    Only the nonlinear residual (f(v) - v) is DC-blocked, so the clean path keeps its full
-    low-frequency response (Drop-F safe) and the output has no DC offset. */
+    The saturated signal itself passes a 1st-order 2 Hz DC blocker (the asymmetric curve creates DC).
+    At 2 Hz the blocker costs -0.04 dB at 21.8 Hz (Drop F) and nothing audible above; the 5 Hz
+    subsonic filter in front of it already defines the low end. */
 struct Saturator
 {
     double baseScale = 1, inScale = 1, outScale = 1, driveDb = 0;
-    double dcR = 0.9993, dcX1 = 0, dcY1 = 0;   // residual DC blocker (1st order, ~5 Hz)
+    double dcR = 0.9997, dcX1 = 0, dcY1 = 0;   // DC blocker on the saturated signal (1st order, 2 Hz)
 
     void prepare (double fs)
     {
         baseScale = LevelReference::voltsPerFullScale * dbToGain (LevelReference::stageGainDb);
         setDrive (driveDb);
-        dcR = std::exp (-2.0 * kPi * 5.0 / fs);
+        dcR = std::exp (-2.0 * kPi * dcHz / fs);
         reset();
     }
+    static constexpr double dcHz = 2.0;
     void reset() noexcept { dcX1 = dcY1 = 0; }
     /** Drive pushes the signal harder into the curve; the residual is scaled back, so the
         small-signal gain stays 1 and only the harmonic content grows ("denser", not louder). */
@@ -244,12 +246,32 @@ struct Saturator
 
     inline double process (double x) noexcept
     {
-        const double v   = x * inScale;
-        const double res = (shape (v) - v) * outScale;
-        const double y   = res - dcX1 + dcR * dcY1;
-        dcX1 = res; dcY1 = y;
+        const double v = x * inScale;
+        const double s = x + (shape (v) - v) * outScale;   // saturated signal (unity small-signal gain)
+        const double y = s - dcX1 + dcR * dcY1;
+        dcX1 = s; dcY1 = y;
         if (std::abs (dcY1) < 1.0e-25) dcY1 = 0;
-        return x + y;
+        return y;
+    }
+};
+
+/** Output soft ceiling, last stage of the processed (wet) path: after VOLUME, before the BYPASS crossfade.
+    Bit-exact below the threshold T = -1.5 dBFS; above it a tanh knee approaches C = -0.1 dBFS:
+        |y| > T :  T + (C - T) * tanh ((|y| - T) / (C - T))
+    Continuous with slope 1 at T, never reaches C, no look-ahead (0 latency). */
+struct SoftCeiling
+{
+    static constexpr double thresholdDb = -1.5, ceilingDb = -0.1;
+    static double threshold() noexcept { return dbToGain (thresholdDb); }
+    static double ceiling() noexcept   { return dbToGain (ceilingDb); }
+    double T = 0.8413951416451951, W = 0.1471363896740737;   // set by prepare(); W = C - T
+    void prepare() noexcept { T = threshold(); W = ceiling() - T; }
+    inline double process (double y) const noexcept
+    {
+        const double a = std::abs (y);
+        if (a <= T) return y;
+        const double o = T + W * std::tanh ((a - T) / W);
+        return y < 0 ? -o : o;
     }
 };
 
@@ -386,27 +408,33 @@ public:
 
     void prepare (double sampleRate)
     {
-        fs = sampleRate;
+        // A host may call prepare with 0 / NaN / nonsense before it knows the rate: fall back to 48 kHz.
+        fs = (std::isfinite (sampleRate) && sampleRate >= 8000.0 && sampleRate <= 1536000.0) ? sampleRate : 48000.0;
+        ceiling.prepare();
         bassS.setRampLength ((int) (0.040 * fs), controlInterval);
         trebleS.setRampLength ((int) (0.040 * fs), controlInterval);
         volumeS.setRampLength ((int) (0.030 * fs));
         bypassS.setRampLength ((int) (0.020 * fs));
-        bassS.snap (bassTarget); trebleS.snap (trebleTarget);
-        volumeS.snap (volumeGainTarget); bypassS.snap (bypassTarget);
         for (auto& s : sat) { s.prepare (fs); s.setDrive (voicing.driveDb); }
-        samplesToNextControl = 0;
-        updateCoefficients();
         reset();
     }
 
+    /** Clears all audio state (filters, DC blocker) and lands every smoother on its target, so the
+        next block starts as if the current settings had always been active (host transport jumps). */
     void reset() noexcept
     {
+        bassS.snap (bassTarget); trebleS.snap (trebleTarget);
+        volumeS.snap (volumeGainTarget); bypassS.snap (bypassTarget);
+        samplesToNextControl = 0;
+        coefRampLeft = 0;
+        updateCoefficients();
         for (int c = 0; c < maxChannels; ++c)
         {
             for (auto& f : filt[c]) f.reset();
             sat[c].reset();
         }
     }
+    double getSampleRate() const noexcept { return fs; }
 
     // ---- parameter input (call from audio thread before process) ----------
     void setBassDb (double v) noexcept      { bassTarget = v; bassS.setTarget (v); }
@@ -463,29 +491,37 @@ public:
                 for (int c = 0; c < numChannels; ++c)
                 {
                     float& sample = channels[c][pos + i];
-                    double x = sample;
-                    if (! std::isfinite (x)) x = 0.0;                 // abnormal input guard
-                    x = std::max (-64.0, std::min (64.0, x));       // +36 dBFS hard guard
+                    const float raw = sample;
+                    double x = raw;
+                    if (! std::isfinite (x)) x = 0.0;                 // abnormal input guard (processed path only)
+                    x = std::max (-64.0, std::min (64.0, x));       // +36 dBFS hard guard (processed path only)
                     inPeak = std::max (inPeak, (float) std::abs (x));
 
                     // The processing path keeps running while bypassed (filter / saturator states stay
-                    // current), so leaving BYPASS has no stale-state transient. Output while fully
-                    // bypassed is the untouched input (bit-exact).
-                    double y = x;
+                    // current), so leaving BYPASS has no stale-state transient.
+                    auto* f = filt[c];
+                    double y = f[0].process (x);   // subsonic
+                    y = f[1].process (y);          // bass
+                    y = f[2].process (y);          // mid
+                    if (voicing.saturation && voicing.satBeforeTreble) y = sat[c].process (y);
+                    y = f[3].process (y);          // treble
+                    if (voicing.saturation && ! voicing.satBeforeTreble) y = sat[c].process (y);
+                    y = y * vol;
+                    if (! std::isfinite (y)) { y = 0.0; resetChannel (c); }   // wet-side guard, before any mixing
+                    if (wet > 0.0) outPeak = std::max (outPeak, (float) std::abs (y));   // CLIP LED: pre-ceiling
+                    y = ceiling.process (y);
+
+                    if (wet <= 0.0)
                     {
-                        auto* f = filt[c];
-                        y = f[0].process (y);   // subsonic
-                        y = f[1].process (y);   // bass
-                        y = f[2].process (y);   // mid
-                        if (voicing.saturation && voicing.satBeforeTreble) y = sat[c].process (y);
-                        y = f[3].process (y);   // treble
-                        if (voicing.saturation && ! voicing.satBeforeTreble) y = sat[c].process (y);
-                        y = y * vol;
-                        if (wet <= 0.0)     y = x;
-                        else if (wet < 1.0) y = wet * y + (1.0 - wet) * x;
+                        sample = raw;              // fully bypassed: the untouched input, bit-exact (any value)
+                        outPeak = std::max (outPeak, std::abs (raw));
+                        continue;
                     }
-                    if (! std::isfinite (y)) { y = 0.0; resetChannel (c); }
-                    outPeak = std::max (outPeak, (float) std::abs (y));
+                    if (wet < 1.0)
+                    {
+                        y = wet * y + (1.0 - wet) * x;   // crossfade uses the sanitised input
+                        outPeak = std::max (outPeak, (float) std::abs (y));
+                    }
                     sample = (float) y;
                 }
             }
@@ -495,6 +531,8 @@ public:
     }
 
     float getLastInputPeak() const noexcept  { return inPeak; }
+    /** Peak used by the CLIP LED: the processed signal BEFORE the soft ceiling (so the LED still says
+        "this setting would clip"), or the output itself while (partly) bypassed. */
     float getLastOutputPeak() const noexcept { return outPeak; }
     int   getLatencySamples() const noexcept { return 0; }
 
@@ -556,6 +594,7 @@ private:
     Smoother bassS, trebleS, volumeS, bypassS;
     Biquad filt[maxChannels][4];
     Saturator sat[maxChannels];
+    SoftCeiling ceiling;
     float inPeak = 0, outPeak = 0;
 };
 

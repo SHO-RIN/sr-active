@@ -25,4 +25,10 @@ WizardStyle=modern
 Source: "..\..\build\release\SR_ACTIVE_artefacts\Release\VST3\SR-ACTIVE.vst3\*"; DestDir: "{commoncf64}\VST3\SR-AUDIO\SR-ACTIVE.vst3"; Flags: recursesubdirs ignoreversion
 Source: "..\..\docs\Manual_JA.md"; DestDir: "{commonpf64}\SR-AUDIO\SR-ACTIVE"; Flags: ignoreversion
 Source: "..\..\docs\Manual_EN.md"; DestDir: "{commonpf64}\SR-AUDIO\SR-ACTIVE"; Flags: ignoreversion
+; Licence texts: no "skipifsourcedoesntexist", so ISCC fails if any of them is missing.
+Source: "..\..\LICENSE.md"; DestDir: "{commonpf64}\SR-AUDIO\SR-ACTIVE"; Flags: ignoreversion
 Source: "..\..\THIRD_PARTY_NOTICES.md"; DestDir: "{commonpf64}\SR-AUDIO\SR-ACTIVE"; Flags: ignoreversion
+Source: "..\..\licenses\README.txt"; DestDir: "{commonpf64}\SR-AUDIO\SR-ACTIVE\licenses"; Flags: ignoreversion
+Source: "..\..\licenses\Michroma_OFL.txt"; DestDir: "{commonpf64}\SR-AUDIO\SR-ACTIVE\licenses"; Flags: ignoreversion
+Source: "..\..\licenses\Rajdhani_OFL.txt"; DestDir: "{commonpf64}\SR-AUDIO\SR-ACTIVE\licenses"; Flags: ignoreversion
+Source: "..\..\licenses\VST3_SDK_LICENSE.txt"; DestDir: "{commonpf64}\SR-AUDIO\SR-ACTIVE\licenses"; Flags: ignoreversion

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Verifies the third-party licence texts that every package must contain, and optionally copies them.
+#   ci/check_licenses.sh                 check only
+#   ci/check_licenses.sh <dest-dir>      check, then copy LICENSE.md, THIRD_PARTY_NOTICES.md and licenses/ into <dest-dir>
+# Fails (exit 1) if a file is missing or empty, if the font licences differ from Resources/fonts, or if the
+# VST3 SDK licence differs from the one bundled with the fetched JUCE (when a JUCE checkout is found).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+fail() { echo "LICENSE CHECK: FAIL - $*" >&2; exit 1; }
+req=(LICENSE.md THIRD_PARTY_NOTICES.md licenses/README.txt licenses/Michroma_OFL.txt licenses/Rajdhani_OFL.txt licenses/VST3_SDK_LICENSE.txt)
+for f in "${req[@]}"; do [ -s "$f" ] || fail "missing or empty: $f"; done
+cmp -s licenses/Michroma_OFL.txt Resources/fonts/michroma_OFL.txt || fail "licenses/Michroma_OFL.txt differs from Resources/fonts"
+cmp -s licenses/Rajdhani_OFL.txt Resources/fonts/rajdhani_OFL.txt || fail "licenses/Rajdhani_OFL.txt differs from Resources/fonts"
+for f in licenses/Michroma_OFL.txt licenses/Rajdhani_OFL.txt; do
+  grep -q '^Copyright' "$f" || fail "$f has no copyright notice"
+  grep -q 'SIL OPEN FONT LICENSE Version 1.1' "$f" || fail "$f has no full OFL text"
+done
+grep -q 'MIT License' licenses/VST3_SDK_LICENSE.txt || fail "VST3 SDK licence text is not MIT"
+sdk=""
+for d in "${SR_JUCE_PATH:-}" .fc/juce-src build/release/_deps/juce-src build/_deps/juce-src; do
+  [ -n "$d" ] && [ -f "$d/modules/juce_audio_processors_headless/format_types/VST3_SDK/LICENSE.txt" ] && { sdk="$d/modules/juce_audio_processors_headless/format_types/VST3_SDK/LICENSE.txt"; break; }
+done
+if [ -n "$sdk" ]; then cmp -s "$sdk" licenses/VST3_SDK_LICENSE.txt || fail "VST3 SDK licence differs from the bundled JUCE copy ($sdk)"; fi
+if [ $# -ge 1 ]; then
+  mkdir -p "$1/licenses"
+  cp LICENSE.md THIRD_PARTY_NOTICES.md "$1/"
+  cp licenses/*.txt "$1/licenses/"
+fi
+echo "LICENSE CHECK: OK${sdk:+ (VST3 SDK licence matches $sdk)}"

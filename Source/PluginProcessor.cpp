@@ -70,16 +70,16 @@ void SRActiveProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     engine.process (buffer.getArrayOfWritePointers(), juce::jmin (numIn, numOut), buffer.getNumSamples());
 
     const float inPk = engine.getLastInputPeak(), outPk = engine.getLastOutputPeak();
-    inputPeak.store (juce::jmax (inputPeak.load (std::memory_order_relaxed), inPk), std::memory_order_relaxed);
-    outputPeak.store (juce::jmax (outputPeak.load (std::memory_order_relaxed), outPk), std::memory_order_relaxed);
+    for (float cur = inputPeak.load (std::memory_order_relaxed);
+         inPk > cur && ! inputPeak.compare_exchange_weak (cur, inPk, std::memory_order_relaxed);) {}
     if (inPk  >= 1.0f) inputClipped.store (true, std::memory_order_relaxed);
     if (outPk >= 1.0f) outputClipped.store (true, std::memory_order_relaxed);
 }
 
-void SRActiveProcessor::processBlock (juce::AudioBuffer<double>& buffer, juce::MidiBuffer& midi)
+void SRActiveProcessor::reset()
 {
-    juce::ignoreUnused (buffer, midi);   // double precision not advertised
-    jassertfalse;
+    pushParameters();   // land on the current settings
+    engine.reset();     // filters, DC blocker and smoothers: no ring-out from before a transport jump
 }
 
 int SRActiveProcessor::getNumPrograms()                       { return juce::jmax (1, presets.getNumFactoryPresets()); }
@@ -92,6 +92,7 @@ void SRActiveProcessor::getStateInformation (juce::MemoryBlock& dest)
     auto state = apvts.copyState();
     state.setProperty ("presetName", presets.getCurrentPresetName(), nullptr);
     state.setProperty ("pluginVersion", SR_ACTIVE_VERSION_STRING, nullptr);
+    state.setProperty ("stateVersion", stateVersion, nullptr);
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, dest);
 }
@@ -102,6 +103,25 @@ void SRActiveProcessor::setStateInformation (const void* data, int size)
         if (xml->hasTagName (apvts.state.getType()))
         {
             auto tree = juce::ValueTree::fromXml (*xml);
+            // Sanitise before use: a damaged or hand-edited session may hold out-of-range or non-finite
+            // values. Each value is clamped to its parameter's range (non-finite -> default).
+            for (int i = 0; i < tree.getNumChildren(); ++i)
+            {
+                auto child = tree.getChild (i);
+                if (! child.hasProperty ("id") || ! child.hasProperty ("value")) continue;
+                if (auto* prm = apvts.getParameter (child.getProperty ("id").toString()))
+                {
+                    const double v = (double) child.getProperty ("value");
+                    const auto& range = prm->getNormalisableRange();
+                    const double safe = std::isfinite (v) ? juce::jlimit ((double) range.start, (double) range.end, v)
+                                                          : (double) range.convertFrom0to1 (prm->getDefaultValue());
+                    if (! (std::abs (safe - v) <= 0.0)) child.setProperty ("value", safe, nullptr);   // also true for NaN
+                }
+            }
+            if ((int) tree.getProperty ("stateVersion", 0) > stateVersion)
+            {
+                DBG ("SR-ACTIVE: state saved by a newer version; unknown values are ignored");
+            }
             apvts.replaceState (tree);
             presets.setCurrentPresetName (tree.getProperty ("presetName", "Default").toString());
         }
