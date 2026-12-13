@@ -1,8 +1,8 @@
 DRAFT - TO BE REVIEWED (NOT LEGAL ADVICE) / DRAFT - 要確認（法的助言ではない）
 [Option (b): free binaries, source "All rights reserved", JUCE used under a commercial
- JUCE licence. Based on docs/EULA_DRAFT.txt. NOT yet checked against the text of the
- JUCE End User Licence Agreement (juce.com could not be reached from the drafting
- session). Check every clause against it, in particular 5 and 9, before use.
+ JUCE licence. Based on docs/EULA_DRAFT.txt. Cross-checked against the JUCE 9 EULA (2026-12-10 revision;
+ clauses 2.3, 2.4, 2.9, 8.5.3) as read by another session - see the table in
+ LICENSE_option_proprietary.md. Confirm against the original text before use.
  Remove these bracketed lines before use.]
 
 SR-ACTIVE END USER LICENSE AGREEMENT

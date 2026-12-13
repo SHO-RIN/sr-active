@@ -11,7 +11,7 @@
 
 | # | 項目 | 担当 | 印 | 状態 |
 |---|---|---|---|---|
-| A1 | JUCE のライセンス形態を決める（JUCE の商用ライセンス〔Starter など〕か、AGPLv3 か）。JUCE からの回答を待っている | オーナー | 🔒 | 回答待ち |
+| A1 | JUCE のライセンス形態を決める（JUCE の商用ライセンス〔Starter など〕か、AGPLv3 か）。JUCE からの回答を待っている。Starter の上限は、SR-ZONE を含む全収入で直近 12 か月 2 万ドルまで（JUCE 9 EULA 1.2.1。詳しくは LICENSE_option_proprietary.md の表） | オーナー | 🔒 | 回答待ち |
 | A2 | A1 に合わせて LICENSE.md を差し替える（案: `docs/release_prep/LICENSE_option_*.md`） | cloud | 🔒 | 未着手 |
 | A3 | EULA を確定し、`docs/EULA_DRAFT.txt` を本番の EULA に置き換える（Windows インストーラーの `LicenseFile` と、macOS pkg の `<license>` が参照している） | オーナー → cloud | 🔒 | 未着手 |
 | A4 | THIRD_PARTY_NOTICES.md の JUCE の行を、決まったライセンスに合わせて書き換える | cloud | 🔒 | 未着手 |
