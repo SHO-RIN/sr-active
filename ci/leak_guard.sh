@@ -38,7 +38,7 @@ TMP=$(mktemp); trap 'rm -f "$TMP"' EXIT
 echo "== 今のファイル"
 git ls-files -z > "$TMP" || { echo "ERROR: ls-files 失敗"; exit 2; }
 check_names "$TMP"
-hits=$(git grep -l -I -E "$PATTERNS" -- . ":!ci/$SELF" ":!tools/$SELF" "${EXCLUDE[@]}" 2>/dev/null); rc=$?
+hits=$(git grep -l -I -E "$PATTERNS" -- . ":!ci/$SELF" ":!tools/$SELF" ${EXCLUDE[@]+"${EXCLUDE[@]}"} 2>/dev/null); rc=$?
 [ $rc -gt 1 ] && { echo "ERROR: git grep 失敗"; exit 2; }
 [ -n "$hits" ] && { echo "NG: 秘密・非公開の文字列を含むファイル:"; echo "$hits"; fail=1; }
 
