@@ -25,7 +25,7 @@ cat > "$WORK/dist.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
   <title>SR-ACTIVE ${VERSION}</title>
-  <license file="EULA_DRAFT.txt"/>
+  <license file="EULA.txt"/>
   <options customize="allow" require-scripts="false" hostArchitectures="arm64,x86_64"/>
   <choices-outline><line choice="vst3"/><line choice="au"/></choices-outline>
   <choice id="vst3" title="VST3"><pkg-ref id="com.sr-audio.sr-active.vst3"/></choice>
@@ -34,7 +34,7 @@ cat > "$WORK/dist.xml" <<XML
   <pkg-ref id="com.sr-audio.sr-active.au">au.pkg</pkg-ref>
 </installer-gui-script>
 XML
-mkdir -p "$WORK/res" && cp "$ROOT/docs/EULA_DRAFT.txt" "$WORK/res/"
+mkdir -p "$WORK/res" && cp "$ROOT/docs/EULA.txt" "$WORK/res/"
 productbuild --distribution "$WORK/dist.xml" --package-path "$WORK" --resources "$WORK/res" \
   --sign "$SIGN_PKG" "$ROOT/build/SR-ACTIVE_${VERSION}_macOS.pkg"
 xcrun notarytool submit "$ROOT/build/SR-ACTIVE_${VERSION}_macOS.pkg" --keychain-profile "$NOTARY_PROFILE" --wait

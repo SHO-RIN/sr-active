@@ -2,7 +2,7 @@
 
 | Component | License | Notes |
 |---|---|---|
-| JUCE 9.0.5 (d60b7a7) | JUCE licence (commercial tiers) or AGPLv3 | The SR-ACTIVE source is public but "All rights reserved" (LICENSE.md). Which JUCE licence SR-AUDIO uses (a JUCE tier, or AGPLv3 for SR-ACTIVE's own code as well) is **pending the owner's decision and confirmation with JUCE** (EULA: one licence type across all products). Must be settled before the first public release. |
+| JUCE 9.0.5 (d60b7a7) | JUCE 9 commercial licence (Starter tier) | JUCE 9.0.5, used under the JUCE 9 commercial licence (Starter tier). JUCE source is not included in this repository; it is fetched at build time. The JUCE framework is not licensed to you by SR-ACTIVE's LICENSE.md or EULA. |
 | VST3 SDK (bundled in JUCE 9.0.5) | MIT License, © 2025 Steinberg Media Technologies GmbH (checked in JUCE 9.0.5's `VST3_SDK/LICENSE.txt`) | Full text: licenses/VST3_SDK_LICENSE.txt. "VST" is a trademark of Steinberg Media Technologies GmbH. Use the VST3 logo only per Steinberg's usage guidelines. |
 | Apple AudioUnitSDK (bundled in JUCE 9.0.5; macOS Audio Unit only) | Apache License 2.0, © 2000-2021 Apple Inc. (checked in JUCE 9.0.5's `AU/AudioUnitSDK/LICENSE.txt`; JUCE made small changes, listed in its `JUCE_UPSTREAM.txt`) | Full text: licenses/AudioUnitSDK_LICENSE.txt |
 | HarfBuzz 15.0.0 (JUCE juce_graphics) | "Old MIT" (MIT-Modern-Variant), © 2010-2022 Google, Inc. and the other holders listed in the file | Full text: licenses/HarfBuzz_COPYING.txt |
@@ -20,4 +20,4 @@ How this list was made: the components come from JUCE 9.0.5's `JUCE.spdx.json`. 
 
 Apart from these open-source components, SR-ACTIVE's code, DSP, UI and artwork are SR-AUDIO's own. No other company's source code, firmware, schematics or images are used. Trademarks mentioned in the technical documents belong to their owners (see the non-affiliation notice in the manuals).
 
-The Windows installer, the zips and the macOS pkg all contain LICENSE.md, this file and the `licenses/` folder. The packaging step fails if any of them is missing (`ci/check_licenses.sh`).
+The Windows installer, the zips and the macOS pkg all contain LICENSE.md, EULA.txt, this file and the `licenses/` folder. The packaging step fails if any of them is missing (`ci/check_licenses.sh`).

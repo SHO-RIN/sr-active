@@ -11,11 +11,11 @@
 
 | # | 項目 | 担当 | 印 | 状態 |
 |---|---|---|---|---|
-| A1 | JUCE のライセンス形態を決める（JUCE の商用ライセンス〔Starter など〕か、AGPLv3 か）。JUCE からの回答を待っている。Starter の上限は、SR-ZONE を含む全収入で直近 12 か月 2 万ドルまで（JUCE 9 EULA 1.2.1。詳しくは LICENSE_option_proprietary.md の表） | オーナー | 🔒 | 回答待ち |
-| A2 | A1 に合わせて LICENSE.md を差し替える（案: `docs/release_prep/LICENSE_option_*.md`） | cloud | 🔒 | 未着手 |
-| A3 | EULA を確定し、`docs/EULA_DRAFT.txt` を本番の EULA に置き換える（Windows インストーラーの `LicenseFile` と、macOS pkg の `<license>` が参照している） | オーナー → cloud | 🔒 | 未着手 |
-| A4 | THIRD_PARTY_NOTICES.md の JUCE の行を、決まったライセンスに合わせて書き換える | cloud | 🔒 | 未着手 |
-| A5 | README の「ライセンス」節と、CONTRIBUTING.md（AGPL の場合は CLA の扱い）を更新する | cloud | 🔒 | 未着手 |
+| A1 | JUCE のライセンス形態を決める | オーナー | 🔒 | **決定済み**（2026-12-13）: 案 (b)、JUCE 9 の商用ライセンス（Starter）。上限は SR-ZONE を含む全収入で、直近 12 か月 2 万ドル（JUCE 9 EULA 1.2.1）。**JUCE の回答で再確認:** JUCE 8 と 9 の EULA の違い（1.13）、ソース公開が明記されていないこと、Starter の入手にアカウントが要るか |
+| A2 | LICENSE.md を差し替える | cloud | 🔒 | **済み**（案 (b)） |
+| A3 | EULA を確定し、docs/EULA.txt にする（Windows インストーラーの `LicenseFile`、macOS pkg の `<license>`、check_licenses の必須ファイル） | オーナー → cloud | 🔒 | **済み**（EULA_DRAFT.txt は削除）。準拠法の条項は未決定。インストーラーでの日本語の表示は、Windows と Mac の実機で確認が必要 |
+| A4 | THIRD_PARTY_NOTICES.md の JUCE の行を書き換える | cloud | 🔒 | **済み** |
+| A5 | README の「ライセンス」節を更新する（CONTRIBUTING.md は変更不要: 外部からのプルリクエストは受け付けない方針のまま） | cloud | 🔒 | **済み** |
 | A6 | 公式 URL を決める。`CMakeLists.txt` の `COMPANY_WEBSITE`（今は `sr-audio.example`）を差し替える。プラグインのメタデータが変わるだけで、音は変わらない。差し替え後に CI と pluginval を再実行する | オーナー → cloud | 🔒 | 未着手 |
 | A7 | 非提携表記が、マニュアル（日英）、販売ページ、リリースノートの最後に入っていることを確認する | cloud | | 下書きに記載済み |
 
@@ -71,6 +71,6 @@
 
 ## 触らないもの（オーナーの指示）
 
-- 本番の LICENSE.md、EULA の本体、`sr-audio.example`（A1〜A3、A6 が決まるまで）
+- `sr-audio.example`（A6 が決まるまで）。LICENSE.md と EULA は 2026-12-13 に確定済み
 - タグと Release（オーナーの承認があるまで）
 - 音とコード（この準備作業では変更しない）

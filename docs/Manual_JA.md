@@ -50,6 +50,6 @@ Default / Studio Clean / Vintage Warm / Classic Slap / Modern Slap / Finger Styl
 右下の角をドラッグして 75%〜200% に拡大縮小できます（高解像度ディスプレイ対応）。
 
 ## 注記
-SR-ACTIVE は SR-AUDIO 独自の DSP です。他社のソースコード、回路図、画像は使用していません。JUCE などのオープンソース部品については、同梱の THIRD_PARTY_NOTICES.md と licenses フォルダーを参照してください。
+SR-ACTIVE は SR-AUDIO 独自の DSP です。他社のソースコード、回路図、画像は使用していません。JUCE などのオープンソース部品については、同梱の THIRD_PARTY_NOTICES.md と licenses フォルダーを参照してください。使用条件は、同梱の EULA.txt（使用許諾契約）のとおりです。
 
 本製品はSR-AUDIOが独自に開発したソフトウェアです。Bartolini, Inc.との提携、承認、協賛関係はありません。第三者の商標はそれぞれの権利者に帰属します。

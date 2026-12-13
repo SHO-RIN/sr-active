@@ -16,7 +16,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 OutputBaseFilename=SR-ACTIVE_{#Version}_Windows_Setup
 Compression=lzma2
 SolidCompression=yes
-LicenseFile=..\..\docs\EULA_DRAFT.txt
+LicenseFile=..\..\docs\EULA.txt
 UninstallDisplayName=SR-AUDIO SR-ACTIVE
 PrivilegesRequired=admin
 WizardStyle=modern
@@ -26,6 +26,7 @@ Source: "..\..\build\release\SR_ACTIVE_artefacts\Release\VST3\SR-ACTIVE.vst3\*";
 Source: "..\..\docs\Manual_JA.md"; DestDir: "{commonpf64}\SR-AUDIO\SR-ACTIVE"; Flags: ignoreversion
 Source: "..\..\docs\Manual_EN.md"; DestDir: "{commonpf64}\SR-AUDIO\SR-ACTIVE"; Flags: ignoreversion
 ; Licence texts: no "skipifsourcedoesntexist", so ISCC fails if any of them is missing.
+Source: "..\..\docs\EULA.txt"; DestDir: "{commonpf64}\SR-AUDIO\SR-ACTIVE"; Flags: ignoreversion
 Source: "..\..\LICENSE.md"; DestDir: "{commonpf64}\SR-AUDIO\SR-ACTIVE"; Flags: ignoreversion
 Source: "..\..\THIRD_PARTY_NOTICES.md"; DestDir: "{commonpf64}\SR-AUDIO\SR-ACTIVE"; Flags: ignoreversion
 ; Every licence text in licenses\ (the release workflow runs ci/check_licenses.sh first, which fails if one is missing).

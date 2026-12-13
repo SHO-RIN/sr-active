@@ -1,3 +1,5 @@
+> **不採用（参考）。** 2026-12-13、オーナーはライセンスを案 (b)（JUCE 9 の商用ライセンス Starter、バイナリ無料、ソースは All rights reserved）に決めました。この文書は検討の記録として残しています。
+
 # DRAFT – 要確認（法的助言ではない） / DRAFT – to be reviewed (not legal advice)
 
 > **これは案 (a)「AGPLv3 で全体を公開する場合」の下書きです。本番の LICENSE.md は置き換えていません。**

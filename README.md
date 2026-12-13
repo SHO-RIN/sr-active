@@ -71,7 +71,9 @@ ci/leak_guard.sh           公開リポジトリ用の流出チェック（フ�
 SR-AUDIO 独自の DSP です。他社のソースコード、回路図、画像は使用していません。JUCE などのオープンソース部品は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) のとおりです。参考にした公称値と非提携表記は、[マニュアル](docs/Manual_JA.md) と [DSP設計書 §0](docs/DSP_Design_JA.md) を参照してください。
 
 ## ライセンス
-All rights reserved / 無断転用禁止。[LICENSE.md](LICENSE.md) を参照してください。
+- **プラグイン（バイナリ）:** 無料で配布しています。使用条件は [使用許諾契約（EULA）](docs/EULA.txt) のとおりです。商用の楽曲制作にも使えます。
+- **ソースコード:** All rights reserved / 無断転用禁止。参考のために公開しています。複製・改変・再配布・販売には、SR-AUDIO の書面による許可が必要です。[LICENSE.md](LICENSE.md) を参照してください。
+- **JUCE:** SR-AUDIO が JUCE 9 の商用ライセンス（Starter）で使っています。このリポジトリに JUCE は含まれず、ビルド時に取得します。JUCE を使ってビルドするには、あなた自身の JUCE ライセンスが必要です。ほかの部品は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照してください。
 
 ---
 
@@ -103,4 +105,6 @@ JUCE is fetched automatically (`-DSR_JUCE_PATH=...` to use a local copy).
 - External pull requests are not accepted at the moment (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## License
-All rights reserved. See [LICENSE.md](LICENSE.md). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Plug-in (binaries):** free of charge, under the [End User License Agreement](docs/EULA.txt). Commercial music production is fine.
+- **Source code:** All rights reserved. Published for reference only. Copying, modifying, redistributing or selling it needs prior written permission from SR-AUDIO. See [LICENSE.md](LICENSE.md).
+- **JUCE:** used by SR-AUDIO under the JUCE 9 commercial licence (Starter tier). JUCE is not included in this repository; it is fetched at build time. To build with JUCE you need your own JUCE licence. Other components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

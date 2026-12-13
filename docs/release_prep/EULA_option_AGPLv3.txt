@@ -1,3 +1,6 @@
+[NOT ADOPTED - kept for reference. On 2026-12-13 the owner chose option (b).]
+[不採用（参考）。2026-12-13、オーナーは案 (b) に決定。]
+
 DRAFT - TO BE REVIEWED (NOT LEGAL ADVICE) / DRAFT - 要確認（法的助言ではない）
 [Option (a): SR-ACTIVE released under the GNU AGPLv3. This text is shown by the installers.
  It must not add any restriction beyond the AGPLv3 (AGPLv3 section 10), so it is a notice,

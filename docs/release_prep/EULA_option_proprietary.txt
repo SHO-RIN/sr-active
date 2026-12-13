@@ -1,3 +1,7 @@
+[ADOPTED on 2026-12-13. The live text is docs/EULA.txt (this draft without the bracketed
+ notes, and without clause 12 "Governing law", which is still undecided).]
+[採用（2026-12-13）。本番は docs/EULA.txt。第 12 条（準拠法）は未決定のため外しています。]
+
 DRAFT - TO BE REVIEWED (NOT LEGAL ADVICE) / DRAFT - 要確認（法的助言ではない）
 [Option (b): free binaries, source "All rights reserved", JUCE used under a commercial
  JUCE licence. Based on docs/EULA_DRAFT.txt. Cross-checked against the JUCE 9 EULA (2026-12-10 revision;
