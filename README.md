@@ -41,7 +41,7 @@ python3 tools/preset_loudness.py                  # プリセットの VOLUME（
 ```
 Source/dsp/SRActiveDSP.h   DSPコア（JUCE非依存。プラグインと計測ツールで同一コード）
 Source/Parameters.*        パラメーター定義（ID固定）
-Source/PresetManager.*     ファクトリー/ユーザープリセット（3パラメーターのみ）
+Source/PresetManager.*     プリセット（製品は Default のみ。GAIN / VOLUME / BASS / TREBLE）
 Source/ui/SRLookAndFeel.*  SR-AUDIO共通化を想定したUIキット
 Source/PluginProcessor.* / PluginEditor.*
 installer/                 Windows(Inno Setup) / macOS(pkg + 署名 + 公証) スクリプト
@@ -82,7 +82,7 @@ SR-AUDIO 独自の DSP です。他社のソースコード、回路図、画像
 Free bass preamp plug-in by SR-AUDIO (first release). Free forever: no license key, no account, no internet connection, no telemetry; commercial use is fine.
 Windows VST3, macOS VST3 / AU (Universal), mono / stereo, zero latency. JUCE 9.0.5 (pinned) / C++17.
 
-- **Controls:** GAIN (-12 … +12 dB into the preamp), VOLUME (-inf … +12 dB), BASS (±19.2 dB at 50 Hz), TREBLE (±20.8 dB at 6 kHz), BYPASS, IN / OUT level LEDs, presets. A fixed internal cut around 500 Hz gives the vintage-active character.
+- **Controls:** GAIN (-12 … +12 dB into the preamp), VOLUME (-inf … +12 dB), BASS (±19.2 dB at 50 Hz), TREBLE (±20.8 dB at 6 kHz), BYPASS, IN / OUT level LEDs, a Default preset. A fixed internal cut around 500 Hz gives the vintage-active character.
 - **Status:** sound finalised by the owner's listening tests. DAW testing, installers and distribution are in progress. Version: `VERSION` file.
 - **Original DSP:** SR-AUDIO's own design. No other company's source code, schematics or images are used. Open-source components such as JUCE are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Reference figures and the non-affiliation notice: [Manual](docs/Manual_EN.md) and [DSP design §0](docs/DSP_Design_JA.md).
 

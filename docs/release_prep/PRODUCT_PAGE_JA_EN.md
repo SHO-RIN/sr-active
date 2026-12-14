@@ -20,7 +20,6 @@ SR-ACTIVE は、ベースの DI 録音のための無料プリアンプ・プラ
 - **すぐに分かる 4 つのノブ**: GAIN、BASS、VOLUME、TREBLE。12 時がニュートラルで、少し回すだけで変化が分かります。
 - **遅延ゼロ**: レイテンシーは 0 サンプル。録音中のモニターにも使えます。
 - **ひと目で分かるランプ**: IN と OUT のランプで、入力と出力のレベルを確認できます。
-- **プリセット 10 個**: Studio Clean、Vintage Warm、Classic Slap、Modern Slap など。自分の設定も保存できます。
 - **ずっと無料**: 機能の制限なし。アカウント登録・ライセンスキー・インターネット接続は不要で、通信もしません。商用の楽曲制作に使えます。
 
 ### 対応環境
@@ -90,7 +89,6 @@ SR-ACTIVE is a free preamp plug-in for bass DI recordings. Put it first on the t
 - **Four simple knobs**: GAIN, BASS, VOLUME and TREBLE. Centre is neutral, and a small turn makes an audible change.
 - **Zero latency**: 0 samples, so you can use it while monitoring a recording.
 - **Clear level LEDs**: IN and OUT LEDs show the input and output level.
-- **10 presets**: Studio Clean, Vintage Warm, Classic Slap, Modern Slap and more. Save your own settings too.
 - **Free forever**: no feature limits. No account, licence key or internet connection is needed, and the plug-in makes no network connections. Commercial music production is fine.
 
 ### Compatibility

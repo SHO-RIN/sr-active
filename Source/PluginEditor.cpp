@@ -216,21 +216,21 @@ EditorContent::EditorContent (SRActiveProcessor& p) : proc (p)
     trebleBox = std::make_unique<ValueBox> (*s.getParameter (sractive::params::treble.getParamID()), [] (float v) { return sractive::params::gainToText (v); });
     for (auto* b : { gainBox.get(), bassBox.get(), volumeBox.get(), trebleBox.get() }) addAndMakeVisible (*b);
 
-    presetBox.setTooltip ("Factory and user presets");
+    presetBox.setTooltip ("Preset (Default resets GAIN / VOLUME / BASS / TREBLE)");
     presetBox.onChange = [this]
     {
         const int idx = presetBox.getSelectedItemIndex();
-        if (idx >= 0) proc.presets.loadByIndex (idx);
+        if (idx >= 0) proc.presets.loadFactoryPreset (idx);
         shownPresetText.clear();
     };
     addAndMakeVisible (presetBox);
     rebuildPresetList();
 
-    prevBtn.setTooltip ("Previous preset"); nextBtn.setTooltip ("Next preset"); saveBtn.setTooltip ("Save user preset");
-    prevBtn.onClick = [this] { proc.presets.step (-1); shownPresetText.clear(); };
-    nextBtn.onClick = [this] { proc.presets.step (+1); shownPresetText.clear(); };
-    saveBtn.onClick = [this] { showSaveDialog(); };
-    for (auto* b : { &prevBtn, &nextBtn, &saveBtn }) addAndMakeVisible (*b);
+    // Factory presets only (no user presets, no save button: owner's decision 2026-12-14).
+    prevBtn.setTooltip ("Previous preset"); nextBtn.setTooltip ("Next preset");
+    prevBtn.onClick = [this] { stepFactory (-1); };
+    nextBtn.onClick = [this] { stepFactory (+1); };
+    for (auto* b : { &prevBtn, &nextBtn }) addAndMakeVisible (*b);
     comboPrevHotspot.addMouseListener (this, false);
     comboPrevHotspot.setInterceptsMouseClicks (true, false);
     comboPrevHotspot.setMouseCursor (MouseCursor::PointingHandCursor);
@@ -272,7 +272,6 @@ void EditorContent::resized()
     comboPrevHotspot.setBounds (112, 203, 34, 29);
     prevBtn.setBounds (365, 201, 36, 33);
     nextBtn.setBounds (413, 201, 36, 33);
-    saveBtn.setBounds (463, 201, 36, 33);
 
     bypassBtn.setBounds (228, 520, 144, 43);
     inLed.setBounds (68, 533, 14, 14);
@@ -286,8 +285,7 @@ void EditorContent::mouseUp (const MouseEvent& e)
 {
     if (e.eventComponent == &comboPrevHotspot)
     {
-        proc.presets.step (-1);
-        shownPresetText.clear();
+        stepFactory (-1);
         return;
     }
    #if SR_ACTIVE_DEV
@@ -299,43 +297,27 @@ void EditorContent::mouseUp (const MouseEvent& e)
 void EditorContent::rebuildPresetList()
 {
     presetBox.clear (dontSendNotification);
-    const auto names = proc.presets.getAllPresetNames();
-    const int nf = proc.presets.getNumFactoryPresets();
-    for (int i = 0; i < names.size(); ++i)
-    {
-        if (i == nf) presetBox.addSeparator();
-        presetBox.addItem (names[i], i + 1);
-    }
+    for (int i = 0; i < proc.presets.getNumFactoryPresets(); ++i)
+        presetBox.addItem (proc.presets.getFactoryPresetName (i), i + 1);
     shownPresetText.clear();
 }
 
-void EditorContent::showSaveDialog()
+void EditorContent::stepFactory (int delta)
 {
-    saveDialog = std::make_unique<AlertWindow> ("Save Preset", "Name for the user preset (GAIN / BASS / TREBLE / VOLUME are stored):", MessageBoxIconType::NoIcon);
-    saveDialog->addTextEditor ("name", proc.presets.getCurrentPresetName() + " 2");
-    saveDialog->addButton ("Save", 1, KeyPress (KeyPress::returnKey));
-    saveDialog->addButton ("Cancel", 0, KeyPress (KeyPress::escapeKey));
-    // The editor can be closed while the dialog is open: the callback only touches us through a SafePointer.
-    saveDialog->enterModalState (true, ModalCallbackFunction::create ([safe = Component::SafePointer<EditorContent> (this)] (int result)
-    {
-        auto* self = safe.getComponent();
-        if (self == nullptr) return;
-        if (result == 1 && self->saveDialog != nullptr)
-        {
-            const auto name = self->saveDialog->getTextEditorContents ("name");
-            if (! self->proc.presets.saveUserPreset (name))
-                AlertWindow::showMessageBoxAsync (MessageBoxIconType::WarningIcon, "Save Preset", "Could not save the preset.");
-            self->rebuildPresetList();
-        }
-        self->saveDialog.reset();
-    }), false);
+    const int n = proc.presets.getNumFactoryPresets();
+    const int cur = proc.presets.getCurrentFactoryIndex();
+    proc.presets.loadFactoryPreset (cur < 0 ? 0 : (cur + delta + n) % n);
+    shownPresetText.clear();
 }
 
 void EditorContent::timerCallback()
 {
     for (auto* b : { gainBox.get(), bassBox.get(), volumeBox.get(), trebleBox.get() }) b->refresh();
 
-    auto text = proc.presets.getCurrentPresetName() + (proc.presets.isModified() ? " *" : "");
+    // A name that is not a factory preset (a session saved with an earlier build) is shown as Default.
+    const int fi = proc.presets.getCurrentFactoryIndex();
+    const auto& shown = sractive::PresetManager::factory()[(size_t) juce::jmax (0, fi)];
+    auto text = shown.name + (proc.presets.differsFrom (shown) ? " *" : "");
     if (text != shownPresetText)
     {
         shownPresetText = text;

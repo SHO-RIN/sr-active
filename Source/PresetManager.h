@@ -5,7 +5,9 @@ namespace sractive
 {
 /** Presets contain only the public tone/level parameters: VOLUME / BASS / TREBLE, and GAIN
     (added 2026-12-13; factory presets all use GAIN 0 dB, older user preset files load as 0 dB).
-    Factory presets are compiled in; user presets are small XML files in
+    Factory presets are compiled in (the product ships with "Default" only, owner's decision 2026-12-14).
+    The editor shows the factory presets only; the user-preset functions below are kept (and tested) but
+    not exposed in the UI. User presets are small XML files in
     <user app data>/SR-AUDIO/SR-ACTIVE/Presets. All file I/O happens on the message thread.
     The preset name and user list are guarded by a lock: hosts may call getStateInformation /
     getCurrentProgram from other threads. Never called from the audio thread. */
@@ -32,6 +34,7 @@ public:
     juce::String getCurrentPresetName() const;
     void setCurrentPresetName (const juce::String& n);
     bool isModified() const;                           // knobs differ from the loaded preset
+    bool differsFrom (const Preset&) const;            // knobs differ from the given preset
 
     static const std::vector<Preset>& factory();
 

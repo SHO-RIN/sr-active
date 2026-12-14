@@ -60,7 +60,7 @@ private:
     void paintBackground (juce::Graphics&);
     void drawTicks (juce::Graphics&, juce::Point<float> centre, float radius, int numTicks);
     void rebuildPresetList();
-    void showSaveDialog();
+    void stepFactory (int delta);
     void mouseUp (const juce::MouseEvent&) override;
 
     SRActiveProcessor& proc;
@@ -68,7 +68,7 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> gainAtt, bassAtt, volumeAtt, trebleAtt;
     std::unique_ptr<ValueBox> gainBox, bassBox, volumeBox, trebleBox;
     juce::ComboBox presetBox;
-    IconButton prevBtn { IconButton::Icon::prev }, nextBtn { IconButton::Icon::next }, saveBtn { IconButton::Icon::save };
+    IconButton prevBtn { IconButton::Icon::prev }, nextBtn { IconButton::Icon::next };
     juce::Component comboPrevHotspot;
     BypassButton bypassBtn;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAtt;
@@ -79,7 +79,6 @@ private:
     juce::String shownPresetText;
     juce::Image backgroundCache;
     float backgroundCacheScale = 0;
-    std::unique_ptr<juce::AlertWindow> saveDialog;
 
    #if SR_ACTIVE_DEV
     struct DevPanel;

@@ -453,3 +453,22 @@ DEV版の既定値も同じ値に変更しました（A/B・MID は DEV パネ�
    - build.yml でも check_licenses.sh を実行し、取得した JUCE と比べます。
    - LICENSE.md と THIRD_PARTY_NOTICES.md を変更したときも、ビルドが走るようにしました（paths フィルター）。
 
+## 16. プリセットを Default のみに（2026-12-14、オーナーの判断）
+- オーナーの判断: 「シンプル操作だし、プリセットはデフォルトのみでいい」。画面のプリセット欄は残し、一覧には Default だけを表示します。保存ボタン（ユーザープリセット）は外しました。
+- 矢印ボタンとプリセット欄の左の矢印は、Default を読み込みます（4 つのノブが 0 dB に戻ります）。「*」は、ノブが Default と違うことを示します。
+- ホストのプログラム（getNumPrograms）も Default の 1 つになります。
+- 以前のビルドで保存したセッションに別のプリセット名（例: Classic Slap）が入っていても、ノブの値はそのまま読み込みます。表示は「Default *」になります。
+- PresetManager のユーザープリセットの読み書き（保存、読み込み、範囲外の値のクランプ）は、コードとテスト（state_tests）に残しています。画面からは使えません。
+- 外したファクトリープリセット（記録。VOLUME / BASS / TREBLE、GAIN はすべて 0 dB）:
+
+| 名前 | VOLUME | BASS | TREBLE |
+|---|---|---|---|
+| Studio Clean | -0.5 | 1.5 | 1.0 |
+| Vintage Warm | 0.0 | 5.0 | -4.0 |
+| Classic Slap | -4.5 | 6.0 | 7.0 |
+| Modern Slap | -6.0 | 8.0 | 10.0 |
+| Finger Style | 0.0 | 3.0 | -1.5 |
+| Pick Attack | -3.0 | 1.0 | 6.0 |
+| Deep Bass | -2.0 | 10.0 | -5.0 |
+| Low Tuning | -2.0 | 2.5 | 4.0 |
+| Mix Ready | -2.0 | 3.0 | 3.5 |

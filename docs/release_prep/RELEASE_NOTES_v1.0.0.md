@@ -13,7 +13,7 @@ SR-AUDIO の最初の無料プラグインです。ベースの DI 録音にか�
 - 内部で 500 Hz 付近を少し下げています（ユーザーが操作するノブではありません）。
 - **BYPASS**: 原音をそのまま出力します。切り替えのノイズはありません。
 - **IN / OUT ランプ**: 入力と出力のレベルを、緑・黄・赤で表示します。OUT の赤は、出力のソフトシーリングが働いていることを示します。
-- **プリセット**: ファクトリープリセット 10 個と、ユーザープリセットの保存。
+- **プリセット**: 「Default」の 1 つだけ（ノブを初期値に戻す）。自分の設定は、DAW のプリセット機能やプロジェクトで残せます。
 - **レイテンシー 0**（遅延なし）。
 - 44.1〜192 kHz、モノラル / ステレオ。
 - 無料、機能の制限なし、アカウント登録・ライセンスキー・インターネット接続は不要、通信なし。商用の楽曲制作に使えます。
@@ -63,7 +63,7 @@ SR-AUDIO's first free plug-in. A preamp for bass DI recordings: turn a few knobs
 - A fixed internal cut around 500 Hz (not a user control).
 - **BYPASS**: passes the original signal through unchanged, with no clicks when switching.
 - **IN / OUT LEDs**: input and output level in green, yellow and red. A red OUT LED means the output soft ceiling is working.
-- **Presets**: 10 factory presets, plus user presets you can save.
+- **Preset**: one preset, "Default" (resets the knobs). Keep your own settings with your DAW's preset function or the project.
 - **Zero latency.**
 - 44.1–192 kHz, mono / stereo.
 - Free, with no feature limits. No account, licence key or internet connection is needed, and the plug-in makes no network connections. Commercial music production is fine.
