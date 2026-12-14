@@ -2,6 +2,7 @@
 # SR-ACTIVE — macOS installer (.pkg) for VST3 + AU (universal arm64/x86_64).
 # Requires: Developer ID Application + Developer ID Installer certificates and a notarytool profile.
 # Usage: SIGN_APP="Developer ID Application: ..." SIGN_PKG="Developer ID Installer: ..." NOTARY_PROFILE=sr-notary ./build_pkg.sh 1.0.0
+#   NOTARY_POLL=1: submit without --wait and poll "notarytool info" every minute (NOTARY_TIMEOUT_MIN, default 360).
 set -euo pipefail
 VERSION="${1:?version}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -37,6 +38,30 @@ XML
 mkdir -p "$WORK/res" && cp "$ROOT/docs/EULA.txt" "$WORK/res/"
 productbuild --distribution "$WORK/dist.xml" --package-path "$WORK" --resources "$WORK/res" \
   --sign "$SIGN_PKG" "$ROOT/build/SR-ACTIVE_${VERSION}_macOS.pkg"
-xcrun notarytool submit "$ROOT/build/SR-ACTIVE_${VERSION}_macOS.pkg" --keychain-profile "$NOTARY_PROFILE" --wait
-xcrun stapler staple "$ROOT/build/SR-ACTIVE_${VERSION}_macOS.pkg"
+PKG="$ROOT/build/SR-ACTIVE_${VERSION}_macOS.pkg"
+if [ "${NOTARY_POLL:-0}" = "1" ]; then
+  # Submit without --wait (which can hang for hours) and poll "notarytool info" instead.
+  # NOTARY_TIMEOUT_MIN (default 360) limits the wait; the submission id is printed so it can be checked by hand.
+  xcrun notarytool submit "$PKG" --keychain-profile "$NOTARY_PROFILE" --output-format plist > "$WORK/submit.plist"
+  SUB_ID="$(/usr/libexec/PlistBuddy -c 'Print :id' "$WORK/submit.plist")"
+  echo "notarization submitted: $SUB_ID"
+  deadline=$(( $(date +%s) + 60 * ${NOTARY_TIMEOUT_MIN:-360} ))
+  while :; do
+    xcrun notarytool info "$SUB_ID" --keychain-profile "$NOTARY_PROFILE" --output-format plist > "$WORK/info.plist" || true
+    st="$(/usr/libexec/PlistBuddy -c 'Print :status' "$WORK/info.plist" 2>/dev/null || echo unknown)"
+    echo "$(date '+%H:%M:%S') notarization status: $st"
+    case "$st" in
+      Accepted) break ;;
+      Invalid|Rejected)
+        xcrun notarytool log "$SUB_ID" --keychain-profile "$NOTARY_PROFILE" || true
+        echo "notarization failed ($st)" >&2; exit 1 ;;
+    esac
+    [ "$(date +%s)" -lt "$deadline" ] || { echo "notarization still '$st' after ${NOTARY_TIMEOUT_MIN:-360} min; check later: xcrun notarytool info $SUB_ID" >&2; exit 1; }
+    sleep 60
+  done
+else
+  xcrun notarytool submit "$PKG" --keychain-profile "$NOTARY_PROFILE" --wait
+fi
+xcrun stapler staple "$PKG"
+xcrun stapler validate "$PKG"
 echo "built: build/SR-ACTIVE_${VERSION}_macOS.pkg"
