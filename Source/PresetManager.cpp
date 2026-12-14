@@ -5,10 +5,19 @@ namespace sractive
 {
 const std::vector<PresetManager::Preset>& PresetManager::factory()
 {
-    // Owner's decision (2026-12-14): the product ships with the Default preset only (simple operation).
-    // The nine earlier factory presets are listed in docs/DSP_Design_JA.md (§16) for reference.
+    // VOLUME = loudness compensation vs Default for the final voicing (A, MID -9 dB Q2, round-3 C4),
+    // BS.1770 on the synthetic test basses — tools/preset_loudness.py.
     static const std::vector<Preset> p {
         { "Default",       0.0f,   0.0f,   0.0f },
+        { "Studio Clean",  -0.5f,   1.5f,   1.0f },
+        { "Vintage Warm", 0.0f,   5.0f,  -4.0f },
+        { "Classic Slap", -4.5f,   6.0f,   7.0f },
+        { "Modern Slap",  -6.0f,   8.0f,  10.0f },
+        { "Finger Style",  0.0f,   3.0f,  -1.5f },
+        { "Pick Attack",  -3.0f,   1.0f,   6.0f },
+        { "Deep Bass",    -2.0f,  10.0f,  -5.0f },
+        { "Low Tuning",   -2.0f,   2.5f,   4.0f },
+        { "Mix Ready",    -2.0f,   3.0f,   3.5f },
     };
     return p;
 }
@@ -110,16 +119,12 @@ std::optional<PresetManager::Preset> PresetManager::findByName (const juce::Stri
 bool PresetManager::isModified() const
 {
     auto p = findByName (getCurrentPresetName());
-    return p && differsFrom (*p);
-}
-
-bool PresetManager::differsFrom (const Preset& p) const
-{
+    if (! p) return false;
     auto get = [this] (const juce::ParameterID& id) { return apvts.getRawParameterValue (id.getParamID())->load(); };
-    return std::abs (get (params::volume) - p.volumeDb) > 0.05f
-        || std::abs (get (params::bass) - p.bassDb) > 0.05f
-        || std::abs (get (params::treble) - p.trebleDb) > 0.05f
-        || std::abs (get (params::gain) - p.gainDb) > 0.05f;
+    return std::abs (get (params::volume) - p->volumeDb) > 0.05f
+        || std::abs (get (params::bass) - p->bassDb) > 0.05f
+        || std::abs (get (params::treble) - p->trebleDb) > 0.05f
+        || std::abs (get (params::gain) - p->gainDb) > 0.05f;
 }
 
 juce::File PresetManager::getUserPresetFolder()

@@ -42,8 +42,9 @@
 通常の録音レベル（ピーク -12〜-6 dBFS）でも、ノブが中央のままで倍音が加わった「濃いめ」の音になります。入力が大きい状態でBASSを強くブーストすると、9 Vプリアンプが頑張っているような自然で非対称な飽和感がさらに増えます。クリーンにしたい場合は GAIN を下げてください（入力レベルを下げても同じです）。より濃くしたい場合は GAIN を上げます。IN ランプは GAIN をかける前の入力レベルを表示します。
 
 ### プリセット
-プリセットは「Default」の 1 つだけです（GAIN・VOLUME・BASS・TREBLE がすべて 0 dB）。選ぶか、矢印ボタンを押すと、4 つのノブが初期値に戻ります。名前の後ろの「*」は、ノブが Default と違う状態であることを示します。
-自分の設定を残したいときは、DAW のプリセット機能を使うか、プロジェクトを保存してください。
+Default / Studio Clean / Vintage Warm / Classic Slap / Modern Slap / Finger Style / Pick Attack / Deep Bass / Low Tuning / Mix Ready
+プリセットは GAIN・BASS・TREBLE・VOLUME で構成されています（ファクトリープリセットは GAIN 0 dB。GAIN の追加前に保存したユーザープリセットは GAIN 0 dB で読み込みます）。名前の後ろの「*」は、読み込み後にノブを動かしたことを示します。
+💾ボタンで現在の設定をユーザープリセットとして保存できます（保存先: Windows `%APPDATA%\SR-AUDIO\SR-ACTIVE\Presets`、macOS `~/Library/SR-AUDIO/SR-ACTIVE/Presets`）。
 
 ### ウィンドウサイズ
 右下の角をドラッグして 75%〜200% に拡大縮小できます（高解像度ディスプレイ対応）。

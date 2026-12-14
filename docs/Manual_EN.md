@@ -32,7 +32,7 @@ Insert SR-ACTIVE first on a bass DI/line track — before amp simulators or comp
 
 **Input level & saturation:** even at normal recording levels (peaks -12…-6 dBFS) and with the knobs at 12 o'clock, SR-ACTIVE adds noticeable harmonic density. Hot input plus strong BASS boosts adds more of a natural, asymmetric "9 V preamp working hard" saturation. Turn GAIN down (or lower the input) for a cleaner sound, up for more density. The IN LED shows the input before GAIN.
 
-**Preset:** SR-ACTIVE has one preset, "Default" (GAIN, VOLUME, BASS and TREBLE all at 0 dB). Choosing it, or clicking the arrow buttons, resets the four knobs. A trailing "*" means the knobs differ from Default. To keep your own settings, use your DAW's preset function or save the project.
+**Presets:** Default, Studio Clean, Vintage Warm, Classic Slap, Modern Slap, Finger Style, Pick Attack, Deep Bass, Low Tuning, Mix Ready. Presets store GAIN/BASS/TREBLE/VOLUME (factory presets use GAIN 0 dB; user presets saved before GAIN existed load with GAIN 0 dB). A trailing "*" means the knobs were changed after loading. The disk button saves a user preset.
 
 **Window size:** drag the bottom-right corner (75–200 %, HiDPI-sharp).
 
