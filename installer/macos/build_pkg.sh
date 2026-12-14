@@ -2,7 +2,8 @@
 # SR-ACTIVE — macOS installer (.pkg) for VST3 + AU (universal arm64/x86_64).
 # Requires: Developer ID Application + Developer ID Installer certificates and a notarytool profile.
 # Usage: SIGN_APP="Developer ID Application: ..." SIGN_PKG="Developer ID Installer: ..." NOTARY_PROFILE=sr-notary ./build_pkg.sh 1.0.0
-#   NOTARY_POLL=1: submit without --wait and poll "notarytool info" every minute (NOTARY_TIMEOUT_MIN, default 360).
+#   NOTARY_POLL=1: submit without --wait and poll "notarytool info" every minute (NOTARY_TIMEOUT_MIN, default 360;
+#   stops early after NOTARY_MAX_UNKNOWN, default 5, failed "info" calls in a row).
 set -euo pipefail
 VERSION="${1:?version}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -46,10 +47,23 @@ if [ "${NOTARY_POLL:-0}" = "1" ]; then
   SUB_ID="$(/usr/libexec/PlistBuddy -c 'Print :id' "$WORK/submit.plist")"
   echo "notarization submitted: $SUB_ID"
   deadline=$(( $(date +%s) + 60 * ${NOTARY_TIMEOUT_MIN:-360} ))
+  unknown=0
   while :; do
-    xcrun notarytool info "$SUB_ID" --keychain-profile "$NOTARY_PROFILE" --output-format plist > "$WORK/info.plist" || true
+    xcrun notarytool info "$SUB_ID" --keychain-profile "$NOTARY_PROFILE" --output-format plist > "$WORK/info.plist" 2> "$WORK/info.err" || true
     st="$(/usr/libexec/PlistBuddy -c 'Print :status' "$WORK/info.plist" 2>/dev/null || echo unknown)"
     echo "$(date '+%H:%M:%S') notarization status: $st"
+    # "notarytool info" failing over and over (network, or a locked keychain) should not wait the whole timeout.
+    if [ "$st" = unknown ]; then
+      unknown=$((unknown + 1))
+      if [ "$unknown" -ge "${NOTARY_MAX_UNKNOWN:-5}" ]; then
+        echo "notarytool info failed $unknown times in a row. Last error:" >&2
+        cat "$WORK/info.err" >&2
+        echo "submission id: $SUB_ID  (check later: xcrun notarytool info $SUB_ID --keychain-profile \"$NOTARY_PROFILE\")" >&2
+        exit 1
+      fi
+    else
+      unknown=0
+    fi
     case "$st" in
       Accepted) break ;;
       Invalid|Rejected)
