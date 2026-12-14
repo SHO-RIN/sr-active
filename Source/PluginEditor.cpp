@@ -8,11 +8,11 @@ static constexpr float kStartAngle = -MathConstants<float>::pi * 0.75f;
 static constexpr float kEndAngle   =  MathConstants<float>::pi * 0.75f;
 
 // Layout (design coordinates, 600 x 656)
-// Control section: four equal columns (36 ... 564) in the order GAIN | BASS | VOLUME | TREBLE.
-// GAIN was added to the left of the original three; VOLUME keeps the larger knob.
+// Control section: four equal columns (36 ... 564) in the order GAIN | VOLUME | BASS | TREBLE
+// (owner's request, 2026-12-14; was GAIN | BASS | VOLUME | TREBLE). VOLUME keeps the larger knob.
 static const Point<float> gainC   { 102.0f, 362.0f };
-static const Point<float> bassC   { 234.0f, 362.0f };
-static const Point<float> volumeC { 366.0f, 360.0f };
+static const Point<float> volumeC { 234.0f, 360.0f };
+static const Point<float> bassC   { 366.0f, 362.0f };
 static const Point<float> trebleC { 498.0f, 362.0f };
 static constexpr float knobR = 44.0f, volR = 49.0f;
 
