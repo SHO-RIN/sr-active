@@ -14,7 +14,7 @@
 > - AGPLv3 にすると、誰でもソースとビルドを複製・改変・再配布・販売できる。条件は、同じ AGPLv3 でソースを公開すること。「無断転用禁止」はできなくなる。守れるのは名前とロゴ（商標）だけ。
 > - EULA で、AGPLv3 より厳しい制限（再配布の禁止、リバースエンジニアリングの禁止など）を加えることはできない（AGPLv3 第 10 条）。
 > - 同梱しているサードパーティのライセンスは、どれも AGPLv3 と一緒に配布できる種類のもの（MIT、Apache-2.0、BSD、zlib、libpng、IJG、OFL）。ただし、組み合わせてよいかの最終判断は専門家に確認する。
-> - JUCE 9 EULA 1.13 は、Starter / Indie / Pro の中で、全製品を同じ区分にすることを求めている。前文には "The AGPLv3 is a separate alternative to this Agreement" とある。SR-ZONE を商用ライセンスのままにして、SR-ACTIVE だけを AGPLv3 にしてよいかは明記されておらず、JUCE に問い合わせ中（Windows 側が 2026-12-13 に確認。詳しくは LICENSE_option_proprietary.md の突き合わせ表）。回答が出るまで、この案は採用しない。
+> - JUCE 9 EULA 1.13 は、Starter / Indie / Pro の中で、全製品を同じ区分にすることを求めている。前文には "The AGPLv3 is a separate alternative to this Agreement" とある。SR-ZONE を商用ライセンスのままにして、SR-ACTIVE だけを AGPLv3 にしてよいかは明記されておらず、JUCE に問い合わせ中（Windows 側が 2026-12-13 に確認。詳しくは LICENSE_option_proprietary.md の突き合わせ表）。回答が出るまで、この案は採用しない。→ JUCE から非公式の回答あり（2026-12-13、info@juce.com。法的助言ではなく、JUCE〔Raw Material Software〕を拘束しないと明記）: 併用は "This will not be a problem in practice"。AGPLv3 で公開した自分のコードを非公開の製品で再利用することも "Yes"。将来 AGPLv3 を選び直す場合も、JUCE の非公式見解では実務上問題ない。
 > - 今のコードは、すべて SR-AUDIO が書いたもの（外部からのプルリクエストは受け付けていない）。そのため、SR-AUDIO がライセンスを選べる。
 
 ---

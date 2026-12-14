@@ -11,7 +11,7 @@
 
 | # | 項目 | 担当 | 印 | 状態 |
 |---|---|---|---|---|
-| A1 | JUCE のライセンス形態を決める | オーナー | 🔒 | **決定済み**（2026-12-13）: 案 (b)、JUCE 9 の商用ライセンス（Starter）。上限は SR-ZONE を含む全収入で、直近 12 か月 2 万ドル（JUCE 9 EULA 1.2.1）。**JUCE の回答で再確認:** JUCE 8 と 9 の EULA の違い（1.13）、ソース公開が明記されていないこと、Starter の入手にアカウントが要るか |
+| A1 | JUCE のライセンス形態を決める | オーナー | 🔒 | **決定済み**（2026-12-13）: 案 (b)、JUCE 9 の商用ライセンス（Starter）。上限は SR-ZONE を含む全収入で、直近 12 か月 2 万ドル（JUCE 9 EULA 1.2.1）。JUCE から非公式の回答あり（2026-12-13、info@juce.com。法的助言ではなく、JUCE〔Raw Material Software〕を拘束しないと明記）: JUCE 8 と 9 の EULA の違いは対応不要（"the EULAs are almost identical"）。AGPLv3 と Starter の併用も実務上は問題なし（参考）。**未確認のまま:** ソース公開が明記されていないこと、Starter の入手にアカウントが要るか |
 | A2 | LICENSE.md を差し替える | cloud | 🔒 | **済み**（案 (b)） |
 | A3 | EULA を確定し、docs/EULA.txt にする（Windows インストーラーの `LicenseFile`、macOS pkg の `<license>`、check_licenses の必須ファイル） | オーナー → cloud | 🔒 | **済み**（EULA_DRAFT.txt は削除）。準拠法の条項は未決定。インストーラーでの日本語の表示: **Windows は確認済み**（2026-12-13、18b9506 の Setup.exe をオーナーが実際に動かして確認）。**Mac も確認済み**（0e465a0 の pkg、英語・日本語とも文字化けなし。Mac 側のセッションが目視）。その後、EULA.txt を 1 段落 1 行に整形（文面は同じ）。整形後の表示は、Mac の pkg（7238740）でオーナーが目視し、折り返しが自然であることを確認（2026-12-14、スクリーンショットなし）。Windows の Setup.exe での整形後の表示は未確認 |
 | A4 | THIRD_PARTY_NOTICES.md の JUCE の行を書き換える | cloud | 🔒 | **済み** |
@@ -23,7 +23,7 @@
 
 | # | 項目 | 担当 | 印 | 状態 |
 |---|---|---|---|---|
-| B1 | main の CI（leak-guard / Windows / macOS、pluginval strictness 10、auval、DSP テスト、state_tests）が全部 success | cloud | | 95828a7 で success |
+| B1 | main の CI（leak-guard / Windows / macOS、pluginval strictness 10、auval、DSP テスト、state_tests）が全部 success | cloud | | 0688cda で success（2026-12-14） |
 | B2 | DAW での確認（読み込み、音、BYPASS、プリセット、保存と再読み込み、オートメーション）。確認した DAW 名とバージョンを Test_Report に書く | Windows / Mac | | Windows: オーナーの DAW で試聴済み。Mac: 未検証 |
 | B3 | 新しい環境（または VM）でインストールとアンインストールを確認する（Windows の Setup.exe、macOS の pkg） | Windows / Mac | | **Windows: 確認済み**（537a4f3、オーナーの PC。新しい環境ではない）。手順: 古い版の削除 → インストール → アンインストール → 再インストール。アンインストーラーは Program Files\SR-AUDIO\SR-ACTIVE にでき、アンインストールで VST3 と文書と空フォルダーまで消えることを確認。新しい環境（VM）と macOS の pkg は未検証 |
 | B4 | 通信をしないことを確認する（オフラインで動く、外部への接続がない） | Windows / Mac | | 未検証 |
@@ -65,7 +65,7 @@
 
 | # | 項目 | 担当 | 印 | 状態 |
 |---|---|---|---|---|
-| F1 | 告知文を作る（販売ページの文をもとにする。他社の名前を見出しや本文に入れない。「clone」「完全再現」などの語を使わない） | cloud | 🔒 | 未着手 |
+| F1 | 告知文を作る（販売ページの文をもとにする。他社の名前を見出しや本文に入れない。「clone」「完全再現」などの語を使わない） | cloud | 🔒 | 下書きあり（`ANNOUNCEMENT_JA_EN.md`、SNS 用の短い版と長い版、日英） |
 | F2 | 告知する（SNS、Web サイトなど。どこで告知するかはオーナーが決める） | オーナー | 🔒 | 未着手 |
 | F3 | 公開後に Issues を見る（不具合報告フォーム） | cloud / Windows | | — |
 
