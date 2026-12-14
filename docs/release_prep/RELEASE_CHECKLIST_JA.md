@@ -36,7 +36,7 @@
 |---|---|---|---|---|
 | C1 | `VERSION` が 1.0.0 であることを確認する | cloud | | 1.0.0 |
 | C2 | Apple Developer Program の契約（Developer ID の証明書と公証に必要） | オーナー | | **契約済み**（2026-12-13 にオーナーが確認）。Mac に Developer ID Application / Developer ID Installer の証明書と、notarytool のプロファイルがあるかは C3 で確認する |
-| C3 | Mac 実機で `installer/macos/build_pkg.sh 1.0.0` を実行し、署名・公証・staple を行う。`spctl -a -vv -t install` と `stapler validate` で確認する | Mac | | 未着手 |
+| C3 | Mac 実機で `installer/macos/build_pkg.sh 1.0.0` を実行し、署名・公証・staple を行う。`spctl -a -vv -t install` と `stapler validate` で確認する。**公証には時間がかかることを見込んで、公開の 1 日以上前にタグから pkg を作り、公証に出す** | Mac | | テスト（95828a7、0e465a0）: ビルド・テスト・pluginval・auval・署名は OK。テスト用に出した公証 2 件は、結果（Accepted / Invalid）が出ないまま Apple 側で消えた（notarytool info が「Submission does not exist」を返す。2026-12-14 に Mac 側のセッションが確認）。署名や hardened runtime の指摘は出ていない。公開用の pkg はタグから作り直して公証に出す |
 | C4 | Windows のコード署名は v1.0.0 では行わない（証明書が有料のため）。SmartScreen の案内を販売ページと README に載せる（`SMARTSCREEN_GUIDE_JA_EN.md`）。署名するかどうかは今後オーナーが判断する | オーナー | 🔒💴 | 案内文の下書きあり |
 | C5 | 配布ファイルの SHA-256 を記録し、リリースノートに載せる | cloud / Windows | | 未着手 |
 
