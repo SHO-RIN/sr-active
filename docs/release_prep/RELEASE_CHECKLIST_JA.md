@@ -24,7 +24,7 @@
 | # | 項目 | 担当 | 印 | 状態 |
 |---|---|---|---|---|
 | B1 | main の CI（leak-guard / Windows / macOS、pluginval strictness 10、auval、DSP テスト、state_tests）が全部 success | cloud | | 0688cda で success（2026-12-14） |
-| B2 | DAW での確認（読み込み、音、BYPASS、プリセット、保存と再読み込み、オートメーション）。確認した DAW 名とバージョンを Test_Report に書く | Windows / Mac | | Windows: Windows 11 Home（64 ビット、ビルド 26300）+ PreSonus Studio One 7.2.3（VST3）でオーナーが試聴（マニュアルに記載済み）。Mac: 未検証（macOS のバージョンと DAW は、Mac のセッションが確認する） |
+| B2 | DAW での確認（読み込み、音、BYPASS、プリセット、保存と再読み込み、オートメーション）。確認した DAW 名とバージョンを Test_Report に書く | Windows / Mac | | **完了。** Windows: Windows 11 Home（64 ビット、ビルド 26300）+ PreSonus Studio One 7.2.3（VST3）でオーナーが試聴。Mac（2026-12-15、Mac のセッションとオーナー）: macOS 27.2.1 / M2 Pro + Fender Studio Pro 8.1.2（44.1 kHz、512 サンプル）で、AU と VST3 の両方とも全項目 OK（7238740 のテスト用 pkg、コードは c2d6974 と同じ）。Logic Pro、GarageBand、Intel Mac は未検証 |
 | B3 | 新しい環境（または VM）でインストールとアンインストールを確認する（Windows の Setup.exe、macOS の pkg） | Windows / Mac | | **Windows: 確認済み**（537a4f3、オーナーの PC。新しい環境ではない）。手順: 古い版の削除 → インストール → アンインストール → 再インストール。アンインストーラーは Program Files\SR-AUDIO\SR-ACTIVE にでき、アンインストールで VST3 と文書と空フォルダーまで消えることを確認。新しい環境（VM）と macOS の pkg は未検証。Windows Sandbox は、オーナーの PC が Windows 11 Home のため使えない可能性が高い |
 | B4 | 通信をしないことを確認する（オフラインで動く、外部への接続がない） | Windows / Mac | | 未検証 |
 | B5 | マニュアル（日英）の最終確認（v1.0.0、GAIN、IN / OUT ランプ、プリセット 10 個） | オーナー | 🔒 | 下書き |

@@ -30,7 +30,7 @@
 | 項目 | 理由 / 対応 |
 |---|---|
 | Windows VST3 / macOS VST3・AUのビルドと動作 | Windows・Mac環境なし。`.github/workflows/build.yml`（pluginval・auval込み）を用意済み・**未実行** |
-| Cubase / Studio One / REAPER / Logic Pro | DAWなし |
+| DAW での確認 | **一部実施（2026-12-15 時点）。** Windows 11 Home + PreSonus Studio One 7.2.3（VST3）: オーナーが試聴。macOS 27.2.1（M2 Pro）+ Fender Studio Pro 8.1.2（44.1 kHz / 512 サンプル）: AU と VST3 の両方で、音が出る（IN / OUT の LED とメーターで確認。耳での確認はなし）、BYPASS、プリセットの切り替えと「*」、保存して開き直す、BASS のオートメーションの書き込みと読み込み、がすべて OK（Mac のセッションとオーナーが確認、7238740 のテスト用 pkg）。Cubase、REAPER、Logic Pro、GarageBand、Intel Mac は未検証 |
 | AU検証（auval） | Macなし（CIに組み込み済み・未実行） |
 | 保存・再起動後の復元（実DAW） | pluginvalの状態保存テストのみ通過。実DAWでは未確認 |
 | 長時間動作（実DAW） | ハーネスで連続処理のみ。数時間の実DAW運用は未実施 |

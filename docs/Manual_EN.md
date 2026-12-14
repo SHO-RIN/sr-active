@@ -19,7 +19,8 @@ A bass preamp that feels like the active electronics inside your bass — right 
 - The minimum macOS version in the build settings is 10.13. This is a build setting; it has not been tested on macOS 10.13.
 - Tested OS and DAWs:
   - Windows 11 Home (64-bit) + PreSonus Studio One 7.2.3 (VST3)
-  - macOS: [fill in: macOS version / DAW and version]
+  - macOS 27.2.1 (Apple Silicon) + Fender Studio Pro 8.1.2 (AU / VST3)
+  - Not tested in Logic Pro or GarageBand, or on an Intel Mac (the AU also passes Apple's auval validation).
   - Other OS versions and DAWs have not been tested.
 
 ## Installation

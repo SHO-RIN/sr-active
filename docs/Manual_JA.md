@@ -19,7 +19,8 @@
 - macOS のビルド設定上の最小バージョンは 10.13 です。これは設定値で、10.13 の実機では確認していません。
 - 確認済みの OS と DAW:
   - Windows 11 Home（64 ビット）+ PreSonus Studio One 7.2.3（VST3）
-  - macOS: [記入: macOS のバージョン / DAW とバージョン]
+  - macOS 27.2.1（Apple Silicon）+ Fender Studio Pro 8.1.2（AU / VST3）
+  - Logic Pro と GarageBand、Intel Mac の実機では未確認です（AU は、Apple の検証ツール auval でも確認しています）。
   - ほかの OS と DAW は未確認です。
 
 ## インストール
