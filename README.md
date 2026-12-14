@@ -12,7 +12,7 @@ Prototype A（基本EQ）と Prototype B（Interactive Tone Stack）は開発ビ
 ## ドキュメント
 - [DSP設計書](docs/DSP_Design_JA.md) — 方式、相互作用の式、公称値と実特性、レベル基準、サチュレーション、OS判断、MID候補
 - [検証レポート](docs/Test_Report_JA.md) — 実施済み / 未検証の項目
-- [マニュアル（日本語）](docs/Manual_JA.md) / [Manual (English)](docs/Manual_EN.md) — ドラフト
+- [マニュアル（日本語）](docs/Manual_JA.md) / [Manual (English)](docs/Manual_EN.md)
 - 計測データ・グラフ: `docs/measurements/`、UIスナップショット: `docs/ui/`
 
 ## ビルド
