@@ -17,7 +17,10 @@
 | ホスト | VST3 に対応した DAW | VST3 または AU に対応した DAW |
 
 - macOS のビルド設定上の最小バージョンは 10.13 です。これは設定値で、10.13 の実機では確認していません。
-- 確認済みの OS と DAW: [記入: 確認した OS / DAW とバージョン]
+- 確認済みの OS と DAW:
+  - Windows 11 Home（64 ビット）+ PreSonus Studio One 7.2.3（VST3）
+  - macOS: [記入: macOS のバージョン / DAW とバージョン]
+  - ほかの OS と DAW は未確認です。
 
 ## インストール
 - **Windows**: インストーラーを実行すると、プラグインは `C:\Program Files\Common Files\VST3\SR-AUDIO\SR-ACTIVE.vst3` に入ります。マニュアルとライセンス文書は `C:\Program Files\SR-AUDIO\SR-ACTIVE\` に入ります。

@@ -17,7 +17,10 @@ A bass preamp that feels like the active electronics inside your bass — right 
 | Host | A DAW that supports VST3 | A DAW that supports VST3 or AU |
 
 - The minimum macOS version in the build settings is 10.13. This is a build setting; it has not been tested on macOS 10.13.
-- Tested OS and DAWs: [fill in: OS / DAW and versions tested]
+- Tested OS and DAWs:
+  - Windows 11 Home (64-bit) + PreSonus Studio One 7.2.3 (VST3)
+  - macOS: [fill in: macOS version / DAW and version]
+  - Other OS versions and DAWs have not been tested.
 
 ## Installation
 - **Windows**: run the installer. The plug-in goes to `C:\Program Files\Common Files\VST3\SR-AUDIO\SR-ACTIVE.vst3`; the manuals and licence texts go to `C:\Program Files\SR-AUDIO\SR-ACTIVE\`.

@@ -26,7 +26,7 @@ SR-AUDIO の最初の無料プラグインです。ベースの DI 録音にか�
 | 形式 | VST3 | VST3 / AU |
 | ホスト | VST3 に対応した DAW | VST3 または AU に対応した DAW |
 
-確認した DAW: [記入: DAW 名とバージョン]。ほかの DAW は未検証です。
+確認した環境: Windows 11 Home（64 ビット）+ PreSonus Studio One 7.2.3（VST3）。macOS: [記入]。ほかの OS と DAW は未検証です。
 
 ## 既知の制限
 - **Windows: SmartScreen の警告が出ます。** インストーラーにコード署名をしていないためです。「詳細情報」→「実行」で進めます（手順はダウンロードページを参照）。
@@ -76,7 +76,7 @@ SR-AUDIO's first free plug-in. A preamp for bass DI recordings: turn a few knobs
 | Format | VST3 | VST3 / AU |
 | Host | A DAW that supports VST3 | A DAW that supports VST3 or AU |
 
-Tested DAWs: [fill in: DAW name and version]. Other DAWs are untested.
+Tested: Windows 11 Home (64-bit) + PreSonus Studio One 7.2.3 (VST3). macOS: [fill in]. Other OS versions and DAWs are untested.
 
 ## Known limitations
 - **Windows: SmartScreen shows a warning**, because the installer is not code-signed. Click "More info", then "Run anyway" (see the download page for the steps).
