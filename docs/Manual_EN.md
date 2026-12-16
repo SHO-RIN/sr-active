@@ -25,6 +25,7 @@ A bass preamp that feels like the active electronics inside your bass — right 
 
 ## Installation
 - **Windows**: run the installer. The plug-in goes to `C:\Program Files\Common Files\VST3\SR-AUDIO\SR-ACTIVE.vst3`; the manuals and licence texts go to `C:\Program Files\SR-AUDIO\SR-ACTIVE\`.
+  - If Windows says "Windows protected your PC": this appears because the installer is not code-signed. Click "More info", then "Run anyway". Only run files downloaded from the official download page.
 - **macOS**: run the .pkg. VST3 → `/Library/Audio/Plug-Ins/VST3/SR-ACTIVE.vst3`, AU → `/Library/Audio/Plug-Ins/Components/SR-ACTIVE.component`; the manuals and licence texts go to `/Library/Application Support/SR-AUDIO/SR-ACTIVE/`.
 - Rescan plug-ins in your DAW.
 

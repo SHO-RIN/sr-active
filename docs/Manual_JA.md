@@ -25,6 +25,7 @@
 
 ## インストール
 - **Windows**: インストーラーを実行すると、プラグインは `C:\Program Files\Common Files\VST3\SR-AUDIO\SR-ACTIVE.vst3` に入ります。マニュアルとライセンス文書は `C:\Program Files\SR-AUDIO\SR-ACTIVE\` に入ります。
+  - 「Windows によって PC が保護されました」と表示された場合: インストーラーにコード署名をしていないためです。「詳細情報」→「実行」で進めてください。公式の配布ページからダウンロードしたファイルだけを実行してください。
 - **macOS**: .pkg を実行すると、VST3 は `/Library/Audio/Plug-Ins/VST3/SR-ACTIVE.vst3`、AU は `/Library/Audio/Plug-Ins/Components/SR-ACTIVE.component` に入ります。マニュアルとライセンス文書は `/Library/Application Support/SR-AUDIO/SR-ACTIVE/` に入ります。
 - DAWでプラグインを再スキャンしてください。
 

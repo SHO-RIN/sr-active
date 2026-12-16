@@ -70,6 +70,9 @@ ci/leak_guard.sh           公開リポジトリ用の流出チェック（フ�
 ## 独自性・第三者の権利
 SR-AUDIO 独自の DSP です。他社のソースコード、回路図、画像は使用していません。JUCE などのオープンソース部品は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) のとおりです。参考にした公称値と非提携表記は、[マニュアル](docs/Manual_JA.md) と [DSP設計書 §0](docs/DSP_Design_JA.md) を参照してください。
 
+## Windows で「PC が保護されました」と表示される場合
+Windows 版のインストーラーにはコード署名をしていないため、初めて実行すると Windows SmartScreen の警告が出ることがあります。「**詳細情報**」→「アプリ: SR-ACTIVE_1.0.0_Windows_Setup.exe」と表示されたことを確認 →「**実行**」で進めてください。公式の配布ページからダウンロードしたファイルだけを実行してください。zip を使う場合は、展開する前に zip を右クリック →「プロパティ」→「**許可する**」にチェック →「OK」を押してください。
+
 ## ライセンス
 - **プラグイン（バイナリ）:** 無料で配布しています。使用条件は [使用許諾契約（EULA）](docs/EULA.txt) のとおりです。商用の楽曲制作にも使えます。
 - **ソースコード:** All rights reserved / 無断転用禁止。参考のために公開しています。複製・改変・再配布・販売には、SR-AUDIO の書面による許可が必要です。[LICENSE.md](LICENSE.md) を参照してください。
@@ -103,6 +106,9 @@ JUCE is fetched automatically (`-DSR_JUCE_PATH=...` to use a local copy).
 ## Bug reports / contributions
 - Please use the "Bug report" issue form. Do not post personal information or license keys.
 - External pull requests are not accepted at the moment (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+## If Windows says "Windows protected your PC"
+The Windows installer is not code-signed, so Windows SmartScreen may warn you the first time you run it. Click "**More info**", check that it says "App: SR-ACTIVE_1.0.0_Windows_Setup.exe", then click "**Run anyway**". Only run files downloaded from the official download page. If you use the zip: before unzipping, right-click it → "Properties" → tick "**Unblock**" → "OK".
 
 ## License
 - **Plug-in (binaries):** free of charge, under the [End User License Agreement](docs/EULA.txt). Commercial music production is fine.
