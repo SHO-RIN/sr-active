@@ -47,7 +47,7 @@
 | D1 | `v1.0.0` タグを作って push する（release.yml が GitHub Release の**下書き**を作る） | cloud | 🔒 | 承認待ち |
 | D2 | 下書きから Windows の Setup.exe と zip を取り出す。macOS の UNSIGNED zip は配布に使わず、C3 の pkg を使う | Windows | | 未着手 |
 | D3 | GitHub Release を公開するかどうかを決める（ライセンスが決まってから判断。公開しない場合は下書きのままにするか、削除する） | オーナー | 🔒 | 判断待ち |
-| D4 | run の後に、Actions の artifact が 0 個になっていることを確認する（release.yml は windows / macos の 2 つを 1 日だけ作り、最後のジョブで削除する） | cloud / Windows | | 未着手 |
+| D4 | run の後に、Actions の artifact が 0 個になっていることを確認する（release.yml は windows / macos の 2 つを 1 日だけ作り、最後のジョブで削除する） | cloud / Windows | | 予行は OK（2026-12-16、release.yml の dry run〔workflow_dispatch、3e0b286〕: Windows のビルド・テスト・pluginval・ISCC・zip と、macOS のビルド・テスト・pluginval・auval・pkg がすべて success。artifact 0 個、Release 0 件）。本番はタグの run の後に確認する |
 
 ## E. 配布ストア
 
