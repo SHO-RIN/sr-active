@@ -1,0 +1,11 @@
+name: 質問・お問い合わせ / Question or contact
+description: 使い方の質問、サポート、そのほかのお問い合わせ / Usage questions, support and other contact
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: "この内容は公開されます。メールアドレス・氏名・住所・注文番号などの個人情報は書かないでください。個人情報に関するご請求は「個人情報の件」とだけ書いてください。非公開の連絡方法をお知らせします。/ This is public. Do not post personal information (e-mail, name, address, order number). For a privacy request, just write \"privacy request\" and we will reply with a private way to contact us."
+  - type: textarea
+    id: message
+    attributes: { label: "内容 / Message" }
+    validations: { required: true }

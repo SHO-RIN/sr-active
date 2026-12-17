@@ -70,6 +70,7 @@ ci/leak_guard.sh           公開リポジトリ用の流出チェック（フ�
 ## 不具合報告・コントリビューション
 - 不具合は Issues の「不具合報告」フォームからお願いします（個人情報・ライセンスキーは書かないでください）。
 - 外部からのプルリクエストは、現在は受け付けていません（[CONTRIBUTING.md](CONTRIBUTING.md)）。
+- お問い合わせ / Contact: [CONTACT.md](CONTACT.md) · プライバシーポリシー / Privacy Policy: [PRIVACY.md](PRIVACY.md)
 
 ## 独自性・第三者の権利
 SR-AUDIO 独自の DSP です。他社のソースコード、回路図、画像は使用していません。JUCE などのオープンソース部品は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) のとおりです。参考にした公称値と非提携表記は、[マニュアル](docs/Manual_JA.md) と [DSP設計書 §0](docs/DSP_Design_JA.md) を参照してください。
