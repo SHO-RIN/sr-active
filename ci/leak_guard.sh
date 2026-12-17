@@ -33,13 +33,23 @@ check_names() {  # 引数のファイル（NUL 区切りのファイル名）を
   [ -n "$hits" ] && { echo "NG: 公開してはいけないファイル名:"; echo "$hits"; fail=1; }
   return 0
 }
+# 公開してよいと承認された連絡先（SR-AUDIO 公式のお問い合わせ用アドレス。オーナー承認 2026-12-17）。
+# この 1 件だけを、調べる前に取り除く。ほかの @gmail.com などは今までどおり NG にする。
+PUBLIC_CONTACTS='officialsraudio9@gmail[.]com'
+strip_public() { sed -E "s/(^|[^A-Za-z0-9._%+-])($PUBLIC_CONTACTS)/\\1/g"; }
 TMP=$(mktemp); trap 'rm -f "$TMP"' EXIT
 
 echo "== 今のファイル"
 git ls-files -z > "$TMP" || { echo "ERROR: ls-files 失敗"; exit 2; }
 check_names "$TMP"
-hits=$(git grep -l -I -E "$PATTERNS" -- . ":!ci/$SELF" ":!tools/$SELF" ${EXCLUDE[@]+"${EXCLUDE[@]}"} 2>/dev/null); rc=$?
+cand=$(git grep -l -I -E "$PATTERNS" -- . ":!ci/$SELF" ":!tools/$SELF" ${EXCLUDE[@]+"${EXCLUDE[@]}"} 2>/dev/null); rc=$?
 [ $rc -gt 1 ] && { echo "ERROR: git grep 失敗"; exit 2; }
+hits=''
+while IFS= read -r f; do
+  [ -z "$f" ] && continue
+  strip_public < "$f" | LC_ALL=C grep -q -I -E "$PATTERNS" && hits="$hits$f"$'\n'
+done <<< "$cand"
+hits=${hits%$'\n'}
 [ -n "$hits" ] && { echo "NG: 秘密・非公開の文字列を含むファイル:"; echo "$hits"; fail=1; }
 
 if [ "${1:-}" = "--history" ]; then
@@ -55,7 +65,7 @@ if [ "${1:-}" = "--history" ]; then
     [ "$path" = "ci/$SELF" ] || [ "$path" = "tools/$SELF" ] && continue
     [ "$(git cat-file -t "$sha")" = blob ] || continue
     case " $ALLOWED_BLOBS " in *" $sha "*) continue ;; esac   # 今の上流ライセンス文書と同じ中身
-    if git cat-file -p "$sha" | LC_ALL=C grep -q -I -E "$PATTERNS"; then
+    if git cat-file -p "$sha" | strip_public | LC_ALL=C grep -q -I -E "$PATTERNS"; then
       echo "NG: 履歴の中のファイル: $path（blob ${sha:0:10}）"; fail=1
     fi
   done < <(printf '%s\n' "$objs" | awk 'NF>1' | sort -u -k1,1)

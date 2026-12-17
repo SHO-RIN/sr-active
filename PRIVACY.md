@@ -34,7 +34,7 @@ We share personal information only with the service providers needed above (the 
 We keep order and support records only as long as needed for the purposes above and as the law requires, and then delete them.
 
 ### 6. Your rights
-You can ask us to show, correct, stop using or delete your personal information. Contact us as shown on the [contact page](CONTACT.md). We follow the Act on the Protection of Personal Information of Japan (APPI).
+You can ask us to show, correct, stop using or delete your personal information. Email us at [officialsraudio9@gmail.com](mailto:officialsraudio9@gmail.com). We follow the Act on the Protection of Personal Information of Japan (APPI).
 
 ### 7. Children
 Our products are not directed at children, and we do not knowingly collect children's personal information.
@@ -43,7 +43,7 @@ Our products are not directed at children, and we do not knowingly collect child
 If a product starts to collect or send any data, we will update this policy **before** that product is released. We will show the date of the last update at the top of this page.
 
 ### 9. Contact
-SR-AUDIO (Japan) — see the [contact page](CONTACT.md).
+SR-AUDIO (Japan) — email: [officialsraudio9@gmail.com](mailto:officialsraudio9@gmail.com) · [contact page](CONTACT.md)
 
 ---
 
@@ -75,7 +75,7 @@ SR-ACTIVE はオンラインストア（有料製品の場合はその決済代�
 注文とサポートの記録は、上記の目的と法令に必要な期間だけ保存し、その後削除します。
 
 ### 6. 開示・訂正・利用停止・削除のご請求
-ご自身の個人情報の開示、訂正、利用停止、削除をご希望の場合は、[お問い合わせページ](CONTACT.md)の連絡先までご連絡ください。当方は日本の個人情報保護法に従います。
+ご自身の個人情報の開示、訂正、利用停止、削除をご希望の場合は、[officialsraudio9@gmail.com](mailto:officialsraudio9@gmail.com) までメールでご連絡ください。当方は日本の個人情報保護法に従います。
 
 ### 7. お子さま
 当方の製品はお子さま向けではありません。お子さまの個人情報を意図して収集することはありません。
@@ -84,4 +84,4 @@ SR-ACTIVE はオンラインストア（有料製品の場合はその決済代�
 データを収集・送信する製品が出る場合は、その製品の公開**前**に本ポリシーを改定します。最終更新日は本ページの冒頭に記載します。
 
 ### 9. 連絡先
-SR-AUDIO（日本）— [お問い合わせページ](CONTACT.md)をご覧ください。
+SR-AUDIO（日本）— メール: [officialsraudio9@gmail.com](mailto:officialsraudio9@gmail.com) · [お問い合わせページ](CONTACT.md)
