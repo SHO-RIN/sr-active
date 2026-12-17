@@ -2,6 +2,10 @@
 
 [English below](#sr-active--vintage-bass-preamp-english)
 
+![SR-ACTIVE](docs/ui/snapshot_slap_1x.png)
+
+SR-AUDIO 独自の Vintage Bass Preamp（無料のオーディオプラグイン）。Free audio plug-in for bass: SR-AUDIO's own Vintage Bass Preamp for Windows (VST3) and macOS (VST3 / AU).
+
 JUCE 9.0.5（固定版）/ C++17。Windows VST3、macOS VST3・AU（Universal）、モノラル/ステレオ、0レイテンシー。
 
 ## 状態
