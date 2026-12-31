@@ -137,7 +137,7 @@ struct EditorContent::DevPanel : public Component
     DevPanel (AudioProcessorValueTreeState& s)
     {
         using APVTS = AudioProcessorValueTreeState;
-        cand.addItemList ({ "V1: v1", "C1: wider+drive6", "C2: x1.25+drive9", "C3: x1.5+drive12", "C4: product" }, 1);
+        cand.addItemList ({ "V1: v1", "C1: wider+drive6", "C2: x1.25+drive9", "C3: x1.5+drive12", "C4: product", "S1: strong", "S2: bolder" }, 1);
         candAtt = std::make_unique<APVTS::ComboBoxAttachment> (s, sractive::params::devCand.getParamID(), cand);
         addAndMakeVisible (cand);
         proto.addItemList ({ "Proto A: Basic EQ", "Proto B: Interactive" }, 1);
@@ -163,8 +163,8 @@ struct EditorContent::DevPanel : public Component
         g.setFont (srui::Fonts::labelBoldFont (15.0f));
         g.drawText ("DEV VOICING (not in release)", 10, 4, getWidth() - 20, 18, Justification::centredLeft);
         g.setColour (sc::textDim); g.setFont (srui::Fonts::labelFont (15.0f));
-        g.drawText ("MID depth dB", 10, 58, 90, 22, Justification::centredLeft);
-        g.drawText ("MID Q", 10, 84, 90, 22, Justification::centredLeft);
+        g.drawText ("MID (-9=cand)", 10, 58, 90, 22, Justification::centredLeft);
+        g.drawText ("MID Q (2=cand)", 10, 84, 90, 22, Justification::centredLeft);
         g.drawText ("Candidate", 10, 110, 90, 26, Justification::centredLeft);
     }
     void resized() override

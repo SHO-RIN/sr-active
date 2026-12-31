@@ -44,8 +44,8 @@ void SRActiveProcessor::pushParameters() noexcept
     v = makeCandidate ((int) std::lround (devCandP->load()), Voicing {});
     knobDiv = 1.0;   // DEV: knob shows the nominal value, the candidate scales it
     v.proto      = devProtoP->load() < 0.5f ? Prototype::A_BasicEQ : Prototype::B_Interactive;
-    v.midDepthDb = devDepthP->load();
-    v.midQ       = devQP->load();
+    v.midDepthDb += devDepthP->load() + 9.0;   // DEV slider moves the candidate's mid cut (-9 = as listed)
+    v.midQ      *= devQP->load() / 2.0;            // DEV slider scales the candidate Q (2.0 = as listed)
     v.saturation = devSatP->load() > 0.5f;
    #endif
     engine.setVoicing (v);

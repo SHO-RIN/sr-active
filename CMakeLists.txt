@@ -15,8 +15,8 @@ endif()
 option(SR_ACTIVE_DEV "Developer build: exposes internal voicing (prototype A/B, MID depth/Q, saturation)" OFF)
 # Voicing baked into the build. C4 is the release sound. The others are for listening builds only:
 # they share the plugin ID and replace an installed SR-ACTIVE, so never distribute them.
-set(SR_ACTIVE_VOICING "C4" CACHE STRING "Voicing candidate: V1 C1 C2 C3 C4 (C4 = product)")
-set(SR_VOICING_NAMES V1 C1 C2 C3 C4)
+set(SR_ACTIVE_VOICING "C4" CACHE STRING "Voicing candidate: V1 C1 C2 C3 C4 S1 S2 (C4 = product)")
+set(SR_VOICING_NAMES V1 C1 C2 C3 C4 S1 S2)
 list(FIND SR_VOICING_NAMES "${SR_ACTIVE_VOICING}" SR_VOICING_INDEX)
 if(SR_VOICING_INDEX LESS 0)
     message(FATAL_ERROR "SR_ACTIVE_VOICING must be one of: ${SR_VOICING_NAMES}")
