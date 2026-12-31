@@ -14,7 +14,7 @@ SR-AUDIO の最初の無料プラグインです。ベースの DI 録音にか�
 - 挿しただけで分かる味付け: ノブ 12 時で、低音と高音が少し持ち上がり、500 Hz 付近が引っ込み、倍音で太くなります。
 - **BYPASS**: 原音をそのまま出力します。切り替えのノイズはありません。
 - **IN / OUT ランプ**: 入力と出力のレベルを、緑・黄・赤で表示します。黄は強く弾いたときのしっかりしたレベル（-12 dBFS 以上）、赤はピークが上限に近いこと（-3 dBFS 以上）を示します。
-- **プリセット**: ファクトリープリセット 10 個と、ユーザープリセットの保存。
+- **プリセット**: ファクトリープリセット 5 個（Default と Cut シリーズ 4 個）と、ユーザープリセットの保存。
 - **レイテンシー 0**（遅延なし）。
 - 44.1〜192 kHz、モノラル / ステレオ。
 - 無料、機能の制限なし、アカウント登録・ライセンスキー・インターネット接続は不要、通信なし。商用の楽曲制作に使えます。
@@ -65,7 +65,7 @@ SR-AUDIO's first free plug-in. A preamp for bass DI recordings: turn a few knobs
 - A voicing you hear as soon as you insert it: at 12 o'clock the lows and highs are lifted, the area around 500 Hz is cut, and harmonics add thickness.
 - **BYPASS**: passes the original signal through unchanged, with no clicks when switching.
 - **IN / OUT LEDs**: input and output level in green, yellow and red. Yellow marks a solid playing level (-12 dBFS and up), red marks peaks close to full scale (-3 dBFS and up).
-- **Presets**: 10 factory presets, plus user presets you can save.
+- **Presets**: 5 factory presets (Default and the four Cut presets), plus user presets you can save.
 - **Zero latency.**
 - 44.1–192 kHz, mono / stereo.
 - Free, with no feature limits. No account, licence key or internet connection is needed, and the plug-in makes no network connections. Commercial music production is fine.

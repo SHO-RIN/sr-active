@@ -35,7 +35,7 @@ SR-AUDIO の最初の無料プラグイン「SR-ACTIVE」を公開しました�
 - 4 つのノブ: GAIN、VOLUME、BASS、TREBLE
 - 遅延ゼロ（レイテンシー 0 サンプル）
 - IN / OUT ランプで、入力と出力のレベルが分かる
-- プリセット 10 個と、自分の設定の保存
+- プリセット 5 個（バンドで音が抜ける Cut シリーズ）と、自分の設定の保存
 - アカウント登録、ライセンスキー、インターネット接続は不要で、通信もしません。機能の制限はなく、ずっと無料です。商用の楽曲制作にも使えます。
 - Windows 10 / 11（VST3）、macOS 10.13 以降（VST3、AU、Apple Silicon / Intel）
 
@@ -52,7 +52,7 @@ Put it first on the track and turn BASS and TREBLE for the full low end and defi
 - Four knobs: GAIN, VOLUME, BASS and TREBLE
 - Zero latency
 - IN / OUT LEDs show the input and output level
-- 10 presets, and you can save your own
+- 5 presets (including the Cut set for standing out in a mix), and you can save your own
 - No account, licence key or internet connection needed, and no network connections. No feature limits, free forever. Commercial music production is fine.
 - Windows 10 / 11 (VST3), macOS 10.13 or later (VST3, AU, Apple Silicon / Intel)
 

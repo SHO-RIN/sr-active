@@ -15,8 +15,7 @@ SCALE = 1.6
 if '--scale' in args:
     i = args.index('--scale'); SCALE = float(args[i + 1]); del args[i:i + 2]
 extra = args
-PRESETS = [('Default', 0, 0), ('Studio Clean', 1.5, 1.0), ('Vintage Warm', 5, -4), ('Classic Slap', 6, 7), ('Modern Slap', 8, 10),
-           ('Finger Style', 3, -1.5), ('Pick Attack', 1, 6), ('Deep Bass', 10, -5), ('Low Tuning', 2.5, 4), ('Mix Ready', 3, 3.5)]
+PRESETS = [('Default', 0, 0), ('Cut Default', 1, 5), ('Cut Finger', 2, 6), ('Cut Pick', -1, 8), ('Cut Slap', 5, 9)]   # Cut: add --gain 2 (Finger: 3)
 def lufs(x):
     from scipy.signal import lfilter
     y = lfilter([1, -2, 1], [1, -1.99004745483398, 0.99007225036621],

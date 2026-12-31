@@ -45,7 +45,7 @@ python3 tools/preset_loudness.py                  # プリセットの VOLUME（
 ```
 Source/dsp/SRActiveDSP.h   DSPコア（JUCE非依存。プラグインと計測ツールで同一コード）
 Source/Parameters.*        パラメーター定義（ID固定）
-Source/PresetManager.*     ファクトリー/ユーザープリセット（3パラメーターのみ）
+Source/PresetManager.*     ファクトリー/ユーザープリセット（GAIN・VOLUME・BASS・TREBLE）
 Source/ui/SRLookAndFeel.*  SR-AUDIO共通化を想定したUIキット
 Source/PluginProcessor.* / PluginEditor.*
 installer/                 Windows(Inno Setup) / macOS(pkg + 署名 + 公証) スクリプト

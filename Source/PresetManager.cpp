@@ -8,15 +8,6 @@ const std::vector<PresetManager::Preset>& PresetManager::factory()
     // VOLUME matches each preset's loudness to Default (BS.1770 on the test basses, tools/preset_loudness.py).
     static const std::vector<Preset> p {
         { "Default",       0.0f,   0.0f,   0.0f },
-        { "Studio Clean",  -1.0f,   1.5f,   1.0f },
-        { "Vintage Warm",  0.0f,   5.0f,  -4.0f },
-        { "Classic Slap",  -4.5f,   6.0f,   7.0f },
-        { "Modern Slap",   -6.5f,   8.0f,  10.0f },
-        { "Finger Style",  -0.5f,   3.0f,  -1.5f },
-        { "Pick Attack",   -3.0f,   1.0f,   6.0f },
-        { "Deep Bass",     -2.0f,  10.0f,  -5.0f },
-        { "Low Tuning",    -2.5f,   2.5f,   4.0f },
-        { "Mix Ready",     -2.5f,   3.0f,   3.5f },
         // "Cut" set: more upper-mid presence and a little GAIN, to stand out in a band mix.
         { "Cut Default",   -3.5f,   1.0f,   5.0f,  2.0f },
         { "Cut Finger",    -4.5f,   2.0f,   6.0f,  3.0f },
