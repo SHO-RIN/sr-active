@@ -13,8 +13,8 @@ if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
 endif()
 
 option(SR_ACTIVE_DEV "Developer build: exposes internal voicing (prototype A/B, MID depth/Q, saturation)" OFF)
-# Voicing baked into the build (release ID / name). C4 = the decided product sound (owner, 2026-12-13). Other values are for
-# temporary listening builds only (same plugin ID, so they replace the installed SR-ACTIVE) - never distribute.
+# Voicing baked into the build. C4 is the release sound. The others are for listening builds only:
+# they share the plugin ID and replace an installed SR-ACTIVE, so never distribute them.
 set(SR_ACTIVE_VOICING "C4" CACHE STRING "Voicing candidate: V1 C1 C2 C3 C4 (C4 = product)")
 set(SR_VOICING_NAMES V1 C1 C2 C3 C4)
 list(FIND SR_VOICING_NAMES "${SR_ACTIVE_VOICING}" SR_VOICING_INDEX)

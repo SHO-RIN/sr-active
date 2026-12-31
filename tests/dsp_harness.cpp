@@ -25,7 +25,7 @@ static Voicing parseVoicing (int argc, char** argv, int start)
         else if (k == "--depth") v.midDepthDb = val;
         else if (k == "--q") v.midQ = val;
         else if (k == "--sat") v.saturation = val > 0.5;
-        else if (k == "--cand") v = makeCandidate ((int) val, v);   // round-3 candidate (band/knob law/drive)
+        else if (k == "--cand") v = makeCandidate ((int) val, v);   // voicing table entry
         else if (k == "--bf0") v.bassF0 = val;
         else if (k == "--bs") v.bassSlope = val;
         else if (k == "--tf0") v.trebleF0 = val;
@@ -122,7 +122,7 @@ static int cmdStress()
             if (k == 51) buf[7] = INFINITY;
             if (k == 52) buf[0] = -1e30f;
             if (k > 300) std::fill (buf.begin(), buf.begin() + n, 0.0f);   // silence tail (denormals)
-            e.setBassDb (ud (rng) * 12); e.setTrebleDb (ud (rng) * 13); e.setGainDb (ud (rng) * 12);
+            e.setBassDb (ud (rng) * 12); e.setTrebleDb (ud (rng) * 13); e.setGainDb (ud (rng) * 24);
             e.setVolumeDb (k % 37 == 0 ? -100.0 : ud (rng) * 12); e.setBypassed (k % 23 == 0);
             float* ch[1] = { buf.data() }; e.process (ch, 1, n);
             for (int i = 0; i < n; ++i)
@@ -184,12 +184,12 @@ static int cmdBypass()
 }
 
 // gainramp : GAIN automation. The total gain (input factor x compensation) must move monotonically from the old
-// to the new value (no overshoot), for jumps between -12 / 0 / +12 dB, and land exactly on 1.0 at 0 dB.
+// to the new value (no overshoot), for jumps between -24 / 0 / +24 dB, and land exactly on 1.0 at 0 dB.
 static int cmdGainRamp()
 {
     int fails = 0;
     for (double fs : { 44100.0, 48000.0, 96000.0, 192000.0 })
-    for (auto [from, to] : { std::pair<double, double> { -12, 12 }, { 12, -12 }, { 0, 12 }, { 12, 0 }, { -12, 0 }, { 0, -12 } })
+    for (auto [from, to] : { std::pair<double, double> { -24, 24 }, { 24, -24 }, { 0, 24 }, { 24, 0 }, { -24, 0 }, { 0, -24 }, { -12, 12 } })
     {
         Engine e; e.setGainDb (from); e.prepare (fs);
         const double g0 = e.getCurrentGainFactor(), g1 = std::pow (10.0, (1.0 - kGainCompensation) * to / 20.0);
@@ -259,6 +259,20 @@ static int cmdCeiling()
         std::printf ("OUT LED: normal playing (-12 dBFS, knobs centre) red=%s level %.1f dBFS -> %s | bypassed +3.5 dBFS input: red=%s, shown level %.2f dBFS (input %.2f) -> %s\n",
                      normalOk ? "no" : "YES", 20 * std::log10 (normalPk + 1e-30f), normalOk ? "OK" : "CHECK",
                      e.ceilingEngaged() ? "YES" : "no", 20 * std::log10 (e.getLastOutputPeak()), 20 * std::log10 (inMax), bypassOk ? "OK" : "CHECK");
+    }
+    // IN LED input: level after GAIN while active, raw input while fully bypassed
+    {
+        Engine e; e.setGainDb (12); e.prepare (48000.0);
+        std::vector<float> x (4800); for (size_t i = 0; i < x.size(); ++i) x[i] = 0.1f * (float) std::sin (2 * kPi * 55.0 * (double) i / 48000.0);
+        auto run = [&] { auto y = x; float* ch[1] = { y.data() }; e.process (ch, 1, (int) y.size()); return e.getLastInputPeak(); };
+        const float active = run();
+        e.setBypassed (true); run();
+        const float bypassed = run();
+        const float rawPk = 0.1f, expected = rawPk * (float) dbToGain (12.0);
+        const bool ok = std::abs (active - expected) < 1e-3f && std::abs (bypassed - rawPk) < 1e-3f;
+        if (! ok) ++fails;
+        std::printf ("IN LED: -20 dBFS input, GAIN +12 -> %.1f dBFS (expect -8.0) | bypassed -> %.1f dBFS (expect -20.0) -> %s\n",
+                     20 * std::log10 (active), 20 * std::log10 (bypassed), ok ? "OK" : "CHECK");
     }
     std::printf ("ceiling: %s\n", fails ? "FAIL" : "PASS");
     return fails ? 1 : 0;
@@ -388,7 +402,7 @@ static int cmdCpu()
         {
             for (int i = 0; i < bs; ++i) { L[i] = nd (rng); R[i] = nd (rng); }
             e.setBassDb (12 * std::sin (k * 0.37)); e.setTrebleDb (13 * std::cos (k * 0.29)); e.setVolumeDb (6 * std::sin (k * 0.11));
-            e.setGainDb (12 * std::sin (k * 0.23));
+            e.setGainDb (24 * std::sin (k * 0.23));
             float* ch[2] = { L.data(), R.data() };
             auto t0 = std::chrono::steady_clock::now(); e.process (ch, 2, bs);
             double dt = std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count();

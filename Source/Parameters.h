@@ -22,9 +22,10 @@ inline const juce::ParameterID devSat      { "dev_sat",       1 };
 inline const juce::ParameterID devCand     { "dev_cand",      1 };
 #endif
 
-constexpr float volumeMinDb = -100.0f;   // treated as -inf (mute)
-constexpr float volumeMaxDb = 12.0f;
-constexpr float gainMaxDb   = 12.0f;   // GAIN: -12 ... +12 dB, linear in dB
+// Input (GAIN) and output (VOLUME) both span -24 ... +24 dB, linear in dB, 0 dB at 12 o'clock.
+constexpr float volumeMinDb = -24.0f;
+constexpr float volumeMaxDb = 24.0f;
+constexpr float gainMaxDb   = 24.0f;
 
 /** Volume knob law: upper half linear in dB (0..+12), lower half fader-like
     (gain = (2n)^3), so 12 o'clock is exactly 0 dB and fully CCW is a true mute. */

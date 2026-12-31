@@ -7,12 +7,12 @@
 SR-AUDIO の最初の無料プラグインです。ベースの DI 録音にかけるプリアンプで、ノブを回すだけで、太い低音とはっきりした高音を作れます。
 
 ## 機能
-- **GAIN**（-12〜+12 dB）: プリアンプに入る音量。上げるほど濃く歪みます。上げた分の約半分だけ音量が上がるように、自動で補正します。
+- **GAIN**（-24〜+24 dB）: 入力レベル（プリアンプに入る音量）。上げるほど濃く歪みます。上げた分の約半分だけ音量が上がるように、自動で補正します。
 - **BASS**（50 Hz で ±19.2 dB）/ **TREBLE**（6 kHz で ±20.8 dB）: 低音と高音。12 時がニュートラルです。
-- **VOLUME**（-∞〜+12 dB）: 最終の出力。
+- **VOLUME**（-24〜+24 dB）: 出力レベル。
 - 内部で 500 Hz 付近を少し下げています（ユーザーが操作するノブではありません）。
 - **BYPASS**: 原音をそのまま出力します。切り替えのノイズはありません。
-- **IN / OUT ランプ**: 入力と出力のレベルを、緑・黄・赤で表示します。OUT の赤は、出力のソフトシーリングが働いていることを示します。
+- **IN / OUT ランプ**: 入力と出力のレベルを、緑・黄・赤で表示します。黄は強く弾いたときのしっかりしたレベル（-12 dBFS 以上）、赤はピークが上限に近いこと（-3 dBFS 以上）を示します。
 - **プリセット**: ファクトリープリセット 10 個と、ユーザープリセットの保存。
 - **レイテンシー 0**（遅延なし）。
 - 44.1〜192 kHz、モノラル / ステレオ。
@@ -57,12 +57,12 @@ VST は Steinberg Media Technologies GmbH の商標です。Audio Units は Appl
 SR-AUDIO's first free plug-in. A preamp for bass DI recordings: turn a few knobs for a full low end and a clear top end.
 
 ## Features
-- **GAIN** (-12 … +12 dB): level into the preamp. Higher settings add more drive. The output level is compensated automatically, so it rises by only about half the GAIN change.
+- **GAIN** (-24 … +24 dB): input level into the preamp. Higher settings add more drive. The output level is compensated automatically, so it rises by only about half the GAIN change.
 - **BASS** (±19.2 dB at 50 Hz) / **TREBLE** (±20.8 dB at 6 kHz). Centre (12 o'clock) is neutral.
-- **VOLUME** (-inf … +12 dB): final output.
+- **VOLUME** (-24 … +24 dB): output level.
 - A fixed internal cut around 500 Hz (not a user control).
 - **BYPASS**: passes the original signal through unchanged, with no clicks when switching.
-- **IN / OUT LEDs**: input and output level in green, yellow and red. A red OUT LED means the output soft ceiling is working.
+- **IN / OUT LEDs**: input and output level in green, yellow and red. Yellow marks a solid playing level (-12 dBFS and up), red marks peaks close to full scale (-3 dBFS and up).
 - **Presets**: 10 factory presets, plus user presets you can save.
 - **Zero latency.**
 - 44.1–192 kHz, mono / stereo.

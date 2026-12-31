@@ -39,7 +39,7 @@ void SRActiveProcessor::pushParameters() noexcept
     Voicing v = buildVoicing();
     double knobDiv = v.knobScale;
    #if SR_ACTIVE_DEV
-    v = makeCandidate ((int) std::lround (devCandP->load()), Voicing {});   // round-3: band / knob law / drive
+    v = makeCandidate ((int) std::lround (devCandP->load()), Voicing {});
     knobDiv = 1.0;   // DEV: knob shows the nominal value, the candidate scales it
     v.proto      = devProtoP->load() < 0.5f ? Prototype::A_BasicEQ : Prototype::B_Interactive;
     v.midDepthDb = devDepthP->load();
@@ -78,7 +78,7 @@ void SRActiveProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     };
     raiseTo (inputPeak, inPk);
     raiseTo (outputPeak, outPk);
-    if (inPk  >= 1.0f) inputClipped.store (true, std::memory_order_relaxed);
+    if (inPk >= 1.0f) inputClipped.store (true, std::memory_order_relaxed);
     if (engine.ceilingEngaged()) ceilingEngaged.store (true, std::memory_order_relaxed);
 }
 

@@ -8,8 +8,7 @@ static constexpr float kStartAngle = -MathConstants<float>::pi * 0.75f;
 static constexpr float kEndAngle   =  MathConstants<float>::pi * 0.75f;
 
 // Layout (design coordinates, 600 x 656)
-// Control section: four equal columns (36 ... 564) in the order GAIN | VOLUME | BASS | TREBLE
-// (owner's request, 2026-12-14; was GAIN | BASS | VOLUME | TREBLE). VOLUME keeps the larger knob.
+// Four equal columns (36 ... 564): GAIN | VOLUME | BASS | TREBLE. VOLUME is the larger knob.
 static const Point<float> gainC   { 102.0f, 362.0f };
 static const Point<float> volumeC { 234.0f, 360.0f };
 static const Point<float> bassC   { 366.0f, 362.0f };
@@ -192,9 +191,9 @@ EditorContent::EditorContent (SRActiveProcessor& p) : proc (p)
         k.setTooltip (tip);
         addAndMakeVisible (k);
     };
-    setupKnob (gain,   "GAIN  -12 ... +12 dB into the preamp: more = denser, a little louder  (double-click: reset to 0 dB)");
+    setupKnob (gain,   "GAIN (input)  -24 ... +24 dB into the preamp: more = denser, a little louder  (double-click: 0 dB)");
     setupKnob (bass,   "BASS  +/-19.2 dB @ 50 Hz  (double-click: reset, drag + Ctrl/Cmd: fine)");
-    setupKnob (volume, "VOLUME  -inf ... +12 dB  (double-click: reset to 0 dB)");
+    setupKnob (volume, "VOLUME (output)  -24 ... +24 dB  (double-click: 0 dB)");
     setupKnob (treble, "TREBLE  +/-20.8 dB @ 6 kHz  (double-click: reset, drag + Ctrl/Cmd: fine)");
 
     using APVTS = AudioProcessorValueTreeState;
@@ -240,8 +239,8 @@ EditorContent::EditorContent (SRActiveProcessor& p) : proc (p)
     bypassAtt = std::make_unique<APVTS::ButtonAttachment> (s, sractive::params::bypass.getParamID(), bypassBtn);
     addAndMakeVisible (bypassBtn);
 
-    inLed.setTooltip ("Input level: green = signal (above -48 dBFS), yellow = hot (above -6 dBFS), red = input clip (0 dBFS). Works in BYPASS too.");
-    outLed.setTooltip ("Output level: green = signal (above -48 dBFS), yellow = hot (above -6 dBFS), red = the output soft ceiling is working (above -1.5 dBFS before it) - lower VOLUME. In BYPASS it shows the dry output and never turns red.");
+    inLed.setTooltip ("IN (after GAIN): green = signal, yellow = good strong level (-12 dBFS), red = peaks near full scale (-3 dBFS). Lights in BYPASS too (raw input).");
+    outLed.setTooltip ("OUT: green = signal, yellow = good strong level (-12 dBFS), red = peaks near full scale (-3 dBFS) or the output limiter is working. Red stays on: lower VOLUME.");
     addAndMakeVisible (inLed); addAndMakeVisible (outLed);
 
    #if SR_ACTIVE_DEV
@@ -343,20 +342,22 @@ void EditorContent::timerCallback()
     }
 
     const auto now = Time::getMillisecondCounter();
-    // INPUT LED = "is signal coming in" + level: off / green >= -48 dBFS / yellow >= -6 dBFS / red = 0 dBFS clip.
-    // Measured before BYPASS, so it also lights while bypassed. Held by the UI so short notes stay visible.
-    const float inPk = proc.inputPeak.exchange (0.0f);   // read-and-clear: no peak written in between is lost
-    int level = inPk >= 0.5012f ? 2 : (inPk >= 0.003981f ? 1 : 0);   // -6 dBFS, -48 dBFS
+    // Both LEDs: off / green >= -40 dBFS / yellow >= -12 dBFS / red >= -3 dBFS. A hard pick or slap
+    // on a well-set level flashes yellow, peaks that need backing off flash red. Each colour is held
+    // so a single transient stays visible.
+    auto ledLevel = [] (float pk) { return pk >= 0.7079f ? 3 : pk >= 0.2512f ? 2 : pk >= 0.01f ? 1 : 0; };
+    static constexpr juce::uint32 holdMs[] = { 0, 150, 500, 1500 };
+
+    // IN: level after GAIN (raw input in BYPASS). The peak is read and cleared in one step.
+    const float inPk = proc.inputPeak.exchange (0.0f);
+    int level = ledLevel (inPk);
     if (proc.inputClipped.exchange (false)) level = 3;
-    static constexpr juce::uint32 holdMs[] = { 0, 150, 400, 1500 };
     if (level >= inShown || now >= inHoldUntil) { inShown = level; inHoldUntil = now + holdMs[level]; }
     static const Colour ledColours[] = { srui::colours::ledGreen, srui::colours::ledGreen, srui::colours::ledAmber, srui::colours::ledRed };
     inLed.setState (inShown > 0, ledColours[inShown]);
-    // OUT LED = final output level (after the soft ceiling), same thresholds and hold as IN.
-    // Red = the soft ceiling was working (processed signal above -1.5 dBFS before it): lower VOLUME.
-    // In BYPASS the dry output is shown; the ceiling is not in the signal then, so it never turns red.
+    // OUT: final output. Also red while the soft ceiling is working.
     const float outPk = proc.outputPeak.exchange (0.0f);
-    int outLevel = outPk >= 0.5012f ? 2 : (outPk >= 0.003981f ? 1 : 0);
+    int outLevel = ledLevel (outPk);
     if (proc.ceilingEngaged.exchange (false)) outLevel = 3;
     if (outLevel >= outShown || now >= outHoldUntil) { outShown = outLevel; outHoldUntil = now + holdMs[outLevel]; }
     outLed.setState (outShown > 0, ledColours[outShown]);

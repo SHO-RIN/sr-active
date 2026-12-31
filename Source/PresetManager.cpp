@@ -5,8 +5,7 @@ namespace sractive
 {
 const std::vector<PresetManager::Preset>& PresetManager::factory()
 {
-    // VOLUME = loudness compensation vs Default for the final voicing (A, MID -9 dB Q2, round-3 C4),
-    // BS.1770 on the synthetic test basses — tools/preset_loudness.py.
+    // VOLUME matches each preset's loudness to Default (BS.1770 on the test basses, tools/preset_loudness.py).
     static const std::vector<Preset> p {
         { "Default",       0.0f,   0.0f,   0.0f },
         { "Studio Clean",  -0.5f,   1.5f,   1.0f },

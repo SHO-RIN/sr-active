@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 公開リポジトリ用の流出チェック（Codex 47 の指摘を反映）。
+# 公開リポジトリ用の流出チェック。
 # 秘密情報・有料製品専用コード・個人情報が、今のファイルと（--history なら）全履歴の全ファイルに無いか調べる。
 # 見つかった「ファイル名」だけを表示し、中身（秘密そのもの）はログに出さない。見つかったら終了コード 1。
 # 使い方: 対象リポジトリのフォルダで  bash ci/leak_guard.sh [--history]
 set -u
 # 一般的な秘密の形だけをここに書く。製品名・Team ID などの非公開の語は、公開リポジトリに書かず
-# 環境変数 LEAK_GUARD_EXTRA（GitHub Actions では Repository secret）で渡す（Codex 48 / Gemini 指摘）
+# 環境変数 LEAK_GUARD_EXTRA（GitHub Actions では Repository secret）で渡す。
 PATTERNS='BEGIN (RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|sk_live_[A-Za-z0-9]{10,}|xox[bpas]-[A-Za-z0-9-]{10,}|@icloud[.]com|@gmail[.]com'
 [ -n "${LEAK_GUARD_EXTRA:-}" ] && PATTERNS="$PATTERNS|$LEAK_GUARD_EXTRA"
 FORBIDDEN_FILES='(^|/)(Licensing[.](cpp|h)|[^/]*[.](p12|pem|key|mobileprovision)|[.]env|credentials[.]json|[^/]*_private[.][^/]*)$'
@@ -33,7 +33,7 @@ check_names() {  # 引数のファイル（NUL 区切りのファイル名）を
   [ -n "$hits" ] && { echo "NG: 公開してはいけないファイル名:"; echo "$hits"; fail=1; }
   return 0
 }
-# 公開してよいと承認された連絡先（SR-AUDIO 公式のお問い合わせ用アドレス。オーナー承認 2026-12-17）。
+# 公開している連絡先（SR-AUDIO 公式のお問い合わせ用アドレス）。
 # この 1 件だけを、調べる前に取り除く。ほかの @gmail.com などは今までどおり NG にする。
 PUBLIC_CONTACTS='officialsraudio9@gmail[.]com'
 strip_public() { sed -E "s/(^|[^A-Za-z0-9._%+-])($PUBLIC_CONTACTS)/\\1/g"; }

@@ -6,8 +6,8 @@
 //
 // This is an original design. It takes the published nominal figures of a class of
 // vintage onboard bass preamps as targets (BASS ±12 dB @ 50 Hz, TREBLE ±13 dB @ 6 kHz,
-// a mid cut around 500 Hz). It is NOT a circuit model or a reproduction of any
-// commercial product. See docs/DSP_Design_JA.md.
+// a mid cut around 500 Hz). It is not a circuit model of any commercial product.
+// See docs/DSP_Design_JA.md.
 #pragma once
 
 #include <algorithm>
@@ -278,53 +278,42 @@ struct SoftCeiling
 //==============================================================================
 enum class Prototype : int { A_BasicEQ = 0, B_Interactive = 1 };
 
-/** Development-only voicing parameters. In release builds these are fixed constants
-    (never changed per preset, never exposed as host parameters). */
+/** Fixed voicing constants. Not exposed as host parameters and not stored in presets;
+    the defaults below are the release voicing (C4). */
 struct Voicing
 {
-    // FINAL VOICING (owner listening tests 2026-12-12 on owner's bass DI):
-    //   rounds 1+2: Prototype A, internal 500 Hz cut -9 dB, Q 2.0
-    //   round 3   : C1 (2026-12-12), then after Studio One: candidate C4 (2026-12-13) — 250 Hz / 1.6 kHz shelves,
-    //               max x1.6 (±19.2 dB @50 Hz / ±20.8 dB @6 kHz), drive +12 dB, saturation before treble
-    // Release builds use exactly these values.
     Prototype proto     = Prototype::A_BasicEQ;
     double midDepthDb   = -9.0;   // internal 500 Hz cut
     double midQ         = 2.0;
     bool   saturation   = true;
 
-    // ---- round-3 "strength" voicing (defaults = C4, the product voicing) ----
+    // shelf placement and strength
     double bassF0       = 250.0;  // Prototype A low-shelf corner (Hz); the BASS value is rated at 50 Hz
     double bassSlope    = 0.6;    // RBJ shelf slope S (lower = wider, gentler transition)
     double trebleF0     = 1600.0; // Prototype A high-shelf corner (Hz); the TREBLE value is rated at 6 kHz
     double trebleSlope  = 0.6;
     double knobScale    = 1.6;    // max boost/cut multiplier (1.0 = ±12 dB @50 Hz / ±13 dB @6 kHz; 1.6 = ±19.2 / ±20.8)
-    double knobCenter   = 0.0;    // EXTRA knob law on top of the parameter's own curve (DEV/harness only):
-                                  // eff(n) = n (1 + c (1 - |n|)),  n = value / max  (monotonic for c < 1).
-                                  // The release curve lives in the parameter range (kToneKnobCurve), so the
-                                  // value the host/UI shows is the effective dB.
+    double knobCenter   = 0.0;    // extra knob law, DEV/harness only: n (1 + c (1 - |n|)), n = value / max.
+                                  // Release builds put the curve in the parameter range instead.
     double driveDb      = 12.0;   // extra drive into the saturator (small-signal gain unchanged)
-    bool   satBeforeTreble = true; // saturate before the treble shelf, so a treble boost does not push
-                                   // HF into the curve (20-35 dB less aliasing without oversampling / latency)
+    bool   satBeforeTreble = true; // keeps treble boost out of the saturator: 20-35 dB less aliasing, no oversampling
 };
 
-/** BASS/TREBLE knob curve (round 3): effective dB = max * n (1 + c (1 - |n|)), n = knob rotation
-    -1..+1. Implemented in the parameter range (Parameters.cpp), so 25 % rotation already shows/does
-    65 % of the maximum. */
+/** BASS/TREBLE knob curve: dB = max * n (1 + c (1 - |n|)), n = rotation -1..+1.
+    Lives in the parameter range (Parameters.cpp); 25 % rotation gives 65 % of the maximum. */
 inline constexpr double kToneKnobCurve = 0.6;
 
-/** Round-3 candidates. Index 4 (C4) = the product voicing; the others are for DEV / listening builds.
-    Knob curve: all candidates now share the parameter curve (kToneKnobCurve); in round-3 listening
-    V1 was linear and C3 used c = 0.8, so V1/C3 at a given knob angle differ slightly from the renders. */
+/** Voicing table. C4 ships; the rest are kept for DEV and comparison builds. */
 inline constexpr int kNumCandidates = 5;
 inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
 {
     struct C { double bf, bs, tf, ts, scale, center, drive; };
     static constexpr C table[kNumCandidates] = {
-        { 100.0, 0.8, 4000.0, 0.8, 1.00, 0.0,  0.0 },   // V1: v1 (rounds 1+2)
-        { 160.0, 0.7, 2500.0, 0.7, 1.00, 0.0,  6.0 },   // C1: 帯域を広げる + drive +6 (product 2026-12-12 only)
-        { 200.0, 0.6, 2000.0, 0.6, 1.25, 0.0,  9.0 },   // C2: 最大 ×1.25 (±15 / ±16.3) + drive +9
-        { 250.0, 0.6, 1800.0, 0.6, 1.50, 0.0, 12.0 },   // C3: 最大 ×1.5 (±18 / ±19.5) + drive +12
-        { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 12.0 },   // C4: PRODUCT — 最大 ×1.6 (±19.2 / ±20.8), TREBLE from ~1.5 kHz, drive +12
+        { 100.0, 0.8, 4000.0, 0.8, 1.00, 0.0,  0.0 },   // V1: first version
+        { 160.0, 0.7, 2500.0, 0.7, 1.00, 0.0,  6.0 },   // C1: wider bands, drive +6
+        { 200.0, 0.6, 2000.0, 0.6, 1.25, 0.0,  9.0 },   // C2: x1.25 (+-15 / +-16.3 dB), drive +9
+        { 250.0, 0.6, 1800.0, 0.6, 1.50, 0.0, 12.0 },   // C3: x1.5  (+-18 / +-19.5 dB), drive +12
+        { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 12.0 },   // C4: x1.6  (+-19.2 / +-20.8 dB), drive +12 (release)
     };
     const auto& c = table[std::max (0, std::min (index, kNumCandidates - 1))];
     v.bassF0 = c.bf; v.bassSlope = c.bs; v.trebleF0 = c.tf; v.trebleSlope = c.ts;
@@ -334,7 +323,7 @@ inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
 }
 
 #ifndef SR_ACTIVE_VOICING_INDEX
- #define SR_ACTIVE_VOICING_INDEX 4   // C4 = product voicing (CMake: -DSR_ACTIVE_VOICING=...)
+ #define SR_ACTIVE_VOICING_INDEX 4   // C4; override with -DSR_ACTIVE_VOICING=...
 #endif
 #ifndef SR_ACTIVE_PRODUCT_VOICING_INDEX
  #define SR_ACTIVE_PRODUCT_VOICING_INDEX 4
@@ -399,10 +388,10 @@ struct ToneSections
 };
 
 //==============================================================================
-/** The complete SR-ACTIVE processing engine (up to 2 channels). Zero latency. */
 /** Share of the input GAIN taken back at the output (0 = none, 1 = level-neutral). See DSP_Design §14. */
 inline constexpr double kGainCompensation = 0.5;
 
+/** The SR-ACTIVE engine, up to 2 channels, zero latency. */
 class Engine
 {
 public:
@@ -444,7 +433,7 @@ public:
     // ---- parameter input (call from audio thread before process) ----------
     void setBassDb (double v) noexcept      { bassTarget = v; bassS.setTarget (v); }
     void setTrebleDb (double v) noexcept    { trebleTarget = v; trebleS.setTarget (v); }
-    void setVolumeDb (double v) noexcept    { volumeGainTarget = v <= -99.0 ? 0.0 : dbToGain (v); volumeS.setTarget (volumeGainTarget); }
+    void setVolumeDb (double v) noexcept    { volumeGainTarget = dbToGain (v); volumeS.setTarget (volumeGainTarget); }
     /** Input GAIN (dB) in front of the whole processed path. The output is compensated by
         -gainCompensation x GAIN dB after the saturator (exactly 1.0 at 0 dB: bit-identical to no GAIN). */
     void setGainDb (double v) noexcept
@@ -512,7 +501,9 @@ public:
                     double x = raw;
                     if (! std::isfinite (x)) x = 0.0;                 // abnormal input guard (processed path only)
                     x = std::max (-64.0, std::min (64.0, x));       // +36 dBFS hard guard (processed path only)
-                    inPeak = std::max (inPeak, (float) std::abs (x));
+                    // IN LED follows the level after GAIN (what the preamp is driven with);
+                    // fully bypassed, GAIN is out of the signal, so it shows the raw input.
+                    inPeak = std::max (inPeak, (float) std::abs (wet > 0.0 ? x * gin : x));
 
                     // The processing path keeps running while bypassed (filter / saturator states stay
                     // current), so leaving BYPASS has no stale-state transient.
@@ -546,6 +537,7 @@ public:
         }
     }
 
+    /** Peak after GAIN (the raw input while fully bypassed). */
     float getLastInputPeak() const noexcept  { return inPeak; }
     /** Peak of the final output (after the soft ceiling; the raw input while fully bypassed). */
     float getLastOutputPeak() const noexcept { return outPeak; }

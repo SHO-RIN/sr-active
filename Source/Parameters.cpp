@@ -5,26 +5,13 @@ namespace sractive::params
 {
 juce::NormalisableRange<float> volumeRange()
 {
-    auto from0to1 = [] (float, float, float n)
-    {
-        if (n >= 0.5f) return (n - 0.5f) * 2.0f * volumeMaxDb;
-        const float g = std::pow (n * 2.0f, 3.0f);
-        return g <= 1.0e-5f ? volumeMinDb : juce::jmax (volumeMinDb, 20.0f * std::log10 (g));
-    };
-    auto to0to1 = [] (float, float, float db)
-    {
-        if (db >= 0.0f) return 0.5f + db / (2.0f * volumeMaxDb);
-        if (db <= volumeMinDb) return 0.0f;
-        return 0.5f * std::cbrt (std::pow (10.0f, db / 20.0f));
-    };
-    auto snap = [] (float, float, float db) { return db <= -99.0f ? volumeMinDb : std::round (db * 10.0f) / 10.0f; };
-    return { volumeMinDb, volumeMaxDb, from0to1, to0to1, snap };
+    return { volumeMinDb, volumeMaxDb, 0.1f };
 }
 
 juce::NormalisableRange<float> toneRange (float maxDb)
 {
-    // Centre-weighted curve (round 3): value = max * n (1 + c (1 - |n|)), n = 2p - 1.
-    // The parameter value IS the effective dB, so the UI, host automation and typed values are true.
+    // Centre-weighted curve: value = max * n (1 + c (1 - |n|)), n = 2p - 1.
+    // The value is the effective dB, so the UI, automation and typed values all agree.
     static constexpr float c = (float) sractive::kToneKnobCurve;
     auto from0to1 = [] (float lo, float hi, float p)
     {
@@ -42,22 +29,20 @@ juce::NormalisableRange<float> toneRange (float maxDb)
     return { -maxDb, maxDb, from0to1, to0to1, snap };
 }
 
-juce::String volumeToText (float db)
-{
-    if (db <= -99.0f) return "-inf dB";
-    return juce::String (db, 1) + " dB";
-}
-
 juce::String gainToText (float db)
 {
     if (std::abs (db) < 0.05f) return "0.0 dB";
     return (db > 0 ? "+" : "") + juce::String (db, 1) + " dB";
 }
 
+juce::String volumeToText (float db)
+{
+    return gainToText (db);
+}
+
 std::optional<float> parseDb (const juce::String& text)
 {
     auto t = text.trim().toLowerCase().removeCharacters ("db ");
-    if (t.contains ("inf")) return volumeMinDb;
     if (t.isEmpty() || ! t.containsAnyOf ("0123456789")) return std::nullopt;
     return t.getFloatValue();
 }
