@@ -1,8 +1,9 @@
 """Preset VOLUME = loudness compensation vs Default (BS.1770 K-weighting, ungated, mean over the
-synthetic test basses), rounded to 0.5 dB, for the product voicing (C4).
+synthetic test basses), rounded to 0.5 dB, for the product voicing (S3).
 usage: python3 tools/preset_loudness.py [--cand N --scale S]
 Preset BASS/TREBLE are parameter values = effective dB; the harness takes the nominal knob value,
-so they are divided by the voicing's knob scale (C4: 1.6, C1/V1: 1.0)."""
+so they are divided by the voicing's knob scale (S3/C4: 1.6, C1/V1: 1.0).
+GAIN is not passed: the Cut presets (GAIN +2/+3) are measured with --gain."""
 import sys, os, subprocess, numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 from synth_bass import make_all, fs  # noqa: E402

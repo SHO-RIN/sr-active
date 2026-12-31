@@ -279,12 +279,12 @@ struct SoftCeiling
 enum class Prototype : int { A_BasicEQ = 0, B_Interactive = 1 };
 
 /** Fixed voicing constants. Not exposed as host parameters and not stored in presets;
-    the defaults below are the release voicing (C4). */
+    the defaults below are the release voicing (S3). */
 struct Voicing
 {
     Prototype proto     = Prototype::A_BasicEQ;
-    double midDepthDb   = -9.0;   // internal 500 Hz cut
-    double midQ         = 2.0;
+    double midDepthDb   = -11.0;  // internal 500 Hz cut
+    double midQ         = 1.45;
     bool   saturation   = true;
 
     // shelf placement and strength
@@ -295,9 +295,9 @@ struct Voicing
     double knobScale    = 1.6;    // max boost/cut multiplier (1.0 = ±12 dB @50 Hz / ±13 dB @6 kHz; 1.6 = ±19.2 / ±20.8)
     double knobCenter   = 0.0;    // extra knob law, DEV/harness only: n (1 + c (1 - |n|)), n = value / max.
                                   // Release builds put the curve in the parameter range instead.
-    double driveDb      = 12.0;   // extra drive into the saturator (small-signal gain unchanged)
-    double bassOffsetDb   = 0.0;  // fixed boost at 12 o'clock, added to the BASS / TREBLE knob (dB)
-    double trebleOffsetDb = 0.0;
+    double driveDb      = 17.0;   // extra drive into the saturator (small-signal gain unchanged)
+    double bassOffsetDb   = 4.0;  // fixed boost at 12 o'clock, added to the BASS / TREBLE knob (dB)
+    double trebleOffsetDb = 3.25;
     bool   satBeforeTreble = true; // keeps treble boost out of the saturator: 20-35 dB less aliasing, no oversampling
 };
 
@@ -305,7 +305,7 @@ struct Voicing
     Lives in the parameter range (Parameters.cpp); 25 % rotation gives 65 % of the maximum. */
 inline constexpr double kToneKnobCurve = 0.6;
 
-/** Voicing table. C4 ships; the rest are kept for DEV and comparison builds. */
+/** Voicing table. S3 ships; the rest are kept for DEV and comparison builds. */
 inline constexpr int kNumCandidates = 8;
 inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
 {
@@ -315,10 +315,10 @@ inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
         { 160.0, 0.7, 2500.0, 0.7, 1.00, 0.0,  6.0,  -9.0, 2.0, 0.0, 0.0 },   // C1: wider bands, drive +6
         { 200.0, 0.6, 2000.0, 0.6, 1.25, 0.0,  9.0,  -9.0, 2.0, 0.0, 0.0 },   // C2: x1.25 (+-15 / +-16.3 dB), drive +9
         { 250.0, 0.6, 1800.0, 0.6, 1.50, 0.0, 12.0,  -9.0, 2.0, 0.0, 0.0 },   // C3: x1.5  (+-18 / +-19.5 dB), drive +12
-        { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 12.0,  -9.0, 2.0, 0.0, 0.0 },   // C4: x1.6  (+-19.2 / +-20.8 dB), drive +12 (release)
+        { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 12.0,  -9.0, 2.0, 0.0, 0.0 },   // C4: x1.6  (+-19.2 / +-20.8 dB), drive +12 (release until 2026-12-31)
         { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 16.0, -10.0, 1.6, 3.0, 2.5 },   // S1: C4 with built-in smile (+3 / +2.5 dB), drive +16
         { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 18.0, -12.0, 1.3, 5.0, 4.0 },   // S2: stronger smile (+5 / +4 dB), wider mid cut, drive +18
-        { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 17.0, -11.0, 1.45, 4.0, 3.25 }, // S3: halfway between S1 and S2
+        { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 17.0, -11.0, 1.45, 4.0, 3.25 }, // S3: halfway between S1 and S2 (release)
     };
     const auto& c = table[std::max (0, std::min (index, kNumCandidates - 1))];
     v.bassF0 = c.bf; v.bassSlope = c.bs; v.trebleF0 = c.tf; v.trebleSlope = c.ts;
@@ -329,10 +329,10 @@ inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
 }
 
 #ifndef SR_ACTIVE_VOICING_INDEX
- #define SR_ACTIVE_VOICING_INDEX 4   // C4; override with -DSR_ACTIVE_VOICING=...
+ #define SR_ACTIVE_VOICING_INDEX 7   // S3; override with -DSR_ACTIVE_VOICING=...
 #endif
 #ifndef SR_ACTIVE_PRODUCT_VOICING_INDEX
- #define SR_ACTIVE_PRODUCT_VOICING_INDEX 4
+ #define SR_ACTIVE_PRODUCT_VOICING_INDEX 7
 #endif
 /** Voicing of this (non-DEV) build. */
 inline Voicing buildVoicing() noexcept { return makeCandidate (SR_ACTIVE_VOICING_INDEX); }

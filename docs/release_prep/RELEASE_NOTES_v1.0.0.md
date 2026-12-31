@@ -11,7 +11,7 @@ SR-AUDIO の最初の無料プラグインです。ベースの DI 録音にか�
 - **GAIN**（-12〜+12 dB）: プリアンプに入る音量。上げるほど濃く歪みます。上げた分の約半分だけ音量が上がるように、自動で補正します。
 - **BASS**（50 Hz で ±19.2 dB）/ **TREBLE**（6 kHz で ±20.8 dB）: 低音と高音。12 時がニュートラルです。
 - **VOLUME**（-∞〜+12 dB）: プリアンプの出力。
-- 内部で 500 Hz 付近を少し下げています（ユーザーが操作するノブではありません）。
+- 挿しただけで分かる味付け: ノブ 12 時で、低音と高音が少し持ち上がり、500 Hz 付近が引っ込み、倍音で太くなります。
 - **BYPASS**: 原音をそのまま出力します。切り替えのノイズはありません。
 - **IN / OUT ランプ**: 入力と出力のレベルを、緑・黄・赤で表示します。黄は強く弾いたときのしっかりしたレベル（-12 dBFS 以上）、赤はピークが上限に近いこと（-3 dBFS 以上）を示します。
 - **プリセット**: ファクトリープリセット 10 個と、ユーザープリセットの保存。
@@ -60,9 +60,9 @@ SR-AUDIO's first free plug-in. A preamp for bass DI recordings: turn a few knobs
 ## Features
 - **INPUT / OUTPUT** (-24 … +24 dB each): input and output trims. Switching presets does not change them.
 - **GAIN** (-12 … +12 dB): level into the preamp. Higher settings add more drive. The output level is compensated automatically, so it rises by only about half the GAIN change.
-- **BASS** (±19.2 dB at 50 Hz) / **TREBLE** (±20.8 dB at 6 kHz). Centre (12 o'clock) is neutral.
+- **BASS** (±19.2 dB at 50 Hz) / **TREBLE** (±20.8 dB at 6 kHz). Values are changes from the built-in voicing.
 - **VOLUME** (-inf … +12 dB): preamp output.
-- A fixed internal cut around 500 Hz (not a user control).
+- A voicing you hear as soon as you insert it: at 12 o'clock the lows and highs are lifted, the area around 500 Hz is cut, and harmonics add thickness.
 - **BYPASS**: passes the original signal through unchanged, with no clicks when switching.
 - **IN / OUT LEDs**: input and output level in green, yellow and red. Yellow marks a solid playing level (-12 dBFS and up), red marks peaks close to full scale (-3 dBFS and up).
 - **Presets**: 10 factory presets, plus user presets you can save.

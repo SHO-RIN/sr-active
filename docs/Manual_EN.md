@@ -62,8 +62,8 @@ Insert SR-ACTIVE first on a bass DI/line track — before amp simulators or comp
 
 Both are 0 dB at 12 o'clock. They are global trims: switching presets does not change them (presets store GAIN, VOLUME, BASS and TREBLE), but your DAW project saves them. In BYPASS they are skipped too and the input passes untouched.
 
-- A fixed internal cut around 500 Hz (not a user control) gives the vintage-active character; boosting BASS and TREBLE produces the classic "smile".
-- 12 o'clock is the neutral position (not a perfectly flat response — the mid voicing above is always present).
+- SR-ACTIVE has a voicing you hear as soon as you insert it. With the knobs at 12 o'clock the lows (about +4 dB around 50 Hz) and highs (about +3 dB around 6 kHz) are lifted, the area around 500 Hz is cut (about -10 dB), and harmonics add thickness. BASS and TREBLE add to or take away from this sound.
+- The knob values (0 dB and so on) are changes from this base sound.
 - The BASS and TREBLE knobs use a centre-weighted curve (e.g. BASS about +5.7 dB at 60 % and +12.5 dB at 75 % rotation). The value box shows the effective dB.
 
 ### Controls
@@ -76,7 +76,7 @@ Both are 0 dB at 12 o'clock. They are global trims: switching presets does not c
 - **Soft ceiling**: holds the processed (wet) signal below -0.1 dBFS. It does nothing below -1.5 dBFS and catches anything above that smoothly instead of hard clipping. It is not applied to the dry signal in BYPASS. During the 20 ms BYPASS crossfade the dry signal is mixed in, so if the dry signal is above -0.1 dBFS, the output can briefly go above -0.1 dBFS
 
 ### Input level & saturation
-Even at normal recording levels (peaks -12…-6 dBFS) and with the knobs at 12 o'clock, SR-ACTIVE adds noticeable harmonic density. Hot input plus strong BASS boosts adds more of a natural, asymmetric "9 V preamp working hard" saturation. Turn GAIN or INPUT down for a cleaner sound, up for more density. As a guide, a level where hard notes flash the IN LED yellow, with an occasional red, gives a solid drive.
+Even at normal recording levels (peaks -12…-6 dBFS) and with the knobs at 12 o'clock, SR-ACTIVE adds clear harmonic density. Hot input plus strong BASS boosts adds more of a natural, asymmetric "9 V preamp working hard" saturation. Turn GAIN or INPUT down for a cleaner sound, up for more density. As a guide, a level where hard notes flash the IN LED yellow, with an occasional red, gives a solid drive.
 
 ### Presets
 Default, Studio Clean, Vintage Warm, Classic Slap, Modern Slap, Finger Style, Pick Attack, Deep Bass, Low Tuning, Mix Ready, Cut Default, Cut Finger, Cut Pick, Cut Slap.

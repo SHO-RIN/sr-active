@@ -11,7 +11,7 @@ JUCE 9.0.5（固定版）/ C++17。Windows VST3、macOS VST3・AU（Universal）
 ## 状態
 音色確定（開発手順 1〜8 完了）。次は DAW 検証・インストーラー・配布物。バージョンは `VERSION` ファイル（現在 1.0.0）。
 Prototype A（基本EQ）と Prototype B（Interactive Tone Stack）は開発ビルドで切り替えられます。
-製品版の音色は `Source/dsp/SRActiveDSP.h` の `Voicing` 既定値で固定: **Prototype A / 内部MID -9 dB / Q 2.0 ＋ 候補「C4」（BASS 250 Hz・TREBLE 1.6 kHz シェルフ、最大 ±19.2 dB @50 Hz / ±20.8 dB @6 kHz、中央から効くノブカーブ、ドライブ +12 dB）**（オーナー試聴で確定。試聴用ビルドは `-DSR_ACTIVE_VOICING=…`）。
+製品版の音色は `Source/dsp/SRActiveDSP.h` の `Voicing` 既定値で固定: **Prototype A ＋ 候補「S3」（内部MID -11 dB / Q 1.45、BASS 250 Hz・TREBLE 1.6 kHz シェルフ、12時で +4 / +3.25 dB、最大 ±19.2 dB @50 Hz / ±20.8 dB @6 kHz、中央から効くノブカーブ、ドライブ +17 dB）**（試聴で決定。試聴用ビルドは `-DSR_ACTIVE_VOICING=…`）。
 
 ## ドキュメント
 - [DSP設計書](docs/DSP_Design_JA.md) — 方式、相互作用の式、公称値と実特性、レベル基準、サチュレーション、OS判断、MID候補
@@ -90,7 +90,7 @@ Windows 版のインストーラーにはコード署名をしていないため
 Free bass preamp plug-in by SR-AUDIO (first release). Free forever: no license key, no account, no internet connection, no telemetry; commercial use is fine.
 Windows VST3, macOS VST3 / AU (Universal), mono / stereo, zero latency. JUCE 9.0.5 (pinned) / C++17.
 
-- **Controls:** INPUT / OUTPUT trims (-24 … +24 dB), GAIN (-12 … +12 dB into the preamp), VOLUME (-inf … +12 dB), BASS (±19.2 dB at 50 Hz), TREBLE (±20.8 dB at 6 kHz), BYPASS, IN / OUT level LEDs, presets. A fixed internal cut around 500 Hz gives the vintage-active character.
+- **Controls:** INPUT / OUTPUT trims (-24 … +24 dB), GAIN (-12 … +12 dB into the preamp), VOLUME (-inf … +12 dB), BASS (±19.2 dB at 50 Hz), TREBLE (±20.8 dB at 6 kHz), BYPASS, IN / OUT level LEDs, presets. A built-in voicing (lifted lows and highs, a cut around 500 Hz, harmonic thickness) is there as soon as you insert it.
 - **Status:** sound finalised by the owner's listening tests. DAW testing, installers and distribution are in progress. Version: `VERSION` file.
 - **Original DSP:** SR-AUDIO's own design. No other company's source code, schematics or images are used. Open-source components such as JUCE are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Reference figures and the non-affiliation notice: [Manual](docs/Manual_EN.md) and [DSP design §0](docs/DSP_Design_JA.md).
 
