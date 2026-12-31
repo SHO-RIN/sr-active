@@ -58,15 +58,15 @@ public:
 private:
     void timerCallback() override;
     void paintBackground (juce::Graphics&);
-    void drawTicks (juce::Graphics&, juce::Point<float> centre, float radius, int numTicks);
+    void drawTicks (juce::Graphics&, juce::Point<float> centre, float radius, int numTicks, float size = 1.0f);
     void rebuildPresetList();
     void showSaveDialog();
     void mouseUp (const juce::MouseEvent&) override;
 
     SRActiveProcessor& proc;
-    juce::Slider gain, bass, volume, treble;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> gainAtt, bassAtt, volumeAtt, trebleAtt;
-    std::unique_ptr<ValueBox> gainBox, bassBox, volumeBox, trebleBox;
+    juce::Slider gain, bass, volume, treble, input, output;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> gainAtt, bassAtt, volumeAtt, trebleAtt, inputAtt, outputAtt;
+    std::unique_ptr<ValueBox> gainBox, bassBox, volumeBox, trebleBox, inputBox, outputBox;
     juce::ComboBox presetBox;
     IconButton prevBtn { IconButton::Icon::prev }, nextBtn { IconButton::Icon::next }, saveBtn { IconButton::Icon::save };
     juce::Component comboPrevHotspot;
@@ -74,8 +74,7 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAtt;
     Led inLed { srui::colours::ledGreen }, outLed { srui::colours::ledGreen };
     juce::uint32 inHoldUntil = 0, outHoldUntil = 0;
-    int inShown = 0;    // 0 off, 1 signal (green), 2 hot (yellow), 3 clip (red)
-    int outShown = 0;   // 0 off, 1 signal (green), 2 hot (yellow), 3 soft ceiling working (red)
+    int inShown = 0, outShown = 0;   // 0 off, 1 green, 2 yellow, 3 red
     juce::String shownPresetText;
     juce::Image backgroundCache;
     float backgroundCacheScale = 0;
@@ -85,7 +84,7 @@ private:
     struct DevPanel;
     std::unique_ptr<DevPanel> devPanel;
    #endif
-    juce::Rectangle<int> versionArea { 470, 530, 90, 22 };
+    juce::Rectangle<int> versionArea { 255, 571, 90, 16 };
 };
 
 class SRActiveEditor : public juce::AudioProcessorEditor

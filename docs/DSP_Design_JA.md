@@ -20,7 +20,7 @@
 | BASS | ±12 dB @50 Hz | ±19.2 dB @50 Hz（250 Hz シェルフ、S 0.6） |
 | TREBLE | ±13 dB @6 kHz | ±20.8 dB @6 kHz（1.6 kHz シェルフ、S 0.6） |
 | MID | -16 dB @500 Hz（カット専用のノブ） | ノブなし。内部で 500 Hz を -9 dB（Q 2.0）に固定 |
-| 入力・出力 | — | GAIN（±24 dB、半分補正）、VOLUME（±24 dB）、独自の非対称サチュレーション（ドライブ +12 dB）、-0.1 dBFS のソフトシーリング |
+| 入力・出力 | — | INPUT／OUTPUT（各 ±24 dB）、GAIN（±12 dB、半分補正）、VOLUME、独自の非対称サチュレーション（ドライブ +12 dB）、-0.1 dBFS のソフトシーリング |
 
 - 製品値は、公称値を出発点にして、オーナーの試聴（第1〜3ラウンドと Studio One での確認、§10〜§12、§14）で決めました。公称値の再現は目標にしていません。
 
@@ -459,10 +459,11 @@ DEV版の既定値も同じ値に変更しました（A/B・MID は DEV パネ�
 - プリセットは GAIN / VOLUME / BASS / TREBLE の 4 項目を保存します（最初の指示書の「3 つの公開パラメーター」から、GAIN の追加に合わせて変更。オーナー了承）。
 - 歪み寄り（Drive）のプリセットは追加しません。
 
-## 17. 入力・出力の幅とランプ（2026-12-31）
-- GAIN（入力）と VOLUME（出力）を、どちらも -24〜+24 dB（dB で直線、12時が 0 dB）にしました。ほかのベース用プラグインの入力・出力つまみと同じ幅で、操作の感覚をそろえるためです。VOLUME の左端ミュートはなくなりました（最小 -24 dB）。
-- IN ランプは、GAIN をかけた後のレベルを表示します。プリアンプがどれだけ強く押されているかが、GAIN の操作と一緒に見えます。完全に BYPASS しているときは、GAIN が信号に入らないので、生の入力を表示します。
-- ランプの基準は IN・OUT 共通で、緑 -40 dBFS、黄 -12 dBFS、赤 -3 dBFS 以上です。OUT はソフトシーリングが働いたときも赤になります。保持時間は緑 150 ms、黄 500 ms、赤 1.5 s です。
+## 17. INPUT / OUTPUT とランプ（2026-12-31）
+- 画面下の左右に INPUT と OUTPUT（各 -24〜+24 dB、dB で直線、12時が 0 dB）を追加しました。一般的なアンプシミュレーターの入出力つまみと同じ幅です。GAIN（±12 dB）と VOLUME（-∞〜+12 dB）は変えていません。
+- 信号の順番: INPUT → GAIN → サブソニック → BASS → MID → サチュレーター → TREBLE → VOLUME → GAIN 補正 → OUTPUT → ソフトシーリング。OUTPUT をシーリングの前に置いたので、OUTPUT を上げても -0.1 dBFS を超えません。
+- INPUT と OUTPUT は全体の調整として扱い、プリセットには保存しません（切り替えても変わりません）。DAW のプロジェクトには保存されます。BYPASS では両方とも信号に入らず、原音がビット一致で出ます。
+- パラメーター ID は input / output（バージョンヒント 3）。AU の並び順で GAIN の後ろに入るので、既存の 5 つの位置は変わりません。
+- IN ランプは INPUT の後のレベルを表示します（完全な BYPASS 中は生の入力）。ランプの基準は IN・OUT 共通で、緑 -40 dBFS、黄 -12 dBFS、赤 -3 dBFS 以上です。OUT はソフトシーリングが働いたときも赤になります。保持時間は緑 150 ms、黄 500 ms、赤 1.5 s です。
   - 旧基準（緑 -48、黄 -6、赤 0 dBFS）では、ふつうの録音レベル（ピーク -12〜-6 dBFS）で緑から変わらず、強く弾いても反応が見えませんでした。
-- 確認: dsp_harness の stress / bypass / ceiling / gainramp（±24 dB の切り替えを追加）/ blocksize / latency、state_tests、pluginval（strictness 10、Linux）はすべて PASS。ceiling には IN ランプの値（GAIN +12 dB で -20 → -8 dBFS、BYPASS で -20 dBFS）の確認を追加しました。
-
+- 確認: dsp_harness の stress（INPUT／OUTPUT もランダムに動かす）/ bypass / ceiling / gainramp / blocksize（INPUT／OUTPUT の切り替えを追加）/ latency、state_tests、pluginval（strictness 10、Linux）はすべて PASS。ceiling には、IN ランプの値（INPUT +12 dB で -20 → -8 dBFS、GAIN は影響しない、BYPASS で -20 dBFS）と、OUTPUT +6.02 dB がちょうど 2 倍になることの確認を追加しました。

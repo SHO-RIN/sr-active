@@ -14,6 +14,8 @@ SRActiveProcessor::SRActiveProcessor()
     bassP   = apvts.getRawParameterValue (params::bass.getParamID());
     trebleP = apvts.getRawParameterValue (params::treble.getParamID());
     gainP   = apvts.getRawParameterValue (params::gain.getParamID());
+    inputP  = apvts.getRawParameterValue (params::input.getParamID());
+    outputP = apvts.getRawParameterValue (params::output.getParamID());
     bypassP = apvts.getRawParameterValue (params::bypass.getParamID());
     bypassParam = apvts.getParameter (params::bypass.getParamID());
    #if SR_ACTIVE_DEV
@@ -51,6 +53,8 @@ void SRActiveProcessor::pushParameters() noexcept
     engine.setTrebleDb (trebleP->load() / knobDiv);
     engine.setGainDb (gainP->load());
     engine.setVolumeDb (volumeP->load());
+    engine.setInputDb (inputP->load());
+    engine.setOutputDb (outputP->load());
     engine.setBypassed (bypassP->load() > 0.5f);
 }
 

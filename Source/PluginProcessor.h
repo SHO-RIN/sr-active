@@ -55,6 +55,8 @@ private:
     std::atomic<float>* bassP   = nullptr;
     std::atomic<float>* trebleP = nullptr;
     std::atomic<float>* gainP   = nullptr;
+    std::atomic<float>* inputP  = nullptr;
+    std::atomic<float>* outputP = nullptr;
     std::atomic<float>* bypassP = nullptr;
     juce::AudioProcessorParameter* bypassParam = nullptr;
    #if SR_ACTIVE_DEV

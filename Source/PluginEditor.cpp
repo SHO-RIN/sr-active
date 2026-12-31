@@ -14,6 +14,10 @@ static const Point<float> volumeC { 234.0f, 360.0f };
 static const Point<float> bassC   { 366.0f, 362.0f };
 static const Point<float> trebleC { 498.0f, 362.0f };
 static constexpr float knobR = 44.0f, volR = 49.0f;
+// Footer: INPUT on the left, OUTPUT on the right, each with its level LED.
+static const Point<float> inputC  {  70.0f, 550.0f };
+static const Point<float> outputC { 530.0f, 550.0f };
+static constexpr float trimR = 18.0f;
 
 //==============================================================================
 ValueBox::ValueBox (RangedAudioParameter& p, std::function<String (float)> fmt) : param (p), format (std::move (fmt))
@@ -191,9 +195,11 @@ EditorContent::EditorContent (SRActiveProcessor& p) : proc (p)
         k.setTooltip (tip);
         addAndMakeVisible (k);
     };
-    setupKnob (gain,   "GAIN (input)  -24 ... +24 dB into the preamp: more = denser, a little louder  (double-click: 0 dB)");
+    setupKnob (gain,   "GAIN  -12 ... +12 dB into the preamp: more = denser, a little louder  (double-click: reset to 0 dB)");
     setupKnob (bass,   "BASS  +/-19.2 dB @ 50 Hz  (double-click: reset, drag + Ctrl/Cmd: fine)");
-    setupKnob (volume, "VOLUME (output)  -24 ... +24 dB  (double-click: 0 dB)");
+    setupKnob (volume, "VOLUME  -inf ... +12 dB  (double-click: reset to 0 dB)");
+    setupKnob (input,  "INPUT  -24 ... +24 dB: level coming into SR-ACTIVE  (double-click: 0 dB)");
+    setupKnob (output, "OUTPUT  -24 ... +24 dB: level leaving SR-ACTIVE  (double-click: 0 dB)");
     setupKnob (treble, "TREBLE  +/-20.8 dB @ 6 kHz  (double-click: reset, drag + Ctrl/Cmd: fine)");
 
     using APVTS = AudioProcessorValueTreeState;
@@ -201,19 +207,26 @@ EditorContent::EditorContent (SRActiveProcessor& p) : proc (p)
     bassAtt   = std::make_unique<APVTS::SliderAttachment> (s, sractive::params::bass.getParamID(), bass);
     volumeAtt = std::make_unique<APVTS::SliderAttachment> (s, sractive::params::volume.getParamID(), volume);
     trebleAtt = std::make_unique<APVTS::SliderAttachment> (s, sractive::params::treble.getParamID(), treble);
+    inputAtt  = std::make_unique<APVTS::SliderAttachment> (s, sractive::params::input.getParamID(), input);
+    outputAtt = std::make_unique<APVTS::SliderAttachment> (s, sractive::params::output.getParamID(), output);
+    input.setDoubleClickReturnValue (true, 0.0);
+    output.setDoubleClickReturnValue (true, 0.0);
     gain.setDoubleClickReturnValue (true, 0.0);
     bass.setDoubleClickReturnValue (true, 0.0);
     treble.setDoubleClickReturnValue (true, 0.0);
     volume.setDoubleClickReturnValue (true, 0.0);
     // Fine adjustment: Ctrl / Cmd drag (JUCE velocity-mode modifier)
-    for (auto* k : { &gain, &bass, &volume, &treble })
+    for (auto* k : { &gain, &bass, &volume, &treble, &input, &output })
         k->setVelocityModeParameters (0.4, 1, 0.0, true, ModifierKeys::ctrlAltCommandModifiers);
 
     gainBox   = std::make_unique<ValueBox> (*s.getParameter (sractive::params::gain.getParamID()),   [] (float v) { return sractive::params::gainToText (v); });
     bassBox   = std::make_unique<ValueBox> (*s.getParameter (sractive::params::bass.getParamID()),   [] (float v) { return sractive::params::gainToText (v); });
     volumeBox = std::make_unique<ValueBox> (*s.getParameter (sractive::params::volume.getParamID()), [] (float v) { return sractive::params::volumeToText (v); });
     trebleBox = std::make_unique<ValueBox> (*s.getParameter (sractive::params::treble.getParamID()), [] (float v) { return sractive::params::gainToText (v); });
-    for (auto* b : { gainBox.get(), bassBox.get(), volumeBox.get(), trebleBox.get() }) addAndMakeVisible (*b);
+    inputBox  = std::make_unique<ValueBox> (*s.getParameter (sractive::params::input.getParamID()),  [] (float v) { return sractive::params::gainToText (v); });
+    outputBox = std::make_unique<ValueBox> (*s.getParameter (sractive::params::output.getParamID()), [] (float v) { return sractive::params::gainToText (v); });
+    for (auto* b : { inputBox.get(), outputBox.get() }) b->setFont (srui::Fonts::labelFont (12.0f));
+    for (auto* b : { gainBox.get(), bassBox.get(), volumeBox.get(), trebleBox.get(), inputBox.get(), outputBox.get() }) addAndMakeVisible (*b);
 
     presetBox.setTooltip ("Factory and user presets");
     presetBox.onChange = [this]
@@ -239,8 +252,8 @@ EditorContent::EditorContent (SRActiveProcessor& p) : proc (p)
     bypassAtt = std::make_unique<APVTS::ButtonAttachment> (s, sractive::params::bypass.getParamID(), bypassBtn);
     addAndMakeVisible (bypassBtn);
 
-    inLed.setTooltip ("IN (after GAIN): green = signal, yellow = good strong level (-12 dBFS), red = peaks near full scale (-3 dBFS). Lights in BYPASS too (raw input).");
-    outLed.setTooltip ("OUT: green = signal, yellow = good strong level (-12 dBFS), red = peaks near full scale (-3 dBFS) or the output limiter is working. Red stays on: lower VOLUME.");
+    inLed.setTooltip ("IN (after INPUT): green = signal, yellow = solid level (-12 dBFS), red = peaks near full scale (-3 dBFS). In BYPASS: the raw input.");
+    outLed.setTooltip ("OUT: green = signal, yellow = solid level (-12 dBFS), red = peaks near full scale (-3 dBFS) or the output limiter is working. Stays red: lower OUTPUT or VOLUME.");
     addAndMakeVisible (inLed); addAndMakeVisible (outLed);
 
    #if SR_ACTIVE_DEV
@@ -266,6 +279,10 @@ void EditorContent::resized()
     bassBox->setBounds   (Rectangle<int> (86, 24).withCentre ({ (int) bassC.x,   469 }));
     volumeBox->setBounds (Rectangle<int> (86, 24).withCentre ({ (int) volumeC.x, 469 }));
     trebleBox->setBounds (Rectangle<int> (86, 24).withCentre ({ (int) trebleC.x, 469 }));
+    knob (input, inputC, trimR);
+    knob (output, outputC, trimR);
+    inputBox->setBounds  (Rectangle<int> (64, 18).withCentre ({ (int) inputC.x,  585 }));
+    outputBox->setBounds (Rectangle<int> (64, 18).withCentre ({ (int) outputC.x, 585 }));
 
     presetBox.setBounds (110, 201, 234, 33);
     comboPrevHotspot.setBounds (112, 203, 34, 29);
@@ -274,8 +291,8 @@ void EditorContent::resized()
     saveBtn.setBounds (463, 201, 36, 33);
 
     bypassBtn.setBounds (228, 520, 144, 43);
-    inLed.setBounds (68, 533, 14, 14);
-    outLed.setBounds (88, 533, 14, 14);
+    inLed.setBounds  ((int) inputC.x + 28, 543, 14, 14);
+    outLed.setBounds ((int) outputC.x - 42, 543, 14, 14);
    #if SR_ACTIVE_DEV
     devPanel->setBounds (150, 254, 320, 142);
    #endif
@@ -332,7 +349,7 @@ void EditorContent::showSaveDialog()
 
 void EditorContent::timerCallback()
 {
-    for (auto* b : { gainBox.get(), bassBox.get(), volumeBox.get(), trebleBox.get() }) b->refresh();
+    for (auto* b : { gainBox.get(), bassBox.get(), volumeBox.get(), trebleBox.get(), inputBox.get(), outputBox.get() }) b->refresh();
 
     auto text = proc.presets.getCurrentPresetName() + (proc.presets.isModified() ? " *" : "");
     if (text != shownPresetText)
@@ -348,7 +365,7 @@ void EditorContent::timerCallback()
     auto ledLevel = [] (float pk) { return pk >= 0.7079f ? 3 : pk >= 0.2512f ? 2 : pk >= 0.01f ? 1 : 0; };
     static constexpr juce::uint32 holdMs[] = { 0, 150, 500, 1500 };
 
-    // IN: level after GAIN (raw input in BYPASS). The peak is read and cleared in one step.
+    // IN: level after INPUT (raw input in BYPASS). The peak is read and cleared in one step.
     const float inPk = proc.inputPeak.exchange (0.0f);
     int level = ledLevel (inPk);
     if (proc.inputClipped.exchange (false)) level = 3;
@@ -364,21 +381,22 @@ void EditorContent::timerCallback()
 }
 
 //==============================================================================
-void EditorContent::drawTicks (Graphics& g, Point<float> c, float r, int numTicks)
+void EditorContent::drawTicks (Graphics& g, Point<float> c, float r, int numTicks, float size)
 {
     for (int i = 0; i < numTicks; ++i)
     {
         const float t = (float) i / (float) (numTicks - 1);
         const float a = kStartAngle + t * (kEndAngle - kStartAngle);
         const bool centre = (i == numTicks / 2);
-        const float r0 = r + (centre ? 0.0f : 3.0f), r1 = r + (centre ? 16.0f : 11.0f);
+        const float r0 = r + (centre ? 0.0f : 3.0f) * size, r1 = r + (centre ? 16.0f : 11.0f) * size;
         const Point<float> p0 (c.x + r0 * std::sin (a), c.y - r0 * std::cos (a));
         const Point<float> p1 (c.x + r1 * std::sin (a), c.y - r1 * std::cos (a));
         g.setColour (Colours::black.withAlpha (0.7f));
-        g.drawLine (Line<float> (p0, p1).withShortenedStart (0).withShortenedEnd (0), centre ? 3.6f : 2.6f);
+        g.drawLine (Line<float> (p0, p1), (centre ? 3.6f : 2.6f) * std::sqrt (size));
         g.setColour (centre ? Colours::white : Colour (0xffd8d8d8));
-        g.drawLine (Line<float> (p0, p1), centre ? 2.4f : 1.6f);
+        g.drawLine (Line<float> (p0, p1), (centre ? 2.4f : 1.6f) * std::sqrt (size));
     }
+    if (size < 1.0f) return;   // small knobs: no "0" label
     g.setColour (sc::text);
     g.setFont (srui::Fonts::labelBoldFont (17.0f));
     g.drawText ("0", Rectangle<float> (30, 20).withCentre ({ c.x, c.y - r - 27.0f }), Justification::centred);
@@ -527,16 +545,20 @@ void EditorContent::paintBackground (Graphics& g)
     // --- footer ---------------------------------------------------------------
     {
         g.setColour (sc::line); g.drawLine (36.0f, 505.0f, 564.0f, 505.0f, 1.0f);
-        sd::spacedText (g, "LEVEL", srui::Fonts::displayFont (10.0f), { 108.0f, 531.0f, 60.0f, 18.0f }, 2.0f, sc::silver, Justification::left);
-        g.setColour (sc::textDim); g.setFont (srui::Fonts::labelFont (10.0f));
-        g.drawText ("IN", 66, 548, 18, 10, Justification::centred);
-        g.drawText ("OUT", 82, 548, 26, 10, Justification::centred);
+        const auto trimFont = srui::Fonts::displayFont (10.0f);
+        sd::spacedText (g, "INPUT",  trimFont, Rectangle<float> (80, 14).withCentre ({ inputC.x,  515.0f }), 2.0f, sc::silver);
+        sd::spacedText (g, "OUTPUT", trimFont, Rectangle<float> (80, 14).withCentre ({ outputC.x, 515.0f }), 2.0f, sc::silver);
+        drawTicks (g, inputC, trimR + 3.0f, 11, 0.45f);
+        drawTicks (g, outputC, trimR + 3.0f, 11, 0.45f);
+        g.setColour (sc::textDim); g.setFont (srui::Fonts::labelFont (9.0f));
+        g.drawText ("IN",  (int) inputC.x + 23, 559, 24, 10, Justification::centred);
+        g.drawText ("OUT", (int) outputC.x - 47, 559, 24, 10, Justification::centred);
         ColourGradient l1 (Colour (0x00808085), 150, 0, Colour (0xff808085), 214, 0, false);
         g.setGradientFill (l1); g.fillRect (150.0f, 540.0f, 64.0f, 1.0f);
         ColourGradient l2 (Colour (0xff808085), 386, 0, Colour (0x00808085), 450, 0, false);
         g.setGradientFill (l2); g.fillRect (386.0f, 540.0f, 64.0f, 1.0f);
         const String verText = String ("v" SR_ACTIVE_VERSION_STRING) + (SR_ACTIVE_VOICING_INDEX != SR_ACTIVE_PRODUCT_VOICING_INDEX && ! SR_ACTIVE_DEV ? String (" " SR_ACTIVE_VOICING_NAME) : String());
-        sd::spacedText (g, verText, srui::Fonts::displayFont (10.5f), versionArea.toFloat(), 1.4f, sc::silver, Justification::right);
+        sd::spacedText (g, verText, srui::Fonts::displayFont (10.5f), versionArea.toFloat(), 1.4f, sc::silver, Justification::centred);
     }
 }
 

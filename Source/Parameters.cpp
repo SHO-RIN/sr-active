@@ -5,7 +5,20 @@ namespace sractive::params
 {
 juce::NormalisableRange<float> volumeRange()
 {
-    return { volumeMinDb, volumeMaxDb, 0.1f };
+    auto from0to1 = [] (float, float, float n)
+    {
+        if (n >= 0.5f) return (n - 0.5f) * 2.0f * volumeMaxDb;
+        const float g = std::pow (n * 2.0f, 3.0f);
+        return g <= 1.0e-5f ? volumeMinDb : juce::jmax (volumeMinDb, 20.0f * std::log10 (g));
+    };
+    auto to0to1 = [] (float, float, float db)
+    {
+        if (db >= 0.0f) return 0.5f + db / (2.0f * volumeMaxDb);
+        if (db <= volumeMinDb) return 0.0f;
+        return 0.5f * std::cbrt (std::pow (10.0f, db / 20.0f));
+    };
+    auto snap = [] (float, float, float db) { return db <= -99.0f ? volumeMinDb : std::round (db * 10.0f) / 10.0f; };
+    return { volumeMinDb, volumeMaxDb, from0to1, to0to1, snap };
 }
 
 juce::NormalisableRange<float> toneRange (float maxDb)
@@ -29,20 +42,22 @@ juce::NormalisableRange<float> toneRange (float maxDb)
     return { -maxDb, maxDb, from0to1, to0to1, snap };
 }
 
+juce::String volumeToText (float db)
+{
+    if (db <= -99.0f) return "-inf dB";
+    return juce::String (db, 1) + " dB";
+}
+
 juce::String gainToText (float db)
 {
     if (std::abs (db) < 0.05f) return "0.0 dB";
     return (db > 0 ? "+" : "") + juce::String (db, 1) + " dB";
 }
 
-juce::String volumeToText (float db)
-{
-    return gainToText (db);
-}
-
 std::optional<float> parseDb (const juce::String& text)
 {
     auto t = text.trim().toLowerCase().removeCharacters ("db ");
+    if (t.contains ("inf")) return volumeMinDb;
     if (t.isEmpty() || ! t.containsAnyOf ("0123456789")) return std::nullopt;
     return t.getFloatValue();
 }
@@ -72,8 +87,10 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (std::make_unique<AudioParameterFloat> (bass, "Bass", toneRange (12.0f * scale), 0.0f, gainAttr));
     layout.add (std::make_unique<AudioParameterFloat> (treble, "Treble", toneRange (13.0f * scale), 0.0f, gainAttr));
     layout.add (std::make_unique<AudioParameterBool> (bypass, "Bypass", false));
-    // Added after the original four so no existing parameter changes its position.
+    // Added after the original parameters, so none of them changes its position.
     layout.add (std::make_unique<AudioParameterFloat> (gain, "Gain", NormalisableRange<float> (-gainMaxDb, gainMaxDb, 0.1f), 0.0f, gainAttr));
+    layout.add (std::make_unique<AudioParameterFloat> (input,  "Input",  NormalisableRange<float> (-trimMaxDb, trimMaxDb, 0.1f), 0.0f, gainAttr));
+    layout.add (std::make_unique<AudioParameterFloat> (output, "Output", NormalisableRange<float> (-trimMaxDb, trimMaxDb, 0.1f), 0.0f, gainAttr));
 
    #if SR_ACTIVE_DEV
     layout.add (std::make_unique<AudioParameterChoice> (devProto, "DEV Prototype", StringArray { "A: Basic EQ", "B: Interactive" }, 0));

@@ -180,6 +180,20 @@ int main()
         check (near (value (*r, params::gain), 0.0f, 0.001f), "factory presets set GAIN 0 dB");
     }
 
+    // 7. INPUT / OUTPUT: saved with the session, untouched by presets
+    {
+        auto t = make();
+        setValue (*t, params::input, 6.5f); setValue (*t, params::output, -9.0f);
+        juce::MemoryBlock mb; t->getStateInformation (mb);
+        auto q = make(); q->setStateInformation (mb.getData(), (int) mb.getSize());
+        check (near (value (*q, params::input), 6.5f) && near (value (*q, params::output), -9.0f), "INPUT / OUTPUT round trip");
+        q->presets.loadFactoryPreset (3);
+        check (near (value (*q, params::input), 6.5f) && near (value (*q, params::output), -9.0f) && ! q->presets.isModified(),
+               "loading a preset keeps INPUT / OUTPUT and the preset reads unmodified");
+        const auto inR = param (*q, params::input).getNormalisableRange(), outR = param (*q, params::output).getNormalisableRange();
+        check (inR.start == -24.0f && inR.end == 24.0f && outR.start == -24.0f && outR.end == 24.0f, "INPUT / OUTPUT range -24 ... +24 dB");
+    }
+
     std::printf ("state_tests: %s (%d failures)\n", failures ? "FAIL" : "PASS", failures);
     return failures ? 1 : 0;
 }

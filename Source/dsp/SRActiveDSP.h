@@ -406,6 +406,8 @@ public:
         bassS.setRampLength ((int) (0.040 * fs), controlInterval);
         trebleS.setRampLength ((int) (0.040 * fs), controlInterval);
         volumeS.setRampLength ((int) (0.030 * fs));
+        inputS.setRampLength ((int) (0.030 * fs));
+        outputS.setRampLength ((int) (0.030 * fs));
         gainS.setRampLength ((int) (0.030 * fs));
         bypassS.setRampLength ((int) (0.020 * fs));
         for (auto& s : sat) { s.prepare (fs); s.setDrive (voicing.driveDb); }
@@ -418,6 +420,7 @@ public:
     {
         bassS.snap (bassTarget); trebleS.snap (trebleTarget);
         volumeS.snap (volumeGainTarget); bypassS.snap (bypassTarget);
+        inputS.snap (inputTarget); outputS.snap (outputTarget);
         gainS.snap (gainDbTarget); updateGainFactors();
         samplesToNextControl = 0;
         coefRampLeft = 0;
@@ -433,7 +436,10 @@ public:
     // ---- parameter input (call from audio thread before process) ----------
     void setBassDb (double v) noexcept      { bassTarget = v; bassS.setTarget (v); }
     void setTrebleDb (double v) noexcept    { trebleTarget = v; trebleS.setTarget (v); }
-    void setVolumeDb (double v) noexcept    { volumeGainTarget = dbToGain (v); volumeS.setTarget (volumeGainTarget); }
+    void setVolumeDb (double v) noexcept    { volumeGainTarget = v <= -99.0 ? 0.0 : dbToGain (v); volumeS.setTarget (volumeGainTarget); }
+    /** INPUT / OUTPUT trims (dB): first and last gain of the processed path. BYPASS skips them. */
+    void setInputDb (double v) noexcept     { inputTarget = dbToGain (v); inputS.setTarget (inputTarget); }
+    void setOutputDb (double v) noexcept    { outputTarget = dbToGain (v); outputS.setTarget (outputTarget); }
     /** Input GAIN (dB) in front of the whole processed path. The output is compensated by
         -gainCompensation x GAIN dB after the saturator (exactly 1.0 at 0 dB: bit-identical to no GAIN). */
     void setGainDb (double v) noexcept
@@ -489,9 +495,10 @@ public:
             for (int i = 0; i < n; ++i)
             {
                 if (coefRampLeft > 0) stepCoefficientRamp();
-                volumeS.skip (1); bypassS.skip (1);
+                volumeS.skip (1); bypassS.skip (1); inputS.skip (1); outputS.skip (1);
                 if (gainS.isSmoothing()) { gainS.skip (1); updateGainFactors(); }
                 const double vol = volumeS.current, gin = gainIn, comp = gainComp;
+                const double trimIn = inputS.current, trimOut = outputS.current;
                 const double wet = 1.0 - bypassS.current;   // equal-gain crossfade (paths are phase-coherent at LF)
 
                 for (int c = 0; c < numChannels; ++c)
@@ -501,14 +508,14 @@ public:
                     double x = raw;
                     if (! std::isfinite (x)) x = 0.0;                 // abnormal input guard (processed path only)
                     x = std::max (-64.0, std::min (64.0, x));       // +36 dBFS hard guard (processed path only)
-                    // IN LED follows the level after GAIN (what the preamp is driven with);
-                    // fully bypassed, GAIN is out of the signal, so it shows the raw input.
-                    inPeak = std::max (inPeak, (float) std::abs (wet > 0.0 ? x * gin : x));
+                    // IN LED: level after the INPUT trim; fully bypassed, the raw input.
+                    const double xin = x * trimIn;
+                    inPeak = std::max (inPeak, (float) std::abs (wet > 0.0 ? xin : x));
 
                     // The processing path keeps running while bypassed (filter / saturator states stay
                     // current), so leaving BYPASS has no stale-state transient.
                     auto* f = filt[c];
-                    double y = f[0].process (x * gin);   // input GAIN, then subsonic
+                    double y = f[0].process (xin * gin);   // INPUT, GAIN, then subsonic
                     y = f[1].process (y);          // bass
                     y = f[2].process (y);          // mid
                     if (voicing.saturation && voicing.satBeforeTreble) y = sat[c].process (y);
@@ -516,6 +523,7 @@ public:
                     if (voicing.saturation && ! voicing.satBeforeTreble) y = sat[c].process (y);
                     y = y * vol;
                     y = y * comp;                  // GAIN loudness compensation (1.0 at GAIN 0 dB)
+                    y = y * trimOut;               // OUTPUT, still in front of the ceiling
                     if (! std::isfinite (y)) { y = 0.0; resetChannel (c); }   // wet-side guard, before any mixing
                     if (wet > 0.0) ceilPeak = std::max (ceilPeak, (float) std::abs (y));   // OUT LED red: ceiling engaged
                     y = ceiling.process (y);
@@ -537,7 +545,7 @@ public:
         }
     }
 
-    /** Peak after GAIN (the raw input while fully bypassed). */
+    /** Peak after the INPUT trim (the raw input while fully bypassed). */
     float getLastInputPeak() const noexcept  { return inPeak; }
     /** Peak of the final output (after the soft ceiling; the raw input while fully bypassed). */
     float getLastOutputPeak() const noexcept { return outPeak; }
@@ -612,9 +620,9 @@ private:
     Voicing voicing;
     bool coeffDirty = true;
     int samplesToNextControl = 0;
-    double bassTarget = 0, trebleTarget = 0, volumeGainTarget = 1, bypassTarget = 0;
+    double bassTarget = 0, trebleTarget = 0, volumeGainTarget = 1, bypassTarget = 0, inputTarget = 1, outputTarget = 1;
     double gainDbTarget = 0, gainIn = 1, gainComp = 1, gainCompensation = kGainCompensation;
-    Smoother bassS, trebleS, volumeS, bypassS, gainS;
+    Smoother bassS, trebleS, volumeS, bypassS, gainS, inputS, outputS;
     Biquad filt[maxChannels][4];
     Saturator sat[maxChannels];
     SoftCeiling ceiling;

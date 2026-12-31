@@ -122,7 +122,7 @@ static int cmdStress()
             if (k == 51) buf[7] = INFINITY;
             if (k == 52) buf[0] = -1e30f;
             if (k > 300) std::fill (buf.begin(), buf.begin() + n, 0.0f);   // silence tail (denormals)
-            e.setBassDb (ud (rng) * 12); e.setTrebleDb (ud (rng) * 13); e.setGainDb (ud (rng) * 24);
+            e.setBassDb (ud (rng) * 12); e.setTrebleDb (ud (rng) * 13); e.setGainDb (ud (rng) * 12); e.setInputDb (ud (rng) * 24); e.setOutputDb (ud (rng) * 24);
             e.setVolumeDb (k % 37 == 0 ? -100.0 : ud (rng) * 12); e.setBypassed (k % 23 == 0);
             float* ch[1] = { buf.data() }; e.process (ch, 1, n);
             for (int i = 0; i < n; ++i)
@@ -184,12 +184,12 @@ static int cmdBypass()
 }
 
 // gainramp : GAIN automation. The total gain (input factor x compensation) must move monotonically from the old
-// to the new value (no overshoot), for jumps between -24 / 0 / +24 dB, and land exactly on 1.0 at 0 dB.
+// to the new value (no overshoot), for jumps between -12 / 0 / +12 dB, and land exactly on 1.0 at 0 dB.
 static int cmdGainRamp()
 {
     int fails = 0;
     for (double fs : { 44100.0, 48000.0, 96000.0, 192000.0 })
-    for (auto [from, to] : { std::pair<double, double> { -24, 24 }, { 24, -24 }, { 0, 24 }, { 24, 0 }, { -24, 0 }, { 0, -24 }, { -12, 12 } })
+    for (auto [from, to] : { std::pair<double, double> { -12, 12 }, { 12, -12 }, { 0, 12 }, { 12, 0 }, { -12, 0 }, { 0, -12 } })
     {
         Engine e; e.setGainDb (from); e.prepare (fs);
         const double g0 = e.getCurrentGainFactor(), g1 = std::pow (10.0, (1.0 - kGainCompensation) * to / 20.0);
@@ -260,9 +260,9 @@ static int cmdCeiling()
                      normalOk ? "no" : "YES", 20 * std::log10 (normalPk + 1e-30f), normalOk ? "OK" : "CHECK",
                      e.ceilingEngaged() ? "YES" : "no", 20 * std::log10 (e.getLastOutputPeak()), 20 * std::log10 (inMax), bypassOk ? "OK" : "CHECK");
     }
-    // IN LED input: level after GAIN while active, raw input while fully bypassed
+    // IN LED input: level after INPUT while active (GAIN does not move it), raw input while fully bypassed
     {
-        Engine e; e.setGainDb (12); e.prepare (48000.0);
+        Engine e; e.setInputDb (12); e.setGainDb (-12); e.prepare (48000.0);
         std::vector<float> x (4800); for (size_t i = 0; i < x.size(); ++i) x[i] = 0.1f * (float) std::sin (2 * kPi * 55.0 * (double) i / 48000.0);
         auto run = [&] { auto y = x; float* ch[1] = { y.data() }; e.process (ch, 1, (int) y.size()); return e.getLastInputPeak(); };
         const float active = run();
@@ -271,8 +271,19 @@ static int cmdCeiling()
         const float rawPk = 0.1f, expected = rawPk * (float) dbToGain (12.0);
         const bool ok = std::abs (active - expected) < 1e-3f && std::abs (bypassed - rawPk) < 1e-3f;
         if (! ok) ++fails;
-        std::printf ("IN LED: -20 dBFS input, GAIN +12 -> %.1f dBFS (expect -8.0) | bypassed -> %.1f dBFS (expect -20.0) -> %s\n",
+        std::printf ("IN LED: -20 dBFS input, INPUT +12 -> %.1f dBFS (expect -8.0) | bypassed -> %.1f dBFS (expect -20.0) -> %s\n",
                      20 * std::log10 (active), 20 * std::log10 (bypassed), ok ? "OK" : "CHECK");
+    }
+    // OUTPUT trim: a plain gain in front of the ceiling (+6.02 dB = exactly x2 below the threshold)
+    {
+        Engine a, b; b.setOutputDb (20.0 * std::log10 (2.0)); a.prepare (48000.0); b.prepare (48000.0);
+        std::vector<float> x (4800); for (size_t i = 0; i < x.size(); ++i) x[i] = 0.05f * (float) std::sin (2 * kPi * 110.0 * (double) i / 48000.0);
+        auto ya = x, yb = x; float* ca[1] = { ya.data() }; float* cb[1] = { yb.data() };
+        a.process (ca, 1, (int) ya.size()); b.process (cb, 1, (int) yb.size());
+        double worst = 0; for (size_t i = 0; i < x.size(); ++i) worst = std::max (worst, std::abs ((double) yb[i] - 2.0 * ya[i]));
+        const bool ok = worst < 1e-6;
+        if (! ok) ++fails;
+        std::printf ("OUTPUT trim +6.02 dB: max deviation from x2 = %.2e -> %s\n", worst, ok ? "OK" : "CHECK");
     }
     std::printf ("ceiling: %s\n", fails ? "FAIL" : "PASS");
     return fails ? 1 : 0;
@@ -283,7 +294,7 @@ static int cmdCeiling()
 // positions (as a host with sample-accurate automation would deliver them); every block-size schedule
 // is split at those positions and compared bit-for-bit with a 1-sample-block reference.
 // A second pass applies changes only at block starts (typical host) and checks for clicks.
-struct Event { int at; double bass, treble, vol; bool bypass; double gain = 0; };
+struct Event { int at; double bass, treble, vol; bool bypass; double gain = 0, in = 0, out = 0; };
 static std::vector<float> renderWith (const std::vector<float>& in, double fs, const Voicing& v,
                                       const std::vector<Event>& ev, const std::vector<int>& sizes, bool splitAtEvents)
 {
@@ -294,7 +305,7 @@ static std::vector<float> renderWith (const std::vector<float>& in, double fs, c
     {
         int n = std::min (sizes[k++ % sizes.size()], N - pos);
         while (evi < ev.size() && ev[evi].at <= pos)
-        { e.setBassDb (ev[evi].bass); e.setTrebleDb (ev[evi].treble); e.setVolumeDb (ev[evi].vol); e.setBypassed (ev[evi].bypass); e.setGainDb (ev[evi].gain); ++evi; }
+        { e.setBassDb (ev[evi].bass); e.setTrebleDb (ev[evi].treble); e.setVolumeDb (ev[evi].vol); e.setBypassed (ev[evi].bypass); e.setGainDb (ev[evi].gain); e.setInputDb (ev[evi].in); e.setOutputDb (ev[evi].out); ++evi; }
         if (splitAtEvents && evi < ev.size() && ev[evi].at < pos + n) n = ev[evi].at - pos;
         float* ch[1] = { out.data() + pos }; e.process (ch, 1, n); pos += n;
     }
@@ -312,8 +323,8 @@ static int cmdBlocksize()
         for (int i = 0; i < N; ++i) in[i] = 0.4f * (float) std::sin (2 * kPi * 55.0 * i / fs) + nd (rng);
         std::vector<Event> ev = { { (int) (0.30 * fs) + 17, 9, 0, 0, false }, { (int) (0.50 * fs) + 5, 9, 10, -3, false },
                                   { (int) (0.90 * fs) + 1, -12, -13, 6, false, 12 }, { (int) (1.20 * fs) + 31, 3, 5, 0, true },
-                                  { (int) (1.60 * fs) + 2, 12, 13, 0, false, -12 }, { (int) (2.10 * fs) + 999, 0, 0, -100, false },
-                                  { (int) (2.40 * fs) + 3, 4, -4, 0, false } };
+                                  { (int) (1.60 * fs) + 2, 12, 13, 0, false, -12, 18, -20 }, { (int) (2.10 * fs) + 999, 0, 0, -100, false },
+                                  { (int) (2.40 * fs) + 3, 4, -4, 0, false, 0, -24, 24 } };
         auto ref = renderWith (in, fs, v, ev, { 1 }, true);
         std::vector<std::vector<int>> schedules = { { 32 }, { 64 }, { 128 }, { 256 }, { 512 }, { 1024 }, { 2048 }, { 4096 }, { 8192 },
                                                     { 7 }, { 333 }, { 1000 }, { 1, 2049, 31, 4096, 129, 17 } };
@@ -402,7 +413,7 @@ static int cmdCpu()
         {
             for (int i = 0; i < bs; ++i) { L[i] = nd (rng); R[i] = nd (rng); }
             e.setBassDb (12 * std::sin (k * 0.37)); e.setTrebleDb (13 * std::cos (k * 0.29)); e.setVolumeDb (6 * std::sin (k * 0.11));
-            e.setGainDb (24 * std::sin (k * 0.23));
+            e.setGainDb (12 * std::sin (k * 0.23));
             float* ch[2] = { L.data(), R.data() };
             auto t0 = std::chrono::steady_clock::now(); e.process (ch, 2, bs);
             double dt = std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count();
