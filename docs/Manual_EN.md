@@ -79,8 +79,8 @@ Both are 0 dB at 12 o'clock. They are global trims: switching presets does not c
 Even at normal recording levels (peaks -12…-6 dBFS) and with the knobs at 12 o'clock, SR-ACTIVE adds noticeable harmonic density. Hot input plus strong BASS boosts adds more of a natural, asymmetric "9 V preamp working hard" saturation. Turn GAIN or INPUT down for a cleaner sound, up for more density. As a guide, a level where hard notes flash the IN LED yellow, with an occasional red, gives a solid drive.
 
 ### Presets
-Default, Studio Clean, Vintage Warm, Classic Slap, Modern Slap, Finger Style, Pick Attack, Deep Bass, Low Tuning, Mix Ready.
-Presets store GAIN, VOLUME, BASS and TREBLE (factory presets use GAIN 0 dB). A trailing "*" means the current knob values differ from the preset (it disappears when you set them back).
+Default, Studio Clean, Vintage Warm, Classic Slap, Modern Slap, Finger Style, Pick Attack, Deep Bass, Low Tuning, Mix Ready, Cut Default, Cut Finger, Cut Pick, Cut Slap.
+Presets store GAIN, VOLUME, BASS and TREBLE (the four Cut presets use GAIN +2 to +3 dB, the others 0 dB). The Cut presets lift the upper mids and add a little GAIN so the bass stands out in a band mix: everyday, fingerstyle, pick and slap. A trailing "*" means the current knob values differ from the preset (it disappears when you set them back).
 The disk button saves the current settings as a user preset (Windows: `%APPDATA%\SR-AUDIO\SR-ACTIVE\Presets`, macOS: `~/Library/SR-AUDIO/SR-ACTIVE/Presets`).
 
 ### Window size

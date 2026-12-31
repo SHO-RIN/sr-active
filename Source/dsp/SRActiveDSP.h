@@ -306,7 +306,7 @@ struct Voicing
 inline constexpr double kToneKnobCurve = 0.6;
 
 /** Voicing table. C4 ships; the rest are kept for DEV and comparison builds. */
-inline constexpr int kNumCandidates = 7;
+inline constexpr int kNumCandidates = 8;
 inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
 {
     struct C { double bf, bs, tf, ts, scale, center, drive, mid, midQ, bOff, tOff; };
@@ -318,6 +318,7 @@ inline Voicing makeCandidate (int index, Voicing v = {}) noexcept
         { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 12.0,  -9.0, 2.0, 0.0, 0.0 },   // C4: x1.6  (+-19.2 / +-20.8 dB), drive +12 (release)
         { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 16.0, -10.0, 1.6, 3.0, 2.5 },   // S1: C4 with built-in smile (+3 / +2.5 dB), drive +16
         { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 18.0, -12.0, 1.3, 5.0, 4.0 },   // S2: stronger smile (+5 / +4 dB), wider mid cut, drive +18
+        { 250.0, 0.6, 1600.0, 0.6, 1.60, 0.0, 17.0, -11.0, 1.45, 4.0, 3.25 }, // S3: halfway between S1 and S2
     };
     const auto& c = table[std::max (0, std::min (index, kNumCandidates - 1))];
     v.bassF0 = c.bf; v.bassSlope = c.bs; v.trebleF0 = c.tf; v.trebleSlope = c.ts;

@@ -17,6 +17,11 @@ const std::vector<PresetManager::Preset>& PresetManager::factory()
         { "Deep Bass",    -2.0f,  10.0f,  -5.0f },
         { "Low Tuning",   -2.0f,   2.5f,   4.0f },
         { "Mix Ready",    -2.0f,   3.0f,   3.5f },
+        // "Cut" set: more upper-mid presence and a little GAIN, to stand out in a band mix.
+        { "Cut Default",  -3.5f,   1.0f,   5.0f,  2.0f },
+        { "Cut Finger",   -4.5f,   2.0f,   6.0f,  3.0f },
+        { "Cut Pick",     -4.5f,  -1.0f,   8.0f,  2.0f },
+        { "Cut Slap",     -7.5f,   5.0f,  12.0f,  2.0f },
     };
     return p;
 }

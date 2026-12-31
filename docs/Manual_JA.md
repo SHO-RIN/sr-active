@@ -80,8 +80,8 @@
 通常の録音レベル（ピーク -12〜-6 dBFS）でも、ノブが中央のままで倍音が加わった「濃いめ」の音になります。入力が大きい状態でBASSを強くブーストすると、9 Vプリアンプが頑張っているような自然で非対称な飽和感がさらに増えます。クリーンにしたい場合は GAIN か INPUT を下げてください。より濃くしたい場合は GAIN を上げます。目安として、強く弾いたときに IN ランプが黄色に光り、ときどき赤が点く程度が、しっかり歪みが乗るレベルです。
 
 ### プリセット
-Default / Studio Clean / Vintage Warm / Classic Slap / Modern Slap / Finger Style / Pick Attack / Deep Bass / Low Tuning / Mix Ready
-プリセットは GAIN・VOLUME・BASS・TREBLE の値を保存します（ファクトリープリセットは GAIN 0 dB）。名前の後ろの「*」は、今のノブの値がプリセットと違うことを示します（値を元に戻すと消えます）。
+Default / Studio Clean / Vintage Warm / Classic Slap / Modern Slap / Finger Style / Pick Attack / Deep Bass / Low Tuning / Mix Ready / Cut Default / Cut Finger / Cut Pick / Cut Slap
+プリセットは GAIN・VOLUME・BASS・TREBLE の値を保存します（ファクトリープリセットは、Cut の 4 つが GAIN +2〜+3 dB、ほかは 0 dB）。「Cut」で始まる 4 つは、バンドの中で音が抜けるように、中高音域を持ち上げて GAIN を少し足したものです（ふだん用・指弾き・ピック弾き・スラップ）。名前の後ろの「*」は、今のノブの値がプリセットと違うことを示します（値を元に戻すと消えます）。
 💾ボタンで現在の設定をユーザープリセットとして保存できます（保存先: Windows `%APPDATA%\SR-AUDIO\SR-ACTIVE\Presets`、macOS `~/Library/SR-AUDIO/SR-ACTIVE/Presets`）。
 
 ### ウィンドウサイズ
